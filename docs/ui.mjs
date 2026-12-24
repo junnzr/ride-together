@@ -4,6 +4,7 @@ export const esc = (value) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 const paths = {
+  play: 'M12 2a10 10 0 1 0 .01 0M10 8l6 4-6 4Z',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   link: 'M5 19 19 5 M6 5h13v13',
   ticket: 'M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2',

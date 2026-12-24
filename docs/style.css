@@ -1715,3 +1715,249 @@ footer a {
     display: none;
   }
 }
+
+.eyebrow a {
+  font-size: 0.85em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--jade);
+  text-decoration: none;
+  padding: 4px 10px;
+  background: #e5f2e6;
+  border-radius: 20px;
+  margin-left: 6px;
+}
+.eyebrow a .ic {
+  width: 1.2em;
+  height: 1.2em;
+  transform: none;
+}
+#time-panel {
+  margin-top: 18px;
+  background: var(--light);
+  padding: 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+#time-panel p {
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 450px;
+}
+.time-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.82fr;
+  gap: 14px;
+  min-width: 440px;
+}
+.time-controls label {
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 0;
+}
+.time-controls input,
+.time-controls select {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  border: 1px solid #c5d4cb;
+  border-radius: 9px;
+  font-size: 16px;
+  padding-left: 10px;
+}
+.track-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 16px 0 0;
+}
+.track-key span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+.track-key span:nth-child(1)::before,
+.day-track .ride {
+  background: #087358;
+}
+.track-key span:nth-child(2)::before,
+.day-track .walk {
+  background: #ff855a;
+}
+.track-key span:nth-child(3)::before,
+.day-track .break {
+  background: #ffc944;
+}
+.track-key span:nth-child(4)::before {
+  background: #e7ece9;
+}
+.day-track i {
+  display: block;
+  border: 0;
+  border-right: 1px solid #ffffffe0;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+.winter-tip {
+  text-align: left;
+  color: var(--jade);
+  margin: 0 0 12px;
+}
+.share-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+  margin-top: 32px;
+}
+.share-guide div {
+  margin-right: auto;
+}
+.share-guide p {
+  margin-top: 4px;
+}
+.share-guide #site-status {
+  width: 100%;
+}
+#site-status:empty {
+  display: none;
+}
+.share-guide a {
+  color: var(--jade);
+  text-decoration: underline;
+}
+#send-site {
+  padding: 10px 18px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 12px;
+}
+#evidence {
+  margin-top: 6px;
+}
+@media (max-width: 930px) {
+  #time-panel {
+    display: block;
+  }
+  .time-controls {
+    min-width: 0;
+  }
+  #time-panel p {
+    max-width: none;
+    margin-top: 10px;
+  }
+}
+@media (max-width: 550px) {
+  #metric {
+    width: 100%;
+  }
+  #metric button {
+    flex: 1;
+    padding: 0 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .time-controls {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .time-controls label:last-child {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    grid-column: 1/-1;
+  }
+  .time-controls select {
+    flex: 1;
+  }
+  #time-panel {
+    padding: 12px;
+  }
+  #time-panel p,
+  .winter-tip {
+    font-size: 13px;
+  }
+  .track-key {
+    font-size: 12px;
+    gap: 6px 12px;
+  }
+  .share-guide div {
+    width: 100%;
+  }
+  .share-guide a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  #metric button {
+    font-size: 12px;
+  }
+  .time-controls input {
+    font-size: 14px;
+    padding-left: 5px;
+  }
+}
+
+.mobile-ai {
+  display: none;
+}
+.track-key span:nth-child(5)::before,
+.day-track .elapsed {
+  background: repeating-linear-gradient(120deg, #b7c8bf 0 3px, #fff 3px 5px);
+}
+@media (max-width: 830px) {
+  .mobile-ai {
+    display: inline;
+  }
+}
+@media (max-width: 440px) {
+  .mentions .mobile-ai {
+    font-size: 11px;
+  }
+  .time-controls input {
+    background-color: white;
+  }
+}
+@media (max-width: 365px) {
+  .mentions .mobile-ai {
+    display: block;
+    text-align: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+.film-steps {
+  position: static;
+  transform: none;
+  flex-wrap: wrap;
+  margin: 12px 0 22px;
+  gap: 8px;
+}
+.film .film-steps a {
+  font-size: 14px;
+  background: var(--mint);
+  text-decoration: none;
+  border-radius: 24px;
+  padding: 8px 14px;
+}
+.film .film-steps a:hover {
+  background: var(--ink);
+  color: white;
+}

@@ -33,6 +33,28 @@ def exercise(b, width, destination):
     assert q('#planning').is_visible()
     q('#reset').click()
     q('#find').click()
+    q('[data-mode="time"]').click()
+    assert q('#time-panel').is_visible()
+    assert q('#ticket').is_hidden()
+    assert '17:30' in q('.insight').inner_text()
+    assert q('.day-track').count()==3
+    fit()
+    q('#compare-end').fill('08:00')
+    q('#compare-end').blur()
+    assert '입장' in q('.insight').inner_text()
+    assert q('#end').input_value()=='08:00'
+    q('#compare-end').fill('14:00')
+    q('#compare-end').blur()
+    q('#compare-slot').select_option('20')
+    assert q('#slot').input_value()=='20'
+    count=q('[data-park="everland"] .score').inner_text().split('/')[0].strip()
+    q('[data-park="everland"]').click()
+    assert q('#timeline .item.ride').count()==int(count)
+    q('#end').fill('17:30')
+    q('#end').blur()
+    q('#slot').select_option('35')
+    assert q('#compare-end').input_value()=='17:30'
+    assert q('#compare-slot').input_value()=='35'
     q('[data-mode="ai"]').click()
     q('#unanimous').check()
     assert q('.park-row').count()==t.evaluate("""async()=>{const data=await(await fetch('./data/genrank.json')).json();let ps=await(await fetch('./data/parks.json')).json();return ps.parks.filter(p=>data.parks.some(r=>[p.name,p.genrankName].includes(r.name)&&r.mentions===r.trials)).length}""")
@@ -48,7 +70,8 @@ def exercise(b, width, destination):
     assert q('#h0').input_value()=='105'
     q('#evidence summary').click()
     fit()
-    q('[data-park="legoland"]').click()
+    q('[data-winter="legoland"]').click()
+    assert q('#winter').is_visible()
     q('#season').select_option('cold')
     assert q('input[data-ride]:enabled').count()==3
     q('#season').select_option('mild')
@@ -65,6 +88,10 @@ def exercise(b, width, destination):
     assert '드래곤 코스터' in q('#timeline').inner_text()
     q('[data-done]').first.click()
     assert '이미 탔어요' in q('#timeline').inner_text()
+    q('[data-mode="time"]').click()
+    assert q('[data-park="legoland"] .elapsed').count()==1
+    assert q('#timeline .item.ride').count()==int(q('[data-park="legoland"] .score').inner_text().split('/')[0].strip())
+    q('[data-mode="family"]').click()
     q('#end').fill('08:00')
     assert q('#copy').is_disabled()
     q('#end').fill('18:00')
@@ -94,7 +121,11 @@ def exercise(b, width, destination):
     t.unroute('**/genrank.json')
     q('#refresh').click()
     t.wait_for_function("document.querySelector('#data-state').innerText===''")
-    for path in ['parks/everland/','parks/legoland/','parks/seoulland/','questions/domestic-parks/']:
+    t.evaluate('''() => { Object.defineProperty(navigator, 'share', {value: async (data) => window.sharedSite = data}); }''')
+    t.evaluate('''() => history.replaceState({}, "", "?park=legoland&private=105#course")''')
+    q('#send-site').click()
+    assert t.evaluate('window.sharedSite.url')==url
+    for path in ['demo/', 'parks/everland/','parks/legoland/','parks/seoulland/','questions/domestic-parks/']:
         t.goto(url+path)
         assert 'GenRank.com' in q('main').inner_text()
         fit()

@@ -20,9 +20,9 @@
   <div class="intro">
     <section class="wrap hero" aria-label="놀이공원 플래너">
       <div class="copy">
-        <div class="eyebrow"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></svg> 가족 놀이공원 플래너</div>
+        <div class="eyebrow"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></svg> 가족 놀이공원 플래너 <a href="demo/"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 .01 0M10 8l6 4-6 4Z"/></svg> 55초 시연</a></div>
         <h1>아빠, 나도<br><em>탈 수 있어?</em><svg viewBox="0 0 70 64" class="rays" aria-hidden="true"><path d="m10 34 8-24m9 32 23-23M37 54l22-4" stroke="#ffb31b" stroke-width="7" stroke-linecap="round" fill="none"/></svg></h1>
-        <p>AI가 추천한 놀이공원, 우리 아이에겐 어떨까요?<br>아이 키로 놀이기구를 비교하고 하루 코스를 짜보세요.</p>
+        <p>AI가 추천한 놀이공원 3곳, 놀이기구 63개.<br>아이 키로 비교하고 우리 가족 하루 코스를 짜보세요.</p>
       </div>
       <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
     </section>
@@ -40,9 +40,17 @@
   </div>
   <section class="wrap compare section" id="comparison">
     <div class="title-line"><h2>우리 가족은 어디로 갈까요?</h2>
-      <div class="tabs" id="metric" role="group" aria-label="비교 기준"><button data-mode="family" aria-pressed="true">가족 후보순</button><button data-mode="ai" aria-pressed="false">AI 언급순</button></div>
+      <div class="tabs" id="metric" role="group" aria-label="비교 기준"><button data-mode="family" aria-pressed="true">가족 후보순</button><button data-mode="ai" aria-pressed="false">AI 언급순</button><button data-mode="time" aria-pressed="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 1-.01 0M12 7v6l4 2"/></svg> 시간 안에</button></div>
     </div>
     <div id="data-state" role="status"></div>
+    <div id="time-panel" hidden>
+      <div class="time-controls">
+        <label>입장 예정<input id="compare-start" type="time" value="10:00"></label>
+        <label>퇴장 예정<input id="compare-end" type="time" value="17:30"></label>
+        <label>놀이기구당<select id="compare-slot"><option value="20">20분</option><option selected value="35">35분</option><option value="55">55분</option></select></label>
+      </div>
+      <p>구역 이동 15분과 휴식을 포함해 일정을 짜 봐요. 선택한 시설과 겨울 설정도 반영해요. 시간 변경은 아래 하루 코스에도 적용돼요.</p>
+    </div>
     <div class="vote-line"><label><input type="checkbox" id="unanimous"><span id="vote-label">모든 AI 답변에 나온 공원만 보기</span></label><button class="plain" id="ticket" disabled><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></svg> 비교 티켓 저장</button></div>
     <div id="comparison-content"><p>“국내 테마파크 추천해 줘”의 AI 답변과 가족별 탑승 조건을 비교해요.</p><ul><li><a href="parks/everland/">에버랜드</a> · 6/6회 언급 · 시설 23개 수록</li><li><a href="parks/seoulland/">서울랜드</a> · 6/6회 언급 · 시설 22개 수록</li><li><a href="parks/legoland/">레고랜드 코리아</a> · 5/6회 언급 · 시설 18개 수록</li></ul></div>
     <details id="evidence"><summary>AI 응답과 계산 방법 보기 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div id="evidence-body"></div></details>
@@ -96,6 +104,12 @@
     <p>공원별로 확인한 일부 시설만 비교해요. 수록 범위가 다르므로 공원 전체의 우열을 뜻하지 않아요. 키 기준에 동반 표시가 있는 아이 한 명당 보호자 한 명을 가정해요. 만 3세 미만 또는 키 80cm 미만은 추가 확인 대상으로 분류해요.</p>
     <p>이 서비스는 방문 준비를 돕는 독립 서비스예요. 실제 탑승 여부는 당일 키 측정, 연령, 건강, 좌석, 보호 장치, 운행 여부와 현장 직원의 안내에 따라 달라져요. 키 조건을 충족해도 어린이는 보호자와 함께 이동하세요.</p>
     <div class="links"><a href="parks/everland/">에버랜드 탑승 기준</a><a href="parks/legoland/">레고랜드 코리아 탑승 기준</a><a href="parks/seoulland/">서울랜드 탑승 기준</a><a href="questions/domestic-parks/">AI 추천 근거</a></div>
+    <div class="share-guide">
+      <div><h3>함께 갈 가족에게 알려 주세요</h3><p>입력한 정보 없이 같이타 첫 화면 주소만 공유해요.</p></div>
+      <button type="button" class="small" id="send-site"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l4-4 4 4m-4-4v12M7 10H4v11h17V10h-2"/></svg> 같이타 공유</button>
+      <a class="plain" href="https://github.com/junnzr/ride-together/issues/new" rel="noopener noreferrer" target="_blank">GitHub에 의견 남기기 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>
+      <p role="status" id="site-status"></p>
+    </div>
   </section>
   <noscript>가족 조건을 바꾸고 일정을 만들려면 자바스크립트를 켜 주세요.</noscript>
 </main>

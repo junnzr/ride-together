@@ -1,4 +1,4 @@
-import { rankRows, summarize } from './planner.mjs';
+import { plan, rankRows, summarize } from './planner.mjs';
 
 export function validateSnapshot(data) {
   const rows = data?.parks;
@@ -164,4 +164,64 @@ export function winterReason(ride, mode) {
   if (ride.winter === 'unlisted') return '겨울 목록에 없음';
   if (ride.winter === 'weather' && mode !== 'mild') return '0℃ 이상 조건';
   return '';
+}
+
+// Use the exact same draft and clock for both the comparison and the itinerary.
+export function available(ride, draft) {
+  return (
+    eligible(ride) &&
+    !winterReason(ride, draft.season) &&
+    !draft.closed.includes(ride.id) &&
+    !draft.done.includes(ride.id)
+  );
+}
+
+export function tripFor(entry, state) {
+  const d = { season: 'all', closed: [], done: [], ...state.drafts[entry.id] };
+  const selected = entry.fit.fits.filter((r) => available(r, d) && !d.omit?.includes(r.id)).map((r) => r.id);
+  const trip = plan({
+    park: entry.park,
+    children: state.children,
+    guardians: Number(state.guardians),
+    selected,
+    priority: d.priority,
+    start: state.start ? [state.start, ...Object.values(d.progress || {})].sort().at(-1) : '',
+    end: state.end,
+    slot: Number(state.slot),
+  });
+  return { ...trip, rideCount: trip.rideCount || 0, selectedCount: selected.length };
+}
+
+export function timedRows(entries, state) {
+  return entries
+    .map((entry) => ({ ...entry, trip: tripFor(entry, state) }))
+    .sort((a, b) => b.trip.rideCount - a.trip.rideCount);
+}
+
+export function timedInsight(rows, state) {
+  if (!rows.length) return '모든 답변에 나온 공원이 없어요. 필터를 해제해 다른 공원을 확인하세요.';
+  if (!state.start || !state.end || state.start >= state.end)
+    return '입장과 퇴장 시간을 확인하세요. 퇴장 시간은 입장 시간보다 늦어야 해요.';
+  const n = rows[0].trip.rideCount;
+  if (!n) return '지금 일정에 담을 수 있는 시설이 없어요. 시간과 선택한 시설을 확인하세요.';
+  const leading = rows.filter((r) => r.trip.rideCount === n);
+  const title = leading.map((r) => r.park.name).join('·');
+  const most = rows.reduce((a, b) => (a.score >= b.score ? a : b));
+  const first =
+    state.end + '까지 ' + title + (leading.length > 1 ? ' 각 ' : ' ') + n + '개가 일정에 들어가요.';
+  if (most.score > rows[0].score && most.trip.rideCount < n)
+    return (
+      first +
+      ' ' +
+      most.park.name +
+      '의 가족 후보 ' +
+      most.score +
+      '개 중에는 ' +
+      most.trip.rideCount +
+      '개가 들어가요.'
+    );
+  const ai = Math.max(...rows.map((r) => r.mentions ?? 0));
+  if (ai && leading.every((r) => r.mentions && r.mentions < ai))
+    return first + ' AI가 가장 많이 언급한 공원보다 일정에 더 많이 담겨요.';
+  return first;
 }

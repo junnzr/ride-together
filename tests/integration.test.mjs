@@ -3,7 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { compare, growth, insight, unanimous, validateSnapshot, winterReason } from '../docs/compare.mjs';
+import {
+  compare,
+  growth,
+  insight,
+  timedRows,
+  timedInsight,
+  tripFor,
+  unanimous,
+  validateSnapshot,
+  winterReason,
+} from '../docs/compare.mjs';
 import { plan, status, summarize } from '../docs/planner.mjs';
 import { normalize, refresh } from '../scripts/refresh-genrank.mjs';
 
@@ -204,9 +214,62 @@ test('two must-rides in different zones precede fillers within a short visit', (
 });
 
 test('public demo page links to the local movie and cites the original API source', () => {
-  const demo = fs.readFileSync('docs/demo/index.html','utf8');
+  const demo = fs.readFileSync('docs/demo/index.html', 'utf8');
   assert.ok(demo.includes('출처: GenRank.com'));
   assert.ok(demo.includes('video/mp4'));
+  assert.match(demo, /share-demo.png/);
+  assert.ok(fs.existsSync('docs/assets/share-demo.png'));
+  assert.ok(demo.includes('data-sec="17"'));
   assert.ok(fs.statSync('docs/demo/ride-together.mp4').size > 1000000);
-  assert.ok(fs.readFileSync('docs/index.html','utf8').includes('href="demo/"'));
+  assert.ok(fs.readFileSync('docs/index.html', 'utf8').includes('href="demo/"'));
+});
+
+const visit = { children: family, guardians: 1, drafts: {}, start: '10:00', end: '17:30', slot: 35 };
+test('comparison and itinerary agree when ride count and usable time give different answers', () => {
+  const rows = timedRows(baseline.byFamily, visit);
+  assert.deepEqual(
+    rows.map((r) => [r.id, r.trip.rideCount]),
+    [
+      ['everland', 10],
+      ['seoulland', 10],
+      ['legoland', 9],
+    ],
+  );
+  assert.equal(baseline.byFamily[0].id, 'legoland');
+  assert.match(timedInsight(rows, visit), /18개 중에는 9개/);
+  for (const r of rows) assert.deepEqual(r.trip, tripFor(r, visit));
+  const short = timedRows(baseline.byFamily, { ...visit, end: '12:00' });
+  assert.ok(short.every((r) => r.trip.rideCount === 3));
+  assert.ok(timedRows(unanimous(baseline).included, visit).every((r) => r.mentions === 6));
+  assert.match(timedInsight([], visit), /필터/);
+});
+test('winter conditions, exclusions, priority and day progress affect the same remaining plan', () => {
+  const entry = baseline.byFamily[0];
+  const draft = { season: 'mild', priority: ['ll-멍키-클라임'], done: [], closed: [], omit: [] };
+  const state = { ...visit, drafts: { legoland: draft } };
+  const first = tripFor(entry, state);
+  assert.equal(first.selectedCount, 7);
+  assert.equal(first.items[0].ride.name, '멍키 클라임');
+  const ids = first.items.filter((i) => i.ride).map((i) => i.ride.id);
+  draft.done = [ids[0]];
+  draft.closed = [ids[1]];
+  draft.omit = [ids[2]];
+  draft.progress = { [ids[0]]: '11:30' };
+  const remaining = tripFor(entry, state);
+  assert.equal(remaining.selectedCount, 4);
+  assert.equal(remaining.items[0].from, '11:30');
+  assert.ok(!remaining.items.some((i) => ids.slice(0, 3).includes(i.ride?.id)));
+  assert.equal(tripFor(entry, visit).selectedCount, 18);
+});
+test('invalid time windows have no winner and never produce a usable trip', () => {
+  for (const [start, end] of [
+    ['10:00', '09:59'],
+    ['', '17:00'],
+    ['10:00', ''],
+  ]) {
+    const window = { ...visit, start, end };
+    const rows = timedRows(baseline.byFamily, window);
+    assert.ok(rows.every((r) => r.trip.rideCount === 0 && r.trip.error));
+    assert.match(timedInsight(rows, window), /퇴장 시간/);
+  }
 });

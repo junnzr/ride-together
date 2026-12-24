@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#fff9ec">
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="같이타 서비스 시연 영상 | 같이타"><meta property="og:description" content="AI 답변에 자주 등장하는 공원과 아이의 키에 맞는 시설을 비교해 가족 코스를 만드는 55초 시연입니다.">
-<meta property="og:image" content="https://junnzr.github.io/ride-together/assets/share-home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="https://junnzr.github.io/ride-together/assets/share-demo.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:video" content="https://junnzr.github.io/ride-together/demo/ride-together.mp4"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1536"><meta property="og:video:height" content="864">
 <link rel="canonical" href="https://junnzr.github.io/ride-together/demo/"><meta property="og:url" content="https://junnzr.github.io/ride-together/demo/">
 <link rel="icon" href="../assets/logo.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/jua.woff2">
@@ -19,11 +20,28 @@
 <main class="wrap detail film">
   <h1>아빠, 나도 탈 수 있어?</h1>
   <p>같이타 시연 영상 · 55초 · 한국어 자막 · 무음</p>
-  <video controls playsinline preload="metadata" poster="../assets/share-home.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
+  <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
     <a href="ride-together.mp4">MP4 시연 영상 열기</a>
   </video>
-  <p>GenRank.com API로 2026-12-20 측정 주의 국내 테마파크 추천 답변 6개를 비교했습니다. 만 5세, 키 105cm인 아이와 보호자 한 명의 경우 수록한 시설 중 가족 후보는 에버랜드 14개, 서울랜드 13개, 레고랜드 18개입니다. 키를 110cm로 바꿔 본 뒤 레고랜드의 겨울 운영 목록을 적용하고 운휴 시설을 일정에서 제외하는 과정을 담았습니다.</p>
+  <nav class="film-steps" aria-label="시연 구간"><a href="#t=5" data-sec="5">0:05 AI 추천</a><a href="#t=17" data-sec="17">0:17 시간 비교</a><a href="#t=24" data-sec="24">0:24 키 변화</a><a href="#t=34" data-sec="34">0:34 겨울 일정</a><a href="#t=47" data-sec="47">0:47 비교 티켓</a></nav>
+  <script>
+    const movie = document.querySelector('video');
+    function jump() {
+      const chapter = [...document.querySelectorAll('[data-sec]')].find(a => a.hash === location.hash);
+      if (!chapter) return;
+      movie.currentTime = Number(chapter.dataset.sec);
+    }
+    for (const a of document.querySelectorAll('[data-sec]')) a.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', a.hash);
+      jump();
+      movie.play().catch(() => {});
+    });
+    if (movie.readyState) jump(); else movie.addEventListener('loadedmetadata',jump,{once:true});
+  </script>
+  <p>GenRank.com API로 2026-12-20 측정 주의 국내 테마파크 추천 답변 6개를 비교했습니다. 만 5세, 키 105cm인 아이와 보호자 한 명의 경우 수록한 시설 중 가족 후보는 에버랜드 14개, 서울랜드 13개, 레고랜드 18개입니다. 오전 10시부터 오후 5시 30분까지 시설당 35분, 구역 간 이동 15분과 휴식을 넣으면 에버랜드와 서울랜드는 각 10개, 레고랜드는 9개가 일정에 담깁니다.</p>
+  <p>영상에서는 키를 110cm로 바꿔 보고, 원래 조건에서 레고랜드의 겨울 운영 목록을 적용한 다음 운휴 시설을 제외합니다.</p>
   <p>공원별 선별 시설 기준이며 실제 탑승과 운영 여부는 현장에서 확인하세요.</p>
   <p><a href="https://www.genrank.com/ko-kr/q/entertainment-best-general-10">출처: GenRank.com</a> · <a href="ride-together.mp4">동영상 직접 열기</a> · <a href="https://github.com/junnzr/ride-together">GitHub 소스</a></p>
   <a href="../#family" class="primary">우리 가족 키로 비교하기 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></main>

@@ -1,4 +1,5 @@
 """Optional: refresh the static, non-personalized OG covers with Playwright."""
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -8,6 +9,7 @@ pages = {
     'everland': ('용인 · 탑승 조건 안내', '에버랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
     'legoland': ('춘천 · 탑승 조건 안내', '레고랜드 코리아', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
     'seoulland': ('과천 · 탑승 조건 안내', '서울랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
+    'demo': ('같이타 사용법 · 55초 시연', '후보가 18개면', '하루에 몇 개?', '아이 키부터 이동 시간까지 계산해 봤어요.'),
     'question': ('GenRank.com · 국내 테마파크', 'AI 추천과', '우리 가족의 선택', '어떤 놀이공원에서 더 많이 즐길 수 있을까요?')
 }
 with sync_playwright() as pw:
@@ -15,6 +17,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 1200, 'height': 630})
     page.goto((root / 'questions/domestic-parks/index.html').as_uri())
     for name, (tag, first, second, subtitle) in pages.items():
+        if len(sys.argv)>1 and name not in sys.argv[1:]: continue
         page.set_content(f"""<!doctype html><html lang="ko"><meta charset="utf-8">
         <base href="{root.as_uri()}/"><link rel="stylesheet" href="style.css">
         <style>body{{background:var(--paper);padding:58px;overflow:hidden}}

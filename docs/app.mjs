@@ -1,6 +1,10 @@
-import { plan } from './planner.mjs';
+import { timeToMin } from './planner.mjs';
 import {
   compare,
+  available as allowed,
+  tripFor,
+  timedRows,
+  timedInsight,
   eligible,
   growth,
   unanimous,
@@ -38,8 +42,6 @@ const requestPark = new URLSearchParams(location.search).get('park');
 const ageLabel = ['첫째', '둘째', '셋째', '넷째'];
 const statusLabel = { pass: '키 충족', guardian: '동반 필요', blocked: '조건 제한', unknown: '확인 필요' };
 const draft = () => (state.drafts[current.id] ??= blank());
-const allowed = (r, d) =>
-  eligible(r) && !winterReason(r, d.season) && !d.closed.includes(r.id) && !d.done.includes(r.id);
 const visitFields = ['guardians', 'date', 'start', 'end', 'slot'];
 
 function restore() {
@@ -101,53 +103,117 @@ function renderChildren() {
     )
     .join('');
 }
+function timeBar(entry) {
+  const { trip, score } = entry;
+  const length = timeToMin(state.end) - timeToMin(state.start);
+  const minutes = (item) => timeToMin(item.to) - timeToMin(item.from);
+  const spans = trip.items
+    .map((item) => '<i class="' + item.type + '" style="width:' + (100 * minutes(item)) / length + '%"></i>')
+    .join('');
+  const done = state.drafts[entry.id]?.done?.length;
+  const progress = Object.values(state.drafts[entry.id]?.progress || {})
+    .sort()
+    .at(-1);
+  const elapsed =
+    progress && progress > state.start && length > 0
+      ? Math.min(100, (100 * (timeToMin(progress) - timeToMin(state.start))) / length)
+      : 0;
+  const caption = trip.error
+    ? done && state.start < state.end
+      ? '남은 시간 없음'
+      : '시간 확인 필요'
+    : trip.rideCount
+      ? trip.end +
+        ' 종료 · ' +
+        (trip.items.some((i) => i.type === 'walk')
+          ? '구역 간 이동 ' +
+            trip.items.filter((i) => i.type === 'walk').reduce((n, i) => n + minutes(i), 0) +
+            '분'
+          : '한 구역에서 이용')
+      : '시간·선택 조건 확인';
+  return `<span class="counts"><span class="segments day-track" aria-hidden="true">${elapsed ? `<i class="elapsed" style="width:${elapsed}%"></i>` : ''}${spans}</span>
+    <span class="legend">${caption}</span>
+    <span class="score">${trip.rideCount}<small> / ${score}개</small></span></span>`;
+}
 function renderComparison() {
   const vote = unanimous(comparison);
   const strict = $('#unanimous').checked;
-  const rows = strict ? vote.included : order === 'ai' ? comparison.byAI : comparison.byFamily;
+  const timed = order === 'time';
+  const visible = strict ? vote.included : order === 'ai' ? comparison.byAI : comparison.byFamily;
+  const rows = timed ? timedRows(visible, state) : visible;
+  $('#time-panel').hidden = !timed;
+  if (timed) for (const id of ['start', 'end', 'slot']) $('#compare-' + id).value = state[id];
+  $('#ticket').hidden = timed;
   const { trials, winners, leaders } = comparison;
   const best = winners[0],
     ref = leaders[0];
   $('#vote-label').textContent = 'AI 답변 ' + trials + '개에 모두 나온 공원만 보기';
   $('#ticket').disabled = !best;
+  $('#growth').hidden = strict;
+  $('#planning').hidden = strict && !vote.best;
   $('#ticket').innerHTML = icon('ticket') + (strict ? '전체 비교 티켓 저장' : '비교 티켓 저장');
   const gap = best?.mentions && ref && best.mentions < ref.mentions ? best.score - ref.score : 0;
-  const headline = gap ? 'AI 언급 ' + (ref.mentions - best.mentions) + '회 차이로 놓칠 수 있어요.' : '';
-  const decision = strict
-    ? !vote.best
-      ? '이번 측정 주에는 모든 답변에 나온 공원이 없어요. 필터를 해제해 다른 후보를 살펴보세요.'
-      : vote.lost
-        ? '이 조건에서는 ' +
-          vote.alternative.park.name +
-          ' 제외. 가장 많은 가족 후보가 ' +
-          vote.alternative.score +
-          '개에서 ' +
-          vote.best.score +
-          '개로 줄어요.'
-        : '모든 답변에 나온 공원은 ' +
-          vote.included.length +
-          '곳이에요. ' +
-          (best
-            ? '가장 많은 가족 후보 수는 ' + best.score + '개로 같아요.'
-            : '지금 조건에 맞는 가족 후보는 없어요.')
-    : insight(comparison);
+  const headline =
+    gap && ref.mentions === trials
+      ? 'AI 답변 ' + trials + '개에 모두 나온 공원만 보면 놓치는 곳이 있어요.'
+      : '';
+  const decision = timed
+    ? timedInsight(rows, state)
+    : strict
+      ? !vote.best
+        ? '이번 측정 주에는 모든 답변에 나온 공원이 없어요. 필터를 해제해 다른 후보를 살펴보세요.'
+        : vote.lost
+          ? '이 조건에서는 ' +
+            vote.alternative.park.name +
+            ' 제외 · 한 공원에서 고를 수 있는 후보가 최대 ' +
+            vote.alternative.score +
+            '개에서 ' +
+            vote.best.score +
+            '개로 줄어요.'
+          : '모든 답변에 나온 공원은 ' +
+            vote.included.length +
+            '곳이에요. ' +
+            (best
+              ? '가장 많은 가족 후보 수는 ' + best.score + '개로 같아요.'
+              : '지금 조건에 맞는 가족 후보는 없어요.')
+      : insight(comparison);
   $('#comparison-content').innerHTML = `
-    <div class="insight" role="status">${icon('spark')}<div>${headline && !strict ? '<strong>' + esc(headline) + '</strong> ' : ''}${esc(decision)}</div></div>
-    <div class="row-label" ${rows.length ? '' : 'hidden'}><span>놀이공원</span><span>AI 언급</span><span>가족 후보 · 수록 시설 기준</span><span></span></div>
+    <div class="insight" role="status">${icon('spark')}<div>${headline && !strict && !timed ? '<strong>' + esc(headline) + '</strong> ' : ''}${esc(decision)}</div></div>
+    ${timed && rows.length ? '<div class="track-key"><span>대기·탑승</span><span>구역 이동</span><span>휴식</span><span>여유</span>' + (rows.some((p) => state.drafts[p.id]?.done?.length) ? '<span>지난 일정</span>' : '') + '</div>' : ''}
+    <div class="row-label" ${rows.length ? '' : 'hidden'}><span>놀이공원</span><span>AI 언급</span><span>${timed ? '예상 일정 / 가족 후보' : '가족 후보 · 수록 시설 기준'}</span><span></span></div>
     ${rows
       .map((p) => {
         const { park, fit, score, mentions } = p;
+        const top = timed
+          ? p.trip.rideCount && p.trip.rideCount === rows[0].trip.rideCount
+          : p.score && p.score === (strict ? vote.best : best)?.score;
         const bar = (name, n) => '<i class="' + name + '" style="flex:' + n + '"></i>';
         return `<button class="park-row" data-park="${p.id}" aria-pressed="${p.id === current.id}">
-        <span class="name">${stamp(p.id)}<span><b>${park.name}</b><small>${icon('pin')}${park.region}${p.score && p.score === (strict ? vote.best : best)?.score ? ' · 후보 최다' : ''}</small></span></span>
-        <span class="mentions">${mentions ? `<b>${mentions}<small> / ${trials}회</small></b><span class="dots" aria-hidden="true">${trials <= 12 ? Array.from({ length: trials }, (_, i) => '<i class="' + (i < mentions ? 'solid' : '') + '"></i>').join('') : ''}</span>` : '미확인'}</span>
-        <span class="counts"><span class="segments">${bar('pass', fit.all) + bar('guardian', fit.withAdult) + bar('other', fit.unknown + fit.blocked)}</span>
+        <span class="name">${stamp(p.id)}<span><b>${park.name}</b><small>${icon('pin')}${park.region}${top ? (timed ? ' · 일정 최다' : ' · 후보 최다') : ''}</small></span></span>
+        <span class="mentions">${mentions ? `<b><small class="mobile-ai">AI 언급 </small>${mentions}<small> / ${trials}회</small></b><span class="dots" aria-hidden="true">${trials <= 12 ? Array.from({ length: trials }, (_, i) => '<i class="' + (i < mentions ? 'solid' : '') + '"></i>').join('') : ''}</span>` : '미확인'}</span>
+        ${
+          timed
+            ? timeBar(p)
+            : `<span class="counts"><span class="segments">${bar('pass', fit.all) + bar('guardian', fit.withAdult) + bar('other', fit.unknown + fit.blocked)}</span>
         <span class="legend">키 충족 ${fit.all} · 동반 ${fit.withAdult} · 제한·확인 ${fit.unknown + fit.blocked}</span>
-        <span class="score">${score}<small> / ${park.rides.length}개</small></span></span>
-        <span class="choose">코스 짜기 ${icon('arrow')}</span></button>`;
+        <span class="score">${score}<small> / ${park.rides.length}개</small></span></span>`
+        }
+        <span class="choose">${timed ? '코스 보기' : '코스 짜기'} ${icon('arrow')}</span></button>`;
       })
       .join('')}
-    <p class="fine">가족 후보는 모든 아이가 키 기준을 충족하거나 보호자 동반 조건을 맞춘 시설이에요. 공원별 수록 범위가 달라요. 운영 여부는 별도 확인이 필요해요.</p>`;
+    <p class="fine">${
+      timed
+        ? '왼쪽부터 남은 일정의 순서예요. 선택 순서와 구역에 따라 개수가 달라져요. 대기 시간은 직접 정한 예상치예요.'
+        : '아이 모두의 키·나이와 동반 조건을 적용했어요. 공원별 수록 범위가 다르며, 당일 운영 여부는 따로 확인하세요.'
+    }</p>
+    ${
+      rows.some((r) => r.park.winterGuide)
+        ? winterTip(
+            rows.find((r) => r.park.winterGuide),
+            timed,
+          )
+        : ''
+    }`;
   $('#credit').innerHTML = credit(snapshot);
   $('#evidence-body').innerHTML =
     evidence(snapshot, comparison) +
@@ -155,6 +221,30 @@ function renderComparison() {
     icon('link') +
     '</a>';
   renderGrowth();
+}
+function winterTip(entry, timed) {
+  const mode = state.drafts[entry.id]?.season || 'all';
+  const count = (weather) => entry.fit.fits.filter((r) => eligible(r) && !winterReason(r, weather)).length;
+  const detail =
+    mode === 'all'
+      ? '겨울 목록은 기온 미정 시 ' +
+        count('cold') +
+        '개, 0℃ 이상 가정 시 ' +
+        count('mild') +
+        '개가 후보예요.'
+      : '겨울 목록 중 ' +
+        count(mode) +
+        '개가 후보예요. ' +
+        (timed ? '일정에 반영했어요.' : '아래 일정에만 반영했어요.');
+  return (
+    '<button class="plain winter-tip" data-winter="' +
+    entry.id +
+    '">레고랜드 겨울 방문 · ' +
+    detail +
+    ' ' +
+    icon('arrow') +
+    '</button>'
+  );
 }
 function renderGrowth() {
   if (!comparison) return;
@@ -167,13 +257,7 @@ function renderGrowth() {
   $('#growth summary b').textContent = '키가 ' + delta + 'cm 더 크면 뭐가 달라질까요?';
   const list = (title, items) =>
     items.length
-      ? '<p><b>' +
-        title +
-        ' ' +
-        items.length +
-        '개</b> ' +
-        items.map((r) => esc(r.name)).join(', ') +
-        '</p>'
+      ? '<p><b>' + title + ' ' + items.length + '개</b> ' + items.map((r) => esc(r.name)).join(', ') + '</p>'
       : '';
   $('#growth-results').innerHTML =
     h + delta > 220
@@ -314,17 +398,7 @@ function renderRides() {
 }
 function schedule() {
   const d = draft();
-  const selected = current.fit.fits.filter((r) => allowed(r, d) && !d.omit.includes(r.id)).map((r) => r.id);
-  lastPlan = plan({
-    park: current.park,
-    children: state.children,
-    guardians: +state.guardians,
-    selected,
-    priority: d.priority,
-    start: [state.start, ...Object.values(d.progress || {})].sort().at(-1),
-    end: state.end,
-    slot: +state.slot,
-  });
+  lastPlan = tripFor(current, state);
   const p = lastPlan;
   const zones = p.items
     .filter((i) => i.ride)
@@ -334,10 +408,7 @@ function schedule() {
   const intro = done.length ? '<p class="fine">이미 탔어요 · ' + esc(done.join(', ')) + '</p>' : '';
   $('#timeline').innerHTML =
     intro +
-    (p.error &&
-    done.length &&
-    state.start < state.end &&
-    Object.values(d.progress || {}).includes(state.end)
+    (p.error && done.length && state.start < state.end && Object.values(d.progress || {}).includes(state.end)
       ? '<p class="empty">계획한 방문 시간이 끝났어요.</p>'
       : p.error
         ? '<p class="empty" role="alert">' + p.error + '</p>'
@@ -361,7 +432,7 @@ function schedule() {
               )
               .join('')
           : '<p class="empty">' +
-            (selected.length
+            (p.selectedCount
               ? '이 시간 안에 마칠 수 있는 시설이 없어요. 시간을 늘려 보세요.'
               : '목록에서 조건에 맞는 놀이기구를 선택하세요.') +
             '</p>');
@@ -486,12 +557,13 @@ $('#reset').onclick = () => {
   } catch {}
 };
 $('#comparison-content').onclick = (e) => {
-  const t = e.target.closest('[data-park]');
+  const t = e.target.closest('[data-park], [data-winter]');
   if (!t) return;
   setFilter('all');
-  recalculate(t.dataset.park);
-  location.hash = 'planning';
-  $('#planning').scrollIntoView();
+  const target = t.dataset.winter ? 'winter' : order === 'time' ? 'course' : 'planning';
+  recalculate(t.dataset.park || t.dataset.winter);
+  location.hash = target;
+  $('#' + target).scrollIntoView();
 };
 $('#metric').onclick = (e) => {
   const t = e.target.closest('button');
@@ -529,6 +601,7 @@ function toggle(list, id) {
 function update() {
   renderRides();
   schedule();
+  if (order === 'time') renderComparison();
   save();
 }
 $('#ride-list').onchange = (e) => {
@@ -599,10 +672,17 @@ for (const id of ['date', 'start', 'end', 'slot'])
       update();
     }
   };
+for (const id of ['start', 'end', 'slot']) {
+  $('#compare-' + id).onchange = (e) => {
+    $('#' + id).value = e.target.value;
+    $('#' + id).dispatchEvent(new Event('change'));
+  };
+}
 $('#season').onchange = (e) => {
   draft().season = e.target.value;
   setFilter('all');
   renderPark();
+  renderComparison();
   save();
 };
 $('#replan').onclick = () => {
@@ -625,9 +705,29 @@ $('#download').onclick = () => {
 };
 $('#print').onclick = () => window.print();
 
+$('#send-site').onclick = async () => {
+  // Do not include a visitor's draft, query parameters or URL fragment.
+  const url = new URL('./', location.href).href;
+  const output = $('#site-status');
+  output.textContent = '';
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: '같이타 · 아빠, 나도 탈 수 있어?', url });
+    } else {
+      await navigator.clipboard.writeText(url);
+      output.textContent = '같이타 첫 화면 주소를 복사했어요.';
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') output.textContent = '주소를 직접 복사해 주세요. ' + url;
+  }
+};
+
 async function loadData() {
   const message = $('#data-state');
-  if (!parks) $('#family-form').inert = true;
+  if (!parks) {
+    $('#family-form').inert = true;
+    $('#planning').hidden = true;
+  }
   $('#refresh').disabled = true;
   message.textContent = '자료를 확인하고 있어요.';
   const timer = setTimeout(() => (message.textContent = '연결이 느려요. 잠시 기다려 주세요.'), 3200);
@@ -643,6 +743,7 @@ async function loadData() {
       }),
     );
     validateSnapshot(gr);
+    if (snapshot && gr.week < snapshot.week) throw new Error('Stale data');
     if (!pd.parks?.length || pd.parks.some((p) => !p.rides?.length)) throw new Error('Invalid park list');
     const first = !parks;
     parks = pd.parks;
@@ -668,7 +769,7 @@ async function loadData() {
   } finally {
     clearTimeout(timer);
     $('#refresh').disabled = false;
-    $('#family-form').inert = false;
+    $('#family-form').inert = !current;
     $('#find').disabled = !current;
   }
 }
