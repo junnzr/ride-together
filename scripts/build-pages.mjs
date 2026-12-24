@@ -1,7 +1,8 @@
+import { routeRead, methods } from '../docs/read.mjs';
 import { opening, proof } from '../docs/answer.mjs';
 import fs from 'node:fs';
 import { discovery, storyHeading } from '../docs/story.mjs';
-import { credit, citation, esc, evidence, icon, stamp } from '../docs/ui.mjs';
+import { brand, category, credit, citation, esc, evidence, icon, stamp } from '../docs/ui.mjs';
 import { compare, rule, validateSnapshot } from '../docs/compare.mjs';
 
 if (process.env.GENRANK_API_KEY?.trim() && !process.env.SKIP_GENRANK_CHECK) {
@@ -80,13 +81,14 @@ const release =
   '</script>';
 const turnTitle = storyHeading(parks, rank);
 const values = {
+  replay: routeRead(rank, example.byFamily, 3, false, false),
   opening: opening(parks, rank),
   proof: proof(example, rank, true),
   release,
   turnTitle: esc(turnTitle),
   fallback,
   credit: credit(rank),
-  links: parkLinks('') + '<a href="' + q + '">AI 추천 근거</a>',
+  links: category + parkLinks('') + '<a href="' + q + '">AI 추천 근거</a>',
 };
 page(
   '',
@@ -116,7 +118,7 @@ for (const p of parks) {
     `<main class="wrap detail">${back}<h1>${stamp(p.id)}${p.name} 탑승 조건</h1>
   <p>공식 자료에서 선별한 ${p.rides.length}개 시설 · ${verifiedAt} 확인</p>
   <p>건강·연령·좌석·운휴 등 세부 사항은 <a href="${esc(p.source)}">공식 안내</a>와 현장 직원에게 확인하세요. ${p.routeNote}</p>
-  <p>“${esc(rank.question)}” · ${entry.mentions ? citation(rank, entry.mentions + '/' + example.trials + '회 언급') : '이름 미확인'} · ${credit(rank)}</p>
+  <p>${brand(entry.rows[0], p.name)} · “${esc(rank.question)}” · ${entry.mentions ? citation(rank, entry.mentions + '/' + example.trials + '회 언급') : '이름 미확인'} · ${credit(rank)}</p>
   <a href="../../?park=${p.id}#family" class="primary">우리 가족 키로 계산하기 ${icon('arrow')}</a>
   ${p.zones
     .map((z) => {
@@ -146,10 +148,12 @@ for (const p of parks) {
 }
 page(
   q,
-  'AI가 추천한 국내 테마파크, 우리 가족에게 맞을까?',
-  'GenRank.com 국내 테마파크 질문의 측정 주와 공원별 언급 횟수, 가족 조건으로 비교하는 방법을 알아보세요.',
+  'AI의 국내 테마파크 추천, 몇 번째까지 봐야 할까?',
+  'GenRank.com의 국내 테마파크 답변에서 처음 3곳, 4곳, 5곳까지 읽을 때마다 에버랜드·레고랜드·서울랜드가 몇 번 나오는지 비교합니다.',
   `<main class="wrap detail">${back}<h1>AI가 추천한 국내 테마파크</h1>
-  <p><a href="../../turn/">${esc(turnTitle)} →</a></p>
+  <p><a href="../../turn/#one-cm">아이 키가 1cm 달라지면? →</a> · <a href="../../turn/">${esc(turnTitle)} →</a></p>
+  ${methods(rank)}
+  <h2>최근 한 주의 이름별 집계</h2>
   <div class="alias-proof">${proof(example, rank, true)}</div>
   ${evidence(rank, example)}
   <h2>키를 입력하면 어떻게 달라질까요?</h2><p>아이들의 키와 나이, 보호자 수에 맞는 놀이기구를 세어요. AI가 같은 횟수만큼 언급한 공원은 탑승 후보가 많은 순서로 보여 드려요. 공원마다 일부 시설만 비교해요.</p>
@@ -164,7 +168,7 @@ page(
   `<main class="wrap detail film">
   <h1>아빠, 나도 탈 수 있어?</h1>
   <p>55초 · 한국어 자막 · 무음</p>
-  <p><a href="../turn/">${esc(turnTitle)} →</a> 새로 추가한 비교 기능을 직접 써 보세요.</p>
+  <p>영상은 기본 사용법을 담았어요. <a href="../#quick">AI 추천 네 번째까지 보기</a>와 <a href="../turn/">키별 일정 비교</a>는 지금 직접 해 볼 수 있어요.</p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
     <a href="ride-together.mp4">MP4 시연 영상 열기</a>
@@ -189,9 +193,9 @@ page(
   <h2>휴대전화에서 바로 해 보기</h2>
   <p>첫 화면에서 ‘2분 더 놀기’를 누르면 17시 32분까지의 예상 일정이 보여요. 아래 화면을 눌러 직접 비교해 보세요.</p>
   <div class="phone-guide">
-  <a href="../#quick"><img alt="오후 5시 반까지 에버랜드와 레고랜드 14개씩" width="390" height="844" loading="lazy" src="start-390.png">17시 30분 일정 보기</a>
+  <a href="../#quick"><img alt="처음 세 곳 안에 레고랜드가 등장한 답변 수" width="390" height="844" loading="lazy" src="start-390.png">네 번째 추천까지 보기</a>
   <a href="../?sample=long#course"><img alt="2분 늘린 뒤 파이어 아카데미까지 15개" width="390" height="844" loading="lazy" src="shift-390.png">15개 코스 열기</a>
-  <a href="../#alias-proof"><img alt="레고랜드의 두 이름과 가능한 두 집계" width="390" height="844" loading="lazy" src="alias-390.png">두 이름의 차이 보기</a>
+  <a href="../#alias-proof"><img alt="레고랜드의 두 이름이 등장한 답변 수" width="390" height="844" loading="lazy" src="alias-390.png">두 이름의 집계 보기</a>
   </div>
   <p><a href="${esc(rank.source)}">출처: GenRank.com</a> · 2026-12-20 측정 주 예시</p>
   <p>영상에서는 키를 110cm로 바꿔 보고, 원래 조건에서 레고랜드의 겨울 운영 목록을 적용한 다음 운휴 시설을 제외합니다.</p>

@@ -12,6 +12,7 @@ const rank = JSON.parse(readFileSync('docs/data/genrank.json'));
 // Freeze the two cohorts for regression tests, leaving the production feed free to change.
 const fixture = {
   ...rank,
+  weeks: undefined,
   week: '2026-12-20',
   parks: parks.map((p) => ({
     id: p.genrankIds[0],
@@ -124,7 +125,10 @@ test('refresh polls Korean national runs and fetches only a new completed week',
         ],
       });
     calls++;
-    return Response.json({ week_start: answer, responses: [{ status: 'ok', entities: [fixture.parks[0]] }] });
+    return Response.json({
+      week_start: answer,
+      responses: [{ status: 'ok', entities: [{ ...fixture.parks[0], rank: 1 }] }],
+    });
   };
   assert.equal((await refreshCompleted('test', path, mock)).week, week);
   assert.equal(calls, 0);

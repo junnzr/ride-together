@@ -6,12 +6,12 @@
       <div class="copy">
         <div class="eyebrow">{{ticket}} 가족 놀이공원 플래너 <a href="demo/">{{play}} 55초 시연</a></div>
         <h1>아빠, 나도<br><em>탈 수 있어?</em><svg viewBox="0 0 70 64" class="rays" aria-hidden="true"><path d="m10 34 8-24m9 32 23-23M37 54l22-4" stroke="#ffb31b" stroke-width="7" stroke-linecap="round" fill="none"/></svg></h1>
-        <p>AI가 추천한 놀이공원 3곳, 놀이기구 63개.<br>아이 키에 맞춰 하루 코스를 짜 보세요.</p>
-        <a class="turn-link" href="turn/">{{ruler}} 키가 달라지면? 80~150cm 비교 {{arrow}}</a>
+        <p>AI 추천에서 놓친 놀이공원을 찾아보세요.<br>아이 키에 맞춰 세 공원의 놀이기구 63개를 비교해요.</p>
+        <a class="one-link" href="turn/#one-cm">아이 키가 1cm 달라지면 AI 추천은? {{arrow}}</a>
         <a class="return-link" href="#memory" hidden id="last-link"></a>
       </div>
       <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
-      <section id="quick" aria-label="105cm 아이와 하루 코스 비교">{{opening}}</section>
+      <section id="quick" aria-label="아이 키와 AI 추천 순서로 하루 코스 비교">{{opening}}</section>
     </section>
     <section class="wrap entry" id="family" aria-label="가족 정보 입력">
       <form id="family-form">
@@ -37,11 +37,13 @@
       </div>
       <p>시간을 바꾸면 하루 코스도 함께 바뀌어요. 구역을 옮길 때마다 15분이 걸린다고 봐요.</p>
     </div>
-    <div class="vote-line"><label><input type="checkbox" id="unanimous"><span id="vote-label">모든 AI 답변에 나온 공원만 보기</span></label><button class="plain" id="ticket" disabled>{{ticket}} 비교 티켓 저장</button></div>
+    <div class="vote-line"><label><input type="checkbox" id="unanimous"><span id="vote-label">모든 답변에 대표 이름이 나온 공원만 보기</span></label><button class="plain" id="ticket" disabled>{{ticket}} 비교 티켓 저장</button></div>
     <div id="comparison-content">{{fallback}}</div>
+    <section id="our-read" aria-label="가족 조건으로 AI 답변 다시 보기">{{replay}}</section>
     <div id="personal-turn" hidden></div>
     <p id="ticket-error" role="status"></p>
     <aside class="alias-proof" id="alias-proof">{{proof}}</aside>
+    <a class="turn-link" href="turn/">{{ruler}} 80~150cm 키별 일정 비교 {{arrow}}</a>
     <details id="evidence"><summary>AI 답변은 어떻게 집계했나요? {{down}}</summary><div id="evidence-body"></div></details>
     <div class="source-bar"><span id="credit">{{credit}}</span><button class="plain" id="refresh">{{reset}} 자료 새로고침</button></div>
     <section id="memory" aria-label="지난 비교 기록">

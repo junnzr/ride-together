@@ -1,3 +1,4 @@
+import { routeRead } from './read.mjs';
 import { opening, proof } from './answer.mjs';
 import { splitVote, atExit, nextLead, exampleState } from './turn.mjs';
 import { calendarFile, validDate, koreaDate, changes, recordVisit, readVisit } from './visits.mjs';
@@ -17,7 +18,7 @@ import {
   validateSnapshot,
 } from './compare.mjs';
 import { saveTicket } from './ticket.mjs';
-import { esc, icon, stamp, credit, evidence, citation } from './ui.mjs';
+import { brand, esc, icon, stamp, credit, evidence, citation } from './ui.mjs';
 
 const $ = (s) => document.querySelector(s);
 let trying = false;
@@ -51,12 +52,12 @@ const visitFields = ['guardians', 'date', 'start', 'end', 'slot'];
 function restoreExample() {
   const params = new URLSearchParams(location.search);
   const sample = params.get('sample');
-  if (params.get('example') !== '1' && !['long', 'base'].includes(sample)) return false;
+  if (params.get('example') !== '1' && !['long', 'base', 'tall'].includes(sample)) return false;
   try {
     const base = exampleState();
     const offset = sample === 'long' && nextLead(splitVote(compare(parks, snapshot, base.children, 1)), base);
-    const [height, family, slot, end] = ['long', 'base'].includes(sample)
-      ? [105, '11', 20, offset?.end || base.end]
+    const [height, family, slot, end] = ['long', 'base', 'tall'].includes(sample)
+      ? [sample === 'tall' ? 110 : 105, '11', 20, offset?.end || base.end]
       : JSON.parse(sessionStorage.getItem('ride-together-example'));
     if (
       !Number.isInteger(height) ||
@@ -184,7 +185,7 @@ function renderComparison() {
   const { trials, winners, leaders } = comparison;
   const best = winners[0],
     ref = leaders[0];
-  $('#vote-label').textContent = 'AI 답변 ' + trials + '개에 모두 나온 공원만 보기';
+  $('#vote-label').textContent = 'AI 답변 ' + trials + '개 모두에 대표 이름이 나온 공원만 보기';
   $('#ticket').disabled = !best;
   $('#growth').hidden = strict;
   $('#planning').hidden = strict && !vote.best;
@@ -192,16 +193,16 @@ function renderComparison() {
   const gap = best?.mentions && ref && best.mentions < ref.mentions ? best.score - ref.score : 0;
   const headline =
     gap && ref.mentions === trials
-      ? 'AI 답변에 가장 자주 나온 곳은 ' + leaders.map((p) => p.park.name).join('·') + '예요.'
+      ? '대표 이름이 가장 많이 나온 곳은 ' + leaders.map((p) => p.park.name).join('·') + '예요.'
       : '';
   const decision = timed
     ? timedInsight(rows, state)
     : strict
       ? !vote.best
-        ? '이번 주에는 모든 AI 답변에 나온 공원이 없어요. 체크를 풀면 세 공원을 볼 수 있어요.'
+        ? '이번 주에는 대표 이름이 모든 답변에 나온 공원이 없어요. 체크를 풀면 세 공원을 볼 수 있어요.'
         : vote.lost
           ? `${vote.alternative.park.name}를 빼면 탑승 후보가 가장 많은 곳은 ${vote.best.park.name}예요. 후보는 ${vote.alternative.score}개에서 ${vote.best.score}개로 줄어요.`
-          : `모든 답변에 나온 공원은 ${vote.included.length}곳이에요. ` +
+          : `대표 이름이 모든 답변에 나온 공원은 ${vote.included.length}곳이에요. ` +
             (vote.best.score
               ? `${vote.best.park.name}에서 최대 ${vote.best.score}개를 고를 수 있어요.`
               : '지금 조건에 맞는 탑승 후보는 없어요.')
@@ -218,7 +219,7 @@ function renderComparison() {
           : p.score && p.score === (strict ? vote.best : best)?.score;
         const bar = (name, n) => '<i class="' + name + '" style="flex:' + n + '"></i>';
         return `<div class="park-row" data-park="${p.id}">
-        <span class="name">${stamp(p.id)}<span><b>${park.name}</b><small>${icon('pin')}${park.region}${top ? (timed ? ' · 일정 최다' : ' · 후보 최다') : ''}</small></span></span>
+        <span class="name">${stamp(p.id)}<span><b>${brand(p.rows[0], park.name)}</b><small>${icon('pin')}${park.region}${top ? (timed ? ' · 일정 최다' : ' · 후보 최다') : ''}</small></span></span>
         <span class="mentions">${mentions ? `<b><small class="mobile-ai">AI 언급 </small>${citation(snapshot, mentions + ' / ' + trials + '회')}</b><span class="dots" aria-hidden="true">${trials <= 12 ? Array.from({ length: trials }, (_, i) => '<i class="' + (i < mentions ? 'solid' : '') + '"></i>').join('') : ''}</span>` : '미확인'}</span>
         ${
           timed
@@ -243,6 +244,7 @@ function renderComparison() {
           )
         : ''
     }`;
+  renderRead();
   $('#alias-proof').innerHTML = proof(comparison, snapshot);
   $('#credit').innerHTML = credit(snapshot);
   $('#evidence-body').innerHTML =
@@ -883,11 +885,54 @@ $('#personal-turn').onclick = (e) => {
   $('#compare-end').dispatchEvent(new Event('change'));
   $('#time-panel').scrollIntoView();
 };
+let sampleDepth = 3,
+  sampleHeight = 105,
+  extended = false,
+  personalDepth = 3,
+  broad = false;
+function renderRead() {
+  const panel = $('#our-read');
+  const timed = order === 'time';
+  const rows = timed ? timedRows(comparison.byFamily, state) : comparison.byFamily;
+  panel.innerHTML = $('#unanimous').checked ? '' : routeRead(snapshot, rows, personalDepth, broad, timed);
+  panel.hidden = !panel.innerHTML;
+}
+$('#our-read').onclick = (e) => {
+  const b = e.target.closest('[data-depth],[data-open-route]');
+  if (!b) return;
+  if (b.dataset.openRoute) {
+    setFilter('all');
+    recalculate(b.dataset.openRoute);
+    const target = order === 'time' ? '#course' : '#planning';
+    location.hash = target;
+    $(target).scrollIntoView();
+  } else {
+    personalDepth = Number(b.dataset.depth);
+    const open = $('#our-read details').open;
+    renderRead();
+    $('#our-read details').open = open;
+    $('#our-read [aria-pressed=true]').focus({ preventScroll: true });
+  }
+};
+$('#our-read').onchange = (e) => {
+  if (e.target.id !== 'include-bare') return;
+  broad = e.target.checked;
+  const open = $('#our-read details').open;
+  renderRead();
+  $('#our-read details').open = open;
+  $('#include-bare').focus({ preventScroll: true });
+};
 $('#quick').onclick = (e) => {
-  const button = e.target.closest('#quick-time');
+  const button = e.target.closest('button');
   if (!button) return;
-  $('#quick').innerHTML = opening(parks, snapshot, button.getAttribute('aria-pressed') !== 'true');
-  $('#quick-time')?.focus({ preventScroll: true });
+  if (button.id === 'quick-time') extended = !extended;
+  if (button.id === 'quick-grow') {
+    sampleHeight = sampleHeight === 105 ? 110 : 105;
+    extended = false;
+  }
+  if (button.dataset.depth) sampleDepth = Number(button.dataset.depth);
+  $('#quick').innerHTML = opening(parks, snapshot, extended, sampleDepth, sampleHeight);
+  $(button.id ? '#' + button.id : '#quick .cuts [aria-pressed=true]')?.focus({ preventScroll: true });
 };
 function notice(message, retry = false) {
   $('#data-state').textContent = message;
@@ -899,7 +944,7 @@ function useRelease({ parks: venues, rank }) {
   const first = !parks;
   parks = venues;
   snapshot = rank;
-  $('#quick').innerHTML = opening(parks, snapshot);
+  $('#quick').innerHTML = opening(parks, snapshot, extended, sampleDepth, sampleHeight);
   if (first) {
     if (!restoreExample()) {
       restore();
@@ -916,7 +961,16 @@ function useRelease({ parks: venues, rank }) {
   if (trying && first) recalculate(timedRows(comparison.byAI, state)[0].id);
   if (
     first &&
-    ['#planning', '#course', '#sources', '#comparison', '#memory', '#alias-proof'].includes(location.hash)
+    [
+      '#planning',
+      '#course',
+      '#sources',
+      '#comparison',
+      '#memory',
+      '#our-read',
+      '#quick',
+      '#alias-proof',
+    ].includes(location.hash)
   )
     $(location.hash).scrollIntoView();
 }

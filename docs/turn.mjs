@@ -1,3 +1,4 @@
+import { replay } from './positions.mjs';
 import { compare, tripFor } from './compare.mjs';
 import { timeToMin, minToTime } from './planner.mjs';
 
@@ -44,15 +45,29 @@ export const exampleState = (height = 105, size = 1, guardians = 1, slot = 20, e
   drafts: {},
 });
 
-export function sweep(parks, rank, state) {
+export function sweep(parks, rank, state, positionsOnly = false) {
   const points = [];
   for (let height = 80; height <= 150; height++) {
     const sample = { ...state, children: state.children.map((child) => ({ ...child, height })) };
-    const groups = splitVote(compare(parks, rank, sample.children, sample.guardians));
-    const trips = atExit(groups, sample);
-    if (!trips) return null;
-    points.push({ height, choices: groups.delta, rides: trips.delta });
+    const result = compare(parks, rank, sample.children, sample.guardians);
+    const groups = splitVote(result);
+    const trips = positionsOnly ? null : atExit(groups, sample);
+    if (!positionsOnly && !trips) return null;
+    const read = replay(rank.weeks, result.byFamily);
+    points.push({
+      height,
+      ...(positionsOnly ? {} : { choices: groups.delta, rides: trips.delta }),
+      ...(read
+        ? {
+            found: read.found,
+            total: read.total,
+            best: read.best.map((e) => e.park.name.replace('레고랜드 코리아', '레고랜드')).join('·'),
+            max: read.max,
+          }
+        : {}),
+    });
   }
+  if (positionsOnly) return { points };
   const more = points.filter((p) => p.choices > 0);
   return {
     points,

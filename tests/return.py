@@ -29,9 +29,40 @@ def exercise(browser,width,work):
     source='https://www.genrank.com/ko-kr/q/entertainment-best-general-10'
     assert all(link.get_attribute('href')==source for link in q('a.frequency').all())
     if '2026-12-20' in q('#quick').inner_text():
+        def verify_reading(n):
+            assert q('#quick .punches .got').count()==n
+            assert q('#quick .punches i').count()==26
+        verify_reading(3)
+        q('#quick [data-depth="4"]').click()
+        verify_reading(12)
+        snap('fourth')
+        q('#quick [data-depth="Infinity"]').click()
+        verify_reading(21)
+        q('#quick [data-depth="3"]').click()
+        q('#quick-grow').click()
+        verify_reading(26)
+        assert q('#h0').input_value()=='105'
+        q('#quick-grow').click()
+        verify_reading(3)
+        q('#our-read [data-depth="4"]').click()
+        q('#our-read summary').click()
+        assert q('#our-read tbody tr').count()==4
+        q('#include-bare').check()
+        assert q('#our-read .got').count()==13
+        q('#include-bare').uncheck()
+        assert q('#our-read .got').count()==12
+        q('#our-read [data-depth="3"]').click()
+        q('#our-read').evaluate('e=>e.scrollIntoView()')
+        snap('personal')
+        q('[data-open-route]').click()
+        assert '레고랜드' in q('#park-heading').inner_text()
+        q('#reset').click()
+        q('#quick').evaluate('e=>e.scrollIntoView()')
         assert '14개씩' in q('.sample-verdict').inner_text()
         q('#quick-time').click()
         assert '파이어 아카데미' in q('.sample-verdict').inner_text()
+        assert '3/26개' in q('.timed-coverage').inner_text()
+        q('#quick').evaluate('e=>e.scrollIntoView()')
         snap('shift')
         q('.sample-open').click()
         q('#example-note').wait_for()
@@ -40,11 +71,11 @@ def exercise(browser,width,work):
         assert q('#timeline .ride').count()==15
         q('#example-note a').click()
         q('.alias-link').click()
-        assert '에버랜드 14개' in q('#alias-proof').inner_text()
-        assert '레고랜드 18개' in q('#alias-proof').inner_text()
+        assert '두 이름이 함께 나온 답변은 없었어요' in q('#alias-proof').inner_text()
+        assert '처음 세 곳 안에 나온 건 1개' in q('#alias-proof').inner_text()
         snap('alias')
         q('#h0').fill('110')
-        assert '최대 개수는 같아요' in q('#alias-proof').inner_text()
+        assert '공동 1위' in q('#our-read').inner_text()
         q('#reset').click()
     q('.turn-link').click()
     page.wait_for_url(url+'turn/')
@@ -52,6 +83,13 @@ def exercise(browser,width,work):
     snap('turn')
     current='2026-12-20' in q('#match').inner_text()
     if current:
+        q('[data-cm="109"]').click()
+        assert '3/26개' in q('.height-label').inner_text()
+        q('[data-cm="110"]').click()
+        assert '26/26개' in q('.height-label').inner_text()
+        q('#one-cm').evaluate('e=>e.scrollIntoView()')
+        snap('centimeter')
+        q('#lab-reset').click()
         q('#turn-forward').wait_for()
         assert q('#turn-forward').get_attribute('data-exit')=='17:32'
         q('#turn-forward').click()

@@ -62,3 +62,12 @@ $('#try-plan').onclick = () => {
     $('#try-info').textContent = '예시를 옮길 수 없어요. 플래너에서 직접 조건을 골라 주세요.';
   }
 };
+
+$('#atlas').onclick = (e) => {
+  const b = e.target.closest('[data-cm]');
+  if (!b) return;
+  const height = b.dataset.cm;
+  $('#lab-height').value = height;
+  show();
+  $('[data-cm="' + height + '"]')?.focus({ preventScroll: true });
+};

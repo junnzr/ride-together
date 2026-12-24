@@ -82,7 +82,7 @@ export function evidence(rank, comparison) {
           .map(
             (r) =>
               '<p><b>' +
-              esc(r.name) +
+              brand(r) +
               '</b> ' +
               citation(rank, r.mentions + '/' + r.trials + '회') +
               (r.models?.length ? ' · ' + esc(r.models.join(', ')) : '') +
@@ -102,15 +102,15 @@ export function evidence(rank, comparison) {
           .join(''),
       )
       .join('') +
-    '<p>같은 공원이 여러 이름으로 나오면 중복을 피하려고 가장 많이 나온 이름만 써요.</p>' +
+    '<p>비교표는 공원마다 가장 자주 나온 대표 이름 하나를 기준으로 해요. 공원 이름은 GenRank.com의 공원 정보로, 횟수는 원래 질문으로 연결돼요.</p>' +
     (comparison.other.length
-      ? '<p><b>비교 대상에서 제외한 곳</b> · ' +
+      ? '<p><b>대표 이름 외의 항목</b> · ' +
         comparison.other
           .slice(0, 8)
           .map((r) => esc(r.name))
           .join(', ') +
         (comparison.other.length > 8 ? ' 등' : '') +
-        '. 시설 기준이나 공원 이름을 더 확인해야 해요.</p>'
+        '.</p>'
       : '') +
     '<p>' +
     credit(rank) +
@@ -122,3 +122,14 @@ export function evidence(rank, comparison) {
 export function citation(rank, label) {
   return `<a class="frequency" target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}" aria-label="${esc(label)} · 출처 GenRank.com · ${esc(rank.week)} 측정 주 · 새 창">${esc(label)}${icon('link')}</a>`;
 }
+
+// Frequencies cite the question. The name links separately to the exact
+// entity returned by GenRank, including when multiple IDs name one site.
+export function brand(row, label = row?.name) {
+  if (!row?.slug || !/^[가-힣a-zA-Z0-9-]+$/.test(row.slug)) return esc(label);
+  return `<a class="brand-source" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(row.slug)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(row.name)} · GenRank.com 공원 정보 · 새 창">${esc(label)}${icon('link')}</a>`;
+}
+export const category =
+  '<a class="brand-source" href="https://www.genrank.com/ko-kr/c/places-entertainment" target="_blank" rel="noopener noreferrer">엔터테인먼트 시설' +
+  icon('link') +
+  '</a>';

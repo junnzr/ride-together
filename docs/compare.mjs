@@ -1,3 +1,4 @@
+import { verifyPositions } from './positions.mjs';
 import { plan, rankRows, summarize } from './planner.mjs';
 
 export function validateSnapshot(data) {
@@ -22,6 +23,7 @@ export function validateSnapshot(data) {
     )
   )
     throw new Error('Invalid GenRank data');
+  verifyPositions(data);
   return data;
 }
 export const eligible = (ride) => ['guardian', 'pass'].includes(ride.state);
@@ -66,7 +68,7 @@ export function insight(result, solo = false) {
   if (!best) return '지금 조건에 맞는 ' + kind + '가 없어요. 공원별로 ‘제한 확인’을 눌러 이유를 살펴보세요.';
   if (!ref || !best.mentions)
     return (
-      best.park.name + '의 ' + kind + '는 ' + best.score + '개예요. 이번 주에는 비교할 AI 답변이 부족해요.'
+      best.park.name + '의 ' + kind + '는 ' + best.score + '개예요. 이 측정 주에는 비교할 AI 답변이 부족해요.'
     );
   if (winners.length > 1 && winners.every((w) => w.mentions === best.mentions))
     return (
@@ -219,6 +221,6 @@ export function timedInsight(rows, state) {
     );
   const ai = Math.max(...rows.map((r) => r.mentions ?? 0));
   if (ai && leading.every((r) => r.mentions && r.mentions < ai))
-    return first + ' AI가 가장 많이 언급한 공원보다 일정에 더 많이 담겨요.';
+    return first + ' 대표 이름이 가장 자주 나온 공원보다 일정에 더 많이 담겨요.';
   return first;
 }

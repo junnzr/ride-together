@@ -24,7 +24,9 @@ jobs:
       - name: Read a single question
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: node scripts/refresh-genrank.mjs
+        run: |
+          node scripts/refresh-genrank.mjs
+          node scripts/measure.mjs
       - name: Generate public pages and check the release
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}

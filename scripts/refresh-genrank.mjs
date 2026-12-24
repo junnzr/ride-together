@@ -1,4 +1,5 @@
 // This module runs on the server. Never send the key or raw answer text to docs.
+import { aggregate } from './aggregate.mjs';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { validateSnapshot } from '../docs/compare.mjs';
@@ -52,6 +53,7 @@ export function normalize(data) {
     question: data.question?.text || '국내 테마파크 추천해 줘',
     source: 'https://www.genrank.com/ko-kr/q/' + slug,
     parks: [...counts.values()].sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, 'ko')),
+    weeks: [aggregate({ week: data.week_start, answers: valid.map((row) => row.entities) })],
     fetchedAt: new Date().toISOString(),
   });
 }
@@ -77,6 +79,16 @@ export async function refresh(key, file = 'docs/data/genrank.json', request = fe
   });
   const current = prior && JSON.parse(prior);
   if (current?.mode === 'api' && current.week > snapshot.week) throw new Error('Older measurement');
+  if (current?.weeks) {
+    snapshot.weeks.push(
+      ...current.weeks
+        .filter(
+          (w) => w.week < snapshot.week && Date.parse(snapshot.week) - Date.parse(w.week) <= 21 * 86400000,
+        )
+        .slice(0, 3),
+    );
+    validateSnapshot(snapshot);
+  }
   const tmp = file + '.' + process.pid + '.tmp';
   await fs.writeFile(tmp, JSON.stringify(snapshot, null, 2) + '\n');
   await fs.rename(tmp, file);

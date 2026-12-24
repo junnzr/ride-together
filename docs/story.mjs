@@ -1,5 +1,6 @@
-import { compare } from './compare.mjs';
-import { esc, icon, stamp, credit, citation } from './ui.mjs';
+import { compare, eligible } from './compare.mjs';
+import { replay } from './positions.mjs';
+import { brand, esc, icon, stamp, credit, citation } from './ui.mjs';
 import { splitVote, sweep, intervals, atExit, nextLead, exampleState } from './turn.mjs';
 
 const short = (e) => esc(e.park.name.replace('레고랜드 코리아', '레고랜드'));
@@ -34,9 +35,57 @@ function chart(series, height, metric) {
     '</div>'
   );
 }
+export function heightDiscovery(points, selected, rank, parks, state) {
+  if (points.some((p) => !p.total)) return '';
+  // Largest change in coverage between two neighboring integer heights.
+  const changes = points.slice(1).map((p, i) => ({ a: points[i], b: p, delta: p.found - points[i].found }));
+  const { a, b, delta } = changes.sort(
+    (l, r) => Math.abs(r.delta) - Math.abs(l.delta) || r.delta - l.delta,
+  )[0];
+  const low = Math.min(...points.map((p) => p.found));
+  const where = intervals(points.filter((p) => p.found === low));
+  const pick = selected.height;
+  let reason = '';
+  if (delta > 0) {
+    const at = (h) =>
+      compare(
+        parks,
+        rank,
+        state.children.map((c) => ({ ...c, height: h })),
+        state.guardians,
+      );
+    const prev = at(a.height);
+    const next = at(b.height);
+    const extra = next.winners.find((p) => !prev.winners.some((q) => p.id === q.id));
+    if (extra) {
+      const old = prev.byFamily.find((p) => p.id === extra.id);
+      const gained = extra.fit.fits.filter((r, i) => eligible(r) && !eligible(old.fit.fits[i]));
+      const count = replay(rank.weeks, [extra]).found;
+      if (gained.length && old.score + gained.length === extra.score)
+        reason = `<p class="cause">${b.height}cm부터 ${brand(extra.rows[0], short(extra))}에서 ${gained.map((r) => esc(r.name)).join('·')}까지 후보에 들어요. 후보가 ${old.score}개에서 ${extra.score}개로 늘어 ${next.winners.length > 1 ? '공동 ' : ''}1위가 돼요. 이 공원은 답변 ${count}개에서 처음 세 곳 안에 나왔어요.</p>`;
+    }
+  }
+  return `<section class="height-discovery" id="one-cm">
+ <h2>${delta ? `${a.height}cm와 ${b.height}cm, 왜 결과가 다를까요?` : '키가 달라도 결과가 같아요'}</h2>
+ <p>AI 답변 ${a.total}개는 그대로 두고 아이 키만 바꿨어요. 처음 세 곳 안에 탑승 후보가 가장 많은 공원이 나온 답변을 셌어요. 공동 1위도 포함해요.</p>
+ ${delta ? `<div class="height-flip">${[a, b].map((p) => `<button type="button" data-cm="${p.height}" aria-pressed="${p.height === pick}"><span>${p.height}cm</span><b>${p.found} / ${p.total}개</b><small>${esc(p.best)} · ${p.max}개</small></button>`).join(icon('arrow'))}</div>` : ''}
+ <div class="height-band" aria-hidden="true">${points.map((p) => `<i class="${p.height === pick ? 'selected' : ''}" style="height:${Math.max(2, (100 * p.found) / p.total)}%"></i>`).join('')}</div>
+ <div class="scale-axis"><span>80cm</span><span>115cm</span><span>150cm</span></div>
+ <p class="height-label" role="status"><b>${pick}cm · ${selected.found}/${a.total}개</b> · ${esc(selected.best)} ${selected.max}개</p>
+ <p>${where}에서 ${low}개${delta ? '로 가장 적어요. 위의 두 키를 번갈아 눌러 보세요.' : '로 같아요.'}</p>
+ ${reason}
+ <p class="fine"><a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com ${icon('link')}</a> · <span style="white-space:nowrap">${rank.weeks.at(-1).week} ~ ${rank.week}</span> · <a href="../questions/domestic-parks/">공원별 집계</a></p></section>`;
+}
 export function heightReport(parks, rank, state) {
   const s = sweep(parks, rank, state);
-  if (!s) return '<p>아래에서 이번 주 공원별 언급 횟수를 확인해 보세요.</p>';
+  if (!s) {
+    const independent = sweep(parks, rank, state, true);
+    const height = state.children[0].height;
+    return (
+      heightDiscovery(independent.points, independent.points[height - 80], rank, parks, state) ||
+      '<p>공원별 비교에 필요한 자료가 부족해요.</p>'
+    );
+  }
   const range = intervals(s.points.filter((p) => p.choices > 0));
   const height = state.children[0].height;
   const point = s.points[height - 80];
@@ -56,14 +105,14 @@ export function heightReport(parks, rank, state) {
       ]
         .filter(Boolean)
         .join(' ');
-  return `<h2>키가 달라지면 어디가 유리할까요?</h2>
+  return `${heightDiscovery(s.points, point, rank, parks, state)}<h2>키가 달라지면 어디가 유리할까요?</h2>
     <p>${range ? `키가 <b>${range}</b>일 때 ${name}에 탑승 후보가 더 많아요.` : `80~150cm에서는 ${name}에 탑승 후보가 더 많은 경우가 없어요.`}</p>
     <div class="scale-key">${ref} 중 놀이기구 수가 더 많은 곳과 비교했어요. 막대가 위로 뻗으면 ${name}에 더 많고, 아래로 뻗으면 더 적어요.</div>
     <div class="scale-title">탑승 후보 차이 <b>${height}cm &nbsp; ${label(point.choices)}개</b></div>${chart(s.points, height, 'choices')}
     <div class="scale-title">일정에 담긴 개수 차이 <b>${height}cm &nbsp; ${label(point.rides)}개</b></div>${chart(s.points, height, 'rides')}
     <div class="scale-axis"><span>80cm</span><span>115cm</span><span>150cm</span></div>
     <p class="readout">${result}</p>
-    <details><summary>80~150cm 전체 비교표 ${icon('down')}</summary><table><thead><tr><th>키</th><th>탑승 후보 차이</th><th>일정 차이</th></tr></thead><tbody>
+    <details><summary>80~150cm 전체 비교표 ${icon('down')}</summary><table><thead><tr><th>키</th><th>탑승 후보 차이</th><th>일정 차이</th>${point.total ? '<th>첫 3곳에 등장</th>' : ''}</tr></thead><tbody>
     ${s.points.map((p) => '<tr><th scope="row">' + p.height + 'cm</th><td>' + label(p.choices) + '</td><td>' + label(p.rides) + '</td></tr>').join('')}</tbody></table></details>`;
 }
 
@@ -90,17 +139,19 @@ export function scoreboard(parks, rank, state) {
       ? `${esc(state.end)}까지는 ${pairName} 모두 ${best.trip.rideCount}개씩 담겨요.`
       : '지금은 두 곳 모두 시간이 부족해요.'
     : `${esc(state.end)}까지는 ${who} ${best.trip.rideCount}개, ${short(now.all[0])} ${now.all[0].trip.rideCount}개예요.`;
+  const hit = replay(rank.weeks, [...now.all, ...now.near], 3, false, true);
   return `<div class="scoreboard"><div class="match-label"><span>공원 · AI 언급</span><span>탑승 후보</span><span>${esc(state.end)}까지</span></div>
   ${[...now.all, ...now.near]
     .map(
       (e) => `<div class="match-row ${e.mentions < result.trials ? 'challenger' : ''}">
-    <div>${stamp(e.id)}<span>${esc(e.park.name)}<small>${citation(rank, e.mentions + '/' + result.trials + '회')}</small></span></div><b>${e.score}</b><b>${e.trip.rideCount}</b>
+    <div>${stamp(e.id)}<span>${brand(e.rows[0], e.park.name)}<small>${citation(rank, e.mentions + '/' + result.trials + '회')}</small></span></div><b>${e.score}</b><b>${e.trip.rideCount}</b>
   </div>`,
     )
     .join('')}</div>
   <p class="verdict">${compareChoices} <b>${compareDay}</b></p>
   ${next ? `<button type="button" id="turn-forward" data-exit="${next.end}" class="primary">${icon('clock')} ${next.minutes}분 더 놀기 · ${next.end} ${icon('arrow')}</button>` : ''}
   ${last ? `<p class="finish">${who} ${best.trip.rideCount}번째 · <b>${esc(last.title)}</b> · ${last.from}–${last.to}</p>` : ''}
+  ${hit ? `<p class="story-hit">AI 답변 ${hit.total}개 중 <b>${hit.found}개</b>에서 일정에 가장 많이 담기는 공원이 처음 세 곳 안에 나와요. <a href="../questions/domestic-parks/">${rank.weeks.length}주 집계 보기</a></p>` : ''}
   <p class="story-credit">${credit(rank)}</p>`;
 }
 
@@ -133,7 +184,7 @@ export function discovery(parks, rank) {
     <g transform="translate(165 74) rotate(12)"><rect x="-7" y="-61" width="14" height="15" fill="#fff"/><rect x="-16" y="-70" width="32" height="11" rx="4" fill="#f65b30"/><circle r="56" cy="5" fill="#103e32"/><circle r="56" fill="#ffc944"/><circle r="44" fill="#fff9ec"/><path d="M0-35v5M35 0h-5M0 35v-5M-35 0h5M0-21V0l21 12" stroke-width="5"/><circle r="5" fill="#fa5729"/></g>
     <path d="M235 51l17-7m-13 26 23 1m-29 16 16 8M91 10l5 12" stroke="#f65b30" stroke-width="6"/>
     </svg></div>
-    <p>${group ? `AI 추천 답변 ${n}개에 ${all}는 ${n}번씩, ${near}는 ${n - 1}번 나왔어요. ` : ''}만 5세 아이와 오전 10시에 입장한다고 가정했어요.</p>
+    <p>${group ? `대표 이름으로 세면 AI 답변 ${n}개에 ${all}는 ${n}번씩, ${near}는 ${n - 1}번 나왔어요. ` : ''}만 5세 아이와 오전 10시에 입장한다고 가정했어요.</p>
     <div class="lab-paper">
     <div id="match" tabindex="-1" aria-live="polite">${scoreboard(parks, rank, state)}</div>
     <div class="lab-controls">
@@ -162,7 +213,7 @@ export function discovery(parks, rank) {
     <details><summary>시간 계산과 AI 답변 집계 방법 ${icon('down')}</summary>
     <p>구역을 옮길 때마다 15분을 더하고 점심과 휴식도 반영해요. 아이가 둘이면 키가 같다고 가정해요. 개장 시간과 당일 운행 여부는 공원에 확인해 주세요.</p>
     ${group ? `<p>퇴장 시각을 1분씩 최대 한 시간 늦춰 봐요. ${near} 일정에 ${all}보다 더 많이 담을 수 있으면 ‘더 놀기’ 버튼에 필요한 시간을 표시해요.</p>` : ''}
-    <p>“${esc(rank.question)}”에 대한 AI 답변에서 각 이름이 나온 횟수예요. ${names}. 다른 이름으로 같은 공원을 언급했을 수 있어요. 중복 여부를 알 수 없어 횟수를 합치지 않았어요.</p></details>
+    <p>“${esc(rank.question)}”에 대한 AI 답변에서 각 이름이 나온 횟수예요. ${names}. 한 주의 언급 횟수는 대표 이름으로 세고, 여러 주의 등장 순서는 같은 공원의 다른 표기까지 확인해요.</p></details>
     <p>${credit(rank)} · <a href="../questions/domestic-parks/">집계와 근거 보기</a></p>
     <a class="primary" href="../#family">우리 가족 조건으로 코스 짜기 ${icon('arrow')}</a></div></main>`;
 }
