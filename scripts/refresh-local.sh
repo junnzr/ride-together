@@ -8,5 +8,5 @@ if [ -z "${GENRANK_API_KEY:-}" ]; then
 fi
 GENRANK_API_KEY="$GENRANK_API_KEY" node scripts/refresh-genrank.mjs
 unset GENRANK_API_KEY
-npm run build
+SKIP_GENRANK_CHECK=1 npm run build
 npm test

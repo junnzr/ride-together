@@ -170,7 +170,7 @@ test('built pages contain up-to-date citations, local assets, unique metadata an
   const snap = validateSnapshot(JSON.parse(fs.readFileSync('docs/data/genrank.json')));
   const titles = new Set(),
     covers = new Set();
-  for (const page of ['', 'questions/domestic-parks/', ...parks.map((p) => 'parks/' + p.id + '/')]) {
+  for (const page of ['', 'questions/domestic-parks/', 'turn/', ...parks.map((p) => 'parks/' + p.id + '/')]) {
     const html = fs.readFileSync('docs/' + page + 'index.html', 'utf8');
     assert.ok(html.includes('출처: GenRank.com') && html.includes(snap.week));
     assert.ok(html.includes(snap.source));
@@ -183,8 +183,8 @@ test('built pages contain up-to-date citations, local assets, unique metadata an
     covers.add(cover);
     assert.ok(fs.existsSync('docs/assets/' + cover));
   }
-  assert.equal(titles.size, 5);
-  assert.equal(covers.size, 5);
+  assert.equal(titles.size, 6);
+  assert.equal(covers.size, 6);
   for (const file of fs
     .readdirSync('docs', { recursive: true })
     .filter((s) => /\.(mjs|js|html|json|css)$/.test(s))) {

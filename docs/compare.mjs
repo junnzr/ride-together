@@ -62,14 +62,11 @@ export function insight(result, solo = false) {
   const { leaders, winners, trials } = result;
   const best = winners[0],
     ref = leaders[0];
-  const kind = solo ? '동반 표시 없는 후보' : '가족 후보';
-  if (!best)
-    return (
-      '지금 조건에 맞는 ' + kind + '가 없어요. 아래에서 제한 사유와 추가 확인이 필요한 시설을 살펴보세요.'
-    );
+  const kind = solo ? '동반 표시가 없는 놀이기구' : '탑승 후보';
+  if (!best) return '지금 조건에 맞는 ' + kind + '가 없어요. 공원별로 ‘제한 확인’을 눌러 이유를 살펴보세요.';
   if (!ref || !best.mentions)
     return (
-      best.park.name + '의 ' + kind + '는 ' + best.score + '개예요. 이번 응답에서 비교할 이름이 부족해요.'
+      best.park.name + '의 ' + kind + '는 ' + best.score + '개예요. 이번 주에는 비교할 AI 답변이 부족해요.'
     );
   if (winners.length > 1 && winners.every((w) => w.mentions === best.mentions))
     return (
@@ -203,7 +200,7 @@ export function timedInsight(rows, state) {
   if (!state.start || !state.end || state.start >= state.end)
     return '입장과 퇴장 시간을 확인하세요. 퇴장 시간은 입장 시간보다 늦어야 해요.';
   const n = rows[0].trip.rideCount;
-  if (!n) return '지금 일정에 담을 수 있는 시설이 없어요. 시간과 선택한 시설을 확인하세요.';
+  if (!n) return '지금 일정에 담을 수 있는 놀이기구가 없어요. 이용 시간과 선택한 놀이기구를 확인해 주세요.';
   const leading = rows.filter((r) => r.trip.rideCount === n);
   const title = leading.map((r) => r.park.name).join('·');
   const most = rows.reduce((a, b) => (a.score >= b.score ? a : b));
@@ -214,7 +211,7 @@ export function timedInsight(rows, state) {
       first +
       ' ' +
       most.park.name +
-      '의 가족 후보 ' +
+      '의 탑승 후보 ' +
       most.score +
       '개 중에는 ' +
       most.trip.rideCount +

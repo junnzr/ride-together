@@ -51,14 +51,12 @@ export function normalize(data) {
     week: data.week_start,
     question: data.question?.text || '국내 테마파크 추천해 줘',
     source: 'https://www.genrank.com/ko-kr/q/' + slug,
-    parks: [...counts.values()].sort(
-      (a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, 'ko'),
-    ),
+    parks: [...counts.values()].sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, 'ko')),
     fetchedAt: new Date().toISOString(),
   });
 }
 
-export async function refresh(key, file = 'docs/data/genrank.json', request = fetch) {
+export async function refresh(key, file = 'docs/data/genrank.json', request = fetch, expectedWeek) {
   if (!key?.trim()) throw new Error('GENRANK_API_KEY required (server environment only)');
   const response = await request(endpoint, {
     headers: { Authorization: 'Bearer ' + key.trim() },
@@ -72,6 +70,8 @@ export async function refresh(key, file = 'docs/data/genrank.json', request = fe
   } catch {
     throw new Error('Unexpected or empty GenRank response');
   }
+  if (expectedWeek && snapshot.week !== expectedWeek)
+    throw new Error('Result does not match the completed edition');
   const prior = await fs.readFile(file, 'utf8').catch((e) => {
     if (e.code !== 'ENOENT') throw e;
   });
@@ -82,9 +82,40 @@ export async function refresh(key, file = 'docs/data/genrank.json', request = fe
   await fs.rename(tmp, file);
   return snapshot;
 }
+// Check the public API release boundary before spending a question request.
+export async function refreshCompleted(key, file = 'docs/data/genrank.json', request = fetch) {
+  if (!key?.trim()) throw new Error('GENRANK_API_KEY required (server environment only)');
+  const response = await request('https://www.genrank.com/api/v2/runs?language=ko', {
+    headers: { Authorization: 'Bearer ' + key.trim() },
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error('GenRank runs HTTP ' + response.status);
+  const { runs } = await response.json();
+  const week = runs
+    ?.filter(
+      (r) =>
+        r.status === 'completed' &&
+        r.scope === 'national' &&
+        [null, 'ko'].includes(r.language) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(r.week_start),
+    )
+    .map((r) => r.week_start)
+    .sort()
+    .at(-1);
+  if (!week) throw new Error('No completed national run');
+  const prior = await fs.readFile(file, 'utf8').catch((e) => {
+    if (e.code !== 'ENOENT') throw e;
+  });
+  if (prior) {
+    const cached = validateSnapshot(JSON.parse(prior));
+    if (cached.week >= week) return cached;
+  }
+  return refresh(key, file, request, week);
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  refresh(process.env.GENRANK_API_KEY)
-    .then((s) => console.log('Saved ' + s.parks.length + ' entries for ' + s.week))
+  refreshCompleted(process.env.GENRANK_API_KEY)
+    .then((s) => console.log('Using ' + s.parks.length + ' entries for ' + s.week))
     .catch((e) => {
       console.error(e.message + '; previous snapshot retained');
       process.exitCode = 1;

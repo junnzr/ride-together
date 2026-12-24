@@ -1,10 +1,14 @@
 <main id="main">
+  <aside class="load-note" id="load-note" hidden><div class="wrap"><span id="data-state" role="status" aria-live="polite"></span><button id="retry" hidden>{{reset}} 다시 시도</button></div></aside>
+  <div id="example-note" hidden>예시 일정 · 내 기록은 그대로예요. <a href="./#family">내 플래너로 돌아가기 →</a></div>
   <div class="intro">
     <section class="wrap hero" aria-label="놀이공원 플래너">
       <div class="copy">
         <div class="eyebrow">{{ticket}} 가족 놀이공원 플래너 <a href="demo/">{{play}} 55초 시연</a></div>
         <h1>아빠, 나도<br><em>탈 수 있어?</em><svg viewBox="0 0 70 64" class="rays" aria-hidden="true"><path d="m10 34 8-24m9 32 23-23M37 54l22-4" stroke="#ffb31b" stroke-width="7" stroke-linecap="round" fill="none"/></svg></h1>
-        <p>AI가 추천한 놀이공원 3곳, 놀이기구 63개.<br>아이 키로 비교하고 우리 가족 하루 코스를 짜보세요.</p>
+        <p>AI가 추천한 놀이공원 3곳, 놀이기구 63개.<br>아이 키에 맞춰 하루 코스를 짜 보세요.</p>
+        <a class="turn-link" href="turn/">{{clock}} {{turnTitle}} {{arrow}}</a>
+        <a class="return-link" href="#memory" hidden id="last-link"></a>
       </div>
       <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
     </section>
@@ -16,31 +20,42 @@
           <label class="adult">{{people}} 보호자 수<select id="guardians" aria-label="보호자 수"><option value="0">0명</option><option selected value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select></label>
           <button type="submit" class="primary" id="find">놀이공원 비교하기 {{arrow}}</button>
         </div>
-        <p id="privacy">예시 키를 바꿔 보세요. 가족 정보는 이 기기에만 저장돼요.</p>
+        <p id="privacy">105cm는 예시예요. 가족 정보는 이 기기에만 저장해요.</p>
       </form>
     </section>
   </div>
   <section class="wrap compare section" id="comparison">
     <div class="title-line"><h2>우리 가족은 어디로 갈까요?</h2>
-      <div class="tabs" id="metric" role="group" aria-label="비교 기준"><button data-mode="family" aria-pressed="true">가족 후보순</button><button data-mode="ai" aria-pressed="false">AI 언급순</button><button data-mode="time" aria-pressed="false">{{clock}} 시간 안에</button></div>
+      <div class="tabs" id="metric" role="group" aria-label="비교 기준"><button data-mode="family" aria-pressed="true">후보 많은 순</button><button data-mode="ai" aria-pressed="false">AI 언급순</button><button data-mode="time" aria-pressed="false">{{clock}} 일정 비교</button></div>
     </div>
-    <div id="data-state" role="status"></div>
     <div id="time-panel" hidden>
       <div class="time-controls">
         <label>입장 예정<input id="compare-start" type="time" value="10:00"></label>
         <label>퇴장 예정<input id="compare-end" type="time" value="17:30"></label>
-        <label>놀이기구당<select id="compare-slot"><option value="20">20분</option><option selected value="35">35분</option><option value="55">55분</option></select></label>
+        <label>대기·탑승 시간<select id="compare-slot"><option value="20">20분</option><option selected value="35">35분</option><option value="55">55분</option></select></label>
       </div>
-      <p>구역 이동 15분과 휴식을 포함해 일정을 짜 봐요. 선택한 시설과 겨울 설정도 반영해요. 시간 변경은 아래 하루 코스에도 적용돼요.</p>
+      <p>시간을 바꾸면 하루 코스도 함께 바뀌어요. 구역을 옮길 때마다 15분이 걸린다고 봐요.</p>
     </div>
     <div class="vote-line"><label><input type="checkbox" id="unanimous"><span id="vote-label">모든 AI 답변에 나온 공원만 보기</span></label><button class="plain" id="ticket" disabled>{{ticket}} 비교 티켓 저장</button></div>
     <div id="comparison-content">{{fallback}}</div>
-    <details id="evidence"><summary>AI 응답과 계산 방법 보기 {{down}}</summary><div id="evidence-body"></div></details>
-    <div class="source-bar"><span id="credit">{{credit}}</span><button class="plain" id="refresh">{{reset}} 자료 다시 읽기</button></div>
+    <div id="personal-turn" hidden></div>
+    <p id="ticket-error" role="status"></p>
+    <details id="evidence"><summary>AI 답변은 어떻게 집계했나요? {{down}}</summary><div id="evidence-body"></div></details>
+    <div class="source-bar"><span id="credit">{{credit}}</span><button class="plain" id="refresh">{{reset}} 자료 새로고침</button></div>
+    <section id="memory" aria-label="지난 비교 기록">
+      <div><h3>{{ticket}} 지난번과 비교해 볼까요?</h3><p class="fine">지금 목록을 저장해 두세요. 다음에 아이 키를 바꾸면 어떤 놀이기구가 새로 후보에 드는지 알려 드려요.</p></div>
+      <button class="small" id="remember">지금 목록 저장</button>
+      <div id="changes" role="status"></div>
+      <div class="visit-files"><button class="plain" id="export-visit" hidden>비교 파일 받기</button>
+        <button class="plain" id="import-visit">비교 파일 열기</button><input id="visit-file" type="file" accept=".json,application/json" hidden>
+        <button class="plain" id="forget" hidden>기록 지우기</button></div>
+      <p class="fine">다른 기기에서 이어 보려면 비교 파일을 옮겨 주세요. 날짜와 놀이기구 번호만 담겨요.</p>
+      <p role="status" id="visit-state"></p>
+    </section>
     <details class="growth" id="growth">
-      <summary>{{ruler}} <b>키가 5cm 더 크면 뭐가 달라질까요?</b> {{down}}</summary>
-      <div class="simulation"><label>키를 바꿔 볼 아이<select id="sim-child"></select></label><label>가정한 변화<select id="delta"><option value="1">+1cm</option><option value="5" selected>+5cm</option><option value="10">+10cm</option></select></label>
-      <p>키만 바꿔 보는 예시예요. 실제 일정은 그대로예요.</p></div>
+      <summary>{{ruler}} <b>키가 5cm 더 자라면?</b> {{down}}</summary>
+      <div class="simulation"><label>아이 선택<select id="sim-child"></select></label><label>키 변화<select id="delta"><option value="1">+1cm</option><option value="5" selected>+5cm</option><option value="10">+10cm</option></select></label>
+      <p>여기서 키를 바꿔도 저장한 일정은 그대로예요.</p></div>
       <div id="growth-results" aria-live="polite"></div>
     </details>
   </section>
@@ -51,8 +66,8 @@
       <aside id="winter" hidden>
         <label>레고랜드 겨울 일정<select id="season">
           <option value="all">전체 시설로 계획</option>
-          <option value="cold">겨울 목록 · 영하 또는 기온 미정</option>
-          <option value="mild">겨울 목록 · 0℃ 이상 가정</option>
+          <option value="cold">겨울 · 영하이거나 기온을 모를 때</option>
+          <option value="mild">겨울 · 0℃ 이상일 때</option>
         </select></label>
         <p id="winter-caption"></p>
       </aside>
@@ -61,18 +76,19 @@
           <div class="toolbar"><div class="tabs" role="group" aria-label="놀이기구 필터">
             <button data-filter="all" aria-pressed="true">전체</button><button data-filter="fit" aria-pressed="false">후보</button><button data-filter="blocked" aria-pressed="false">제한·확인</button>
           </div><button id="select-all" class="plain">후보 전체 선택</button></div>
-          <p class="fine">별을 누른 놀이기구를 가장 먼저 일정에 담아요. 현장에서 운영 여부를 확인한 뒤 표시하세요.</p>
+          <p class="fine">꼭 타고 싶은 놀이기구에 별을 누르면 일정에 먼저 담아요.</p>
           <div id="ride-list"></div><a id="mobile-course" href="#course" hidden></a>
         </section>
         <section id="course" aria-label="하루 코스">
           <div class="course-top"><h2>{{flag}} 우리 가족 하루 코스</h2><button id="replan" class="plain">{{reset}} 다시 계산</button></div>
           <div class="times">
             <label>방문일<input id="date" type="date"></label>
-            <label>놀이기구당<select id="slot"><option value="20">20분</option><option value="35" selected>35분</option><option value="55">55분</option></select></label>
+            <label>대기·탑승 시간<select id="slot"><option value="20">20분</option><option value="35" selected>35분</option><option value="55">55분</option></select></label>
             <label>입장 예정<input id="start" type="time" value="10:00"></label>
             <label>퇴장 예정<input id="end" type="time" value="17:30"></label>
           </div>
-          <p class="fine">입력한 대기·탑승 시간과 구역 간 이동 15분을 적용한 계획안이에요. 당일 운영·대기 시간은 별도로 확인하세요.</p>
+          <p class="fine">놀이기구 한 곳당 대기·탑승 시간을 정해 주세요. 구역을 옮길 때는 15분을 더해요.</p>
+          <div class="calendar-box"><button type="button" class="small" id="calendar">{{cal}} 내 캘린더에 담기</button><p id="calendar-hint" role="status">방문일을 고르면 캘린더 파일(.ics)을 받을 수 있어요.</p></div>
           <div id="print-head"></div><div id="timeline"></div><div id="overflow"></div>
           <div class="share-actions"><button class="primary" id="copy">{{copy}} 일정 복사</button><button class="small" id="download">파일 저장</button><button class="small" id="print">{{print}} 인쇄</button></div>
           <p id="share-status" role="status"></p>
@@ -83,11 +99,11 @@
 
   <section class="wrap sources" id="sources">
     <h2>자료와 안전 안내</h2>
-    <p>공원별로 확인한 일부 시설만 비교해요. 수록 범위가 다르므로 공원 전체의 우열을 뜻하지 않아요. 키 기준에 동반 표시가 있는 아이 한 명당 보호자 한 명을 가정해요. 만 3세 미만 또는 키 80cm 미만은 추가 확인 대상으로 분류해요.</p>
-    <p>이 서비스는 방문 준비를 돕는 독립 서비스예요. 실제 탑승 여부는 당일 키 측정, 연령, 건강, 좌석, 보호 장치, 운행 여부와 현장 직원의 안내에 따라 달라져요. 키 조건을 충족해도 어린이는 보호자와 함께 이동하세요.</p>
+    <p>공원마다 일부 시설만 비교해요. 보호자 동반이 필요한 아이 한 명당 보호자 한 명으로 계산해요. 만 3세 미만이거나 키가 80cm 미만이면 공원에 직접 확인해 주세요.</p>
+    <p>같이타는 놀이공원과 제휴하지 않은 방문 계획 서비스예요. 당일 운행 여부와 키·나이·건강·좌석·보호 장치에 따른 탑승 제한은 현장 직원의 안내를 따라 주세요.</p>
     <div class="links">{{links}}</div>
     <div class="share-guide">
-      <div><h3>함께 갈 가족에게 알려 주세요</h3><p>입력한 정보 없이 같이타 첫 화면 주소만 공유해요.</p></div>
+      <div><h3>함께 갈 가족에게 알려 주세요</h3><p>가족 정보는 빼고 첫 화면 주소만 공유해요.</p></div>
       <button type="button" class="small" id="send-site">{{share}} 같이타 공유</button>
       <a class="plain" href="https://github.com/junnzr/ride-together/issues/new" rel="noopener noreferrer" target="_blank">GitHub에 의견 남기기 {{link}}</a>
       <p role="status" id="site-status"></p>
@@ -95,4 +111,5 @@
   </section>
   <noscript>가족 조건을 바꾸고 일정을 만들려면 자바스크립트를 켜 주세요.</noscript>
 </main>
+{{release}}
 <script type="module" src="app.mjs"></script>

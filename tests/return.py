@@ -1,0 +1,141 @@
+"""Offline regression tests for the public example, portable files and outage recovery."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright
+import os
+import json
+
+url='http://127.0.0.1:'+os.getenv('PORT','8000')+'/'
+def exercise(browser,width,work):
+    page=browser.new_page(viewport={'width':width,'height':844},locale='ko-KR')
+    page.set_default_timeout(5000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('request',lambda r:errors.append('External request') if r.url.startswith('http') and not r.url.startswith(url) else None)
+    q=page.locator
+    def snap(name):
+        page.evaluate('document.fonts.ready')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,width)
+        if os.getenv('CAPTURE') and browser.browser_type.name=='chromium' and width in (390,1360):
+            target=Path(os.environ['CAPTURE'])
+            target.mkdir(parents=True,exist_ok=True)
+            page.screenshot(path=target/f'{name}-{width}.png')
+            if name in ('slow','empty','error'):
+                q('#load-note').screenshot(path=target/f'notice-{name}.png')
+    page.goto(url,wait_until='networkidle')
+    snap('start')
+    q('.turn-link').click()
+    page.wait_for_url(url+'turn/')
+    assert q('#atlas tbody tr').count() in (71,0)
+    snap('turn')
+    current='2026-12-20' in q('#match').inner_text()
+    if current:
+        q('#turn-forward').wait_for()
+        assert q('#turn-forward').get_attribute('data-exit')=='17:32'
+        q('#turn-forward').click()
+        assert q('#lab-end').input_value()=='17:32'
+        assert '파이어 아카데미' in q('.finish').inner_text()
+        assert q('.challenger b').last.inner_text()=='15'
+        q('#lab-reset').click()
+        q('#lab-slot').select_option('35분')
+        assert '95~109cm' in q('#atlas').inner_text() and '오히려 레고랜드 일정에 더 적게' in q('.readout').inner_text()
+        q('#atlas').evaluate('e=>e.scrollIntoView()')
+        snap('ruler')
+        q('#lab-family').select_option('21')
+        assert '더 많은 경우가 없어요' in q('#atlas').inner_text()
+        q('#lab-family').select_option('22')
+        assert '95~109cm' in q('#atlas').inner_text()
+        q('#lab-height').fill('110')
+        assert q('#lab-cm').inner_text()=='110cm'
+        assert '탑승 후보가 18개' in q('.verdict').inner_text()
+    q('#lab-end').fill('09:00')
+    assert q('#atlas').is_hidden()
+    q('#lab-reset').click()
+    page.goto(url,wait_until='networkidle')
+    q('[data-mode=time]').click()
+    q('#compare-slot').select_option('20')
+    if current:
+        q('[data-more]').click()
+        assert q('#end').input_value()=='17:32'
+        assert q('#personal-turn').is_hidden() and '15개' in q('.insight').inner_text()
+        q('[data-park=legoland]').click()
+        assert q('#timeline .item.ride').count()==15
+    q('#calendar').click()
+    assert '방문일' in q('#calendar-hint').inner_text()
+    q('#date').fill('2027-04-14')
+    q('#date').blur()
+    with page.expect_download() as event:
+        q('#calendar').click()
+    event.value.save_as(work/'trip.ics')
+    cal=(work/'trip.ics').read_text().replace('\n ','')
+    assert '20270414T010000Z' in cal and 'URL:'+url+'?park=' in cal and '105cm' not in cal
+    q('#remember').click()
+    with page.expect_download() as event:
+        q('#export-visit').click()
+    event.value.save_as(work/'visit.json')
+    raw=(work/'visit.json').read_text()
+    assert set(json.loads(raw).keys())=={'format','parks','date'}
+    assert not any(k in raw for k in ['height','age','guardians','children'])
+    page.reload(wait_until='networkidle')
+    assert q('#last-link').is_visible()
+    q('#reset').click()
+    assert q('#last-link').is_hidden()
+    q('#h0').fill('110')
+    q('#visit-file').set_input_files(work/'visit.json')
+    q('#changes').get_by_text('에버랜드',exact=True).wait_for()
+    assert '새 후보 4개' in q('#changes').inner_text()
+    q('#last-link').click()
+    snap('return')
+    q('.turn-link').click()
+    q('#chart-height').fill('100')
+    assert q('#lab-height').input_value()=='100'
+    q('#try-plan').click()
+    q('#example-note').wait_for()
+    assert q('#time-panel').is_visible() and q('#h0').input_value()=='100'
+    q('#reset').click()
+    q('#example-note a').click()
+    q('#last-link').wait_for()
+    assert q('#h0').input_value()=='110'
+    bad=work/'bad.json'
+    bad.write_text('{"format":"bad"}')
+    q('#visit-file').set_input_files(bad)
+    q('#visit-state').get_by_text('기존 기록은 그대로',exact=False).wait_for()
+    assert '새 후보 4개' in q('#changes').inner_text()
+    q('#reset').click()
+    if width==390:
+        # Hold a response open while using the app. Release only after the slow banner.
+        held=[]
+        page.route('**/genrank.json',lambda route:held.append(route))
+        page.goto(url,wait_until='domcontentloaded')
+        page.wait_for_function("document.querySelector('#data-state').innerText.includes('느려요')")
+        assert q('#find').is_enabled() and q('.park-row').count()==3
+        snap('slow')
+        held[0].fulfill(status=503,body='unavailable')
+        q('#retry').wait_for()
+        assert '503' in q('#data-state').inner_text()
+        snap('error')
+        page.unroute('**/genrank.json')
+        page.route('**/genrank.json',lambda r:r.fulfill(json={'parks':[]}))
+        q('#retry').click()
+        page.wait_for_function("document.querySelector('#data-state').innerText.includes('비어')")
+        q('#h0').fill('110')
+        assert q('.park-row').count()==3
+        snap('empty')
+        page.unroute('**/genrank.json')
+        q('#retry').click()
+        q('#load-note').wait_for(state='hidden')
+        assert q('#h0').input_value()=='110'
+        q('[data-age="0"]').select_option('1')
+        assert '없어요' in q('.insight').inner_text()
+        q('#comparison').evaluate('e=>e.scrollIntoView()')
+        snap('none')
+    page.close()
+    assert not errors,errors
+    print('PASS',browser.browser_type.name,width,flush=True)
+
+with TemporaryDirectory() as tmp,sync_playwright() as pw:
+    for engine,sizes in [(pw.chromium,[390,1360,320,768]),(pw.webkit,[390])]:
+        b=engine.launch()
+        for size in sizes:
+            exercise(b,size,Path(tmp))
+        b.close()

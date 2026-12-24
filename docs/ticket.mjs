@@ -25,7 +25,7 @@ export async function saveTicket({ byFamily, trials, winners, leaders }, snapsho
   box(cream, 45, 45, 990, 1130, 40);
   box('#ffca49', 110, 108, 150, 74, 22);
   label('같이타', 185, 161, 45, 900, ink, 'center');
-  label('가족 놀이공원 비교권', 965, 158, 34, 700, ink, 'right');
+  label('놀이공원 비교 티켓', 965, 158, 34, 700, ink, 'right');
   const first = winners[0],
     ref = leaders[0];
   const count = first.score;
@@ -36,7 +36,7 @@ export async function saveTicket({ byFamily, trials, winners, leaders }, snapsho
     88,
     900,
   );
-  label('우리 가족 후보 ' + count + '개', 110, 424, 76, 850, coral);
+  label('탑승 후보 ' + count + '개', 110, 424, 76, 850, coral);
   const msg =
     ref && first.mentions && first.mentions < ref.mentions
       ? 'AI가 ' +
@@ -46,7 +46,7 @@ export async function saveTicket({ byFamily, trials, winners, leaders }, snapsho
         '보다 후보가 ' +
         (count - ref.score) +
         '개 많아요.'
-      : '아이 모두의 키와 보호자 동반 조건을 함께 살펴봤어요.';
+      : '아이 키와 나이, 보호자 수를 함께 고려했어요.';
   label(msg, 110, 498, 35, 600);
   for (let x = 65; x <= 1020; x += 34) box('#91a599', x, 558, 19, 3);
   for (const x of [15, 1005]) box(ink, x, 529, 60, 60, 30);

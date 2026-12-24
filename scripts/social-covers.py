@@ -10,6 +10,7 @@ pages = {
     'legoland': ('춘천 · 탑승 조건 안내', '레고랜드 코리아', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
     'seoulland': ('과천 · 탑승 조건 안내', '서울랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
     'demo': ('같이타 사용법 · 55초 시연', '후보가 18개면', '하루에 몇 개?', '아이 키부터 이동 시간까지 계산해 봤어요.'),
+    'turn': ('같이타 · 놀이공원 비교', '조금 더 놀면', '하나 더 탈 수 있을까?', '아이 키와 퇴장 시간에 따라 달라지는 하루 코스'),
     'question': ('GenRank.com · 국내 테마파크', 'AI 추천과', '우리 가족의 선택', '어떤 놀이공원에서 더 많이 즐길 수 있을까요?')
 }
 with sync_playwright() as pw:
@@ -24,6 +25,7 @@ with sync_playwright() as pw:
         .picture{{position:absolute;top:111px;right:25px;width:605px;mix-blend-mode:multiply}}
         .tagline{{margin-top:72px;font-weight:750;font-size:24px}}
         .cover{{font:850 68px/1.19 Park;letter-spacing:-.06em;margin-top:20px}}
+        .turn{{font-size:60px}}
         .home{{font:400 103px/1.02 Jua;letter-spacing:-.06em}}
         p{{font-size:24px;color:#435e56;margin-top:32px}}em{{font-style:normal;color:var(--red)}}
         </style><body><div class="brand"><img src="assets/logo.svg">같이타</div>

@@ -1,7 +1,12 @@
 import fs from 'node:fs';
+import { discovery, storyHeading } from '../docs/story.mjs';
 import { credit, esc, evidence, icon, stamp } from '../docs/ui.mjs';
 import { compare, rule, validateSnapshot } from '../docs/compare.mjs';
 
+if (process.env.GENRANK_API_KEY?.trim() && !process.env.SKIP_GENRANK_CHECK) {
+  const { refreshCompleted } = await import('./refresh-genrank.mjs');
+  await refreshCompleted(process.env.GENRANK_API_KEY);
+}
 const { parks, verifiedAt } = JSON.parse(fs.readFileSync('docs/data/parks.json'));
 const rank = validateSnapshot(JSON.parse(fs.readFileSync('docs/data/genrank.json')));
 const example = compare(parks, rank, [{ height: 105, age: 5 }], 1);
@@ -67,7 +72,15 @@ const fallback =
     )
     .join('') +
   '</ul>';
+// A validated release travels with the HTML, even on a first visit with a failed data request.
+const release =
+  '<script type="application/json" id="release">' +
+  JSON.stringify({ parks, rank }).replaceAll('<', '\\u003c') +
+  '</script>';
+const turnTitle = storyHeading(parks, rank);
 const values = {
+  release,
+  turnTitle: esc(turnTitle),
   fallback,
   credit: credit(rank),
   links: parkLinks('') + '<a href="' + q + '">AI 추천 근거</a>',
@@ -77,6 +90,13 @@ page(
   '아빠, 나도 탈 수 있어?',
   '에버랜드·레고랜드·서울랜드의 놀이기구 키, 나이, 동반 조건을 AI 추천과 비교하고 우리 가족 하루 코스를 만들어요.',
   fs.readFileSync('src/home.html', 'utf8').replace(/\{\{(\w+)\}\}/g, (_, n) => values[n] ?? icon(n)),
+);
+page(
+  'turn/',
+  turnTitle,
+  'AI 답변의 공원 언급 횟수와 71가지 키, 보호자 수, 하루 일정을 함께 계산해 선택이 바뀌는 순간을 찾아보세요.',
+  discovery(parks, rank) + release + '<script type="module" src="../lab.mjs"></script>',
+  'turn',
 );
 const back = '<a href="../../#comparison" class="plain">공원 비교로 돌아가기 ' + icon('arrow') + '</a>';
 for (const p of parks) {
@@ -126,8 +146,9 @@ page(
   'AI가 추천한 국내 테마파크, 우리 가족에게 맞을까?',
   'GenRank.com 국내 테마파크 질문의 측정 주와 공원별 언급 횟수, 가족 조건으로 비교하는 방법을 알아보세요.',
   `<main class="wrap detail">${back}<h1>AI가 추천한 국내 테마파크</h1>
+  <p><a href="../../turn/">${esc(turnTitle)} →</a></p>
   ${evidence(rank, example)}
-  <h2>키를 입력하면 어떻게 달라질까요?</h2><p>아이 모두가 수록된 키·나이 조건을 충족하고 필요한 보호자 수를 확보한 시설을 셉니다. 언급 횟수가 같은 공원은 가족 후보가 많은 순서로 보여 줍니다. 수록 범위는 공원마다 다릅니다.</p>
+  <h2>키를 입력하면 어떻게 달라질까요?</h2><p>아이들의 키와 나이, 보호자 수에 맞는 놀이기구를 세어요. AI가 같은 횟수만큼 언급한 공원은 탑승 후보가 많은 순서로 보여 드려요. 공원마다 일부 시설만 비교해요.</p>
   <a href="../../#family" class="primary">가족 조건으로 비교하기 ${icon('arrow')}</a>
   <div class="links">${parkLinks('../../')}</div></main>`,
   'question',
@@ -138,7 +159,8 @@ page(
   'AI 답변에 자주 등장하는 공원과 아이의 키에 맞는 시설을 비교해 가족 코스를 만드는 55초 시연입니다.',
   `<main class="wrap detail film">
   <h1>아빠, 나도 탈 수 있어?</h1>
-  <p>같이타 시연 영상 · 55초 · 한국어 자막 · 무음</p>
+  <p>55초 · 한국어 자막 · 무음</p>
+  <p><a href="../turn/">${esc(turnTitle)} →</a> 영상 촬영 후 추가한 기능을 직접 써 보세요.</p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
     <a href="ride-together.mp4">MP4 시연 영상 열기</a>
@@ -159,7 +181,7 @@ page(
     });
     if (movie.readyState) jump(); else movie.addEventListener('loadedmetadata',jump,{once:true});
   </script>
-  <p>GenRank.com API로 2026-12-20 측정 주의 국내 테마파크 추천 답변 6개를 비교했습니다. 만 5세, 키 105cm인 아이와 보호자 한 명의 경우 수록한 시설 중 가족 후보는 에버랜드 14개, 서울랜드 13개, 레고랜드 18개입니다. 오전 10시부터 오후 5시 30분까지 시설당 35분, 구역 간 이동 15분과 휴식을 넣으면 에버랜드와 서울랜드는 각 10개, 레고랜드는 9개가 일정에 담깁니다.</p>
+  <p>GenRank.com API로 2026-12-20 측정 주의 국내 테마파크 추천 답변 6개를 비교했습니다. 만 5세, 키 105cm인 아이와 보호자 한 명의 경우 탑승 후보는 에버랜드 14개, 서울랜드 13개, 레고랜드 18개입니다. 오전 10시부터 오후 5시 30분까지 시설당 35분, 구역 간 이동 15분과 휴식을 넣으면 에버랜드와 서울랜드는 각 10개, 레고랜드는 9개가 일정에 담깁니다.</p>
   <p>영상에서는 키를 110cm로 바꿔 보고, 원래 조건에서 레고랜드의 겨울 운영 목록을 적용한 다음 운휴 시설을 제외합니다.</p>
   <p>공원별 선별 시설 기준이며 실제 탑승과 운영 여부는 현장에서 확인하세요.</p>
   <p><a href="${esc(rank.source)}">출처: GenRank.com</a> · <a href="ride-together.mp4">동영상 직접 열기</a> · <a href="https://github.com/junnzr/ride-together">GitHub 소스</a></p>

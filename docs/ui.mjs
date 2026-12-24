@@ -73,9 +73,9 @@ export function evidence(rank, comparison) {
   return (
     '<p>“' +
     esc(rank.question) +
-    '” 질문의 정상 응답 ' +
+    '”라는 질문에 대한 AI 답변 ' +
     comparison.trials +
-    '개에서 같은 ID는 답변당 한 번만 세었어요. 언급 횟수는 공식 가중 순위, 인기도나 품질을 뜻하지 않아요.</p>' +
+    '개를 살펴봤어요. 같은 공원 ID는 한 답변에서 한 번만 세었어요. 언급 횟수만으로 인기나 품질을 판단할 수는 없어요.</p>' +
     comparison.byAI
       .map((p) =>
         p.rows
@@ -104,15 +104,15 @@ export function evidence(rank, comparison) {
           .join(''),
       )
       .join('') +
-    '<p>이름이 다른 항목은 중복될 수 있어 합산하지 않아요. 여러 이름이 연결되면 언급 수가 가장 많은 한 항목을 사용해요.</p>' +
+    '<p>같은 공원이 여러 이름으로 나오면 중복을 피하려고 가장 많이 나온 이름만 써요.</p>' +
     (comparison.other.length
-      ? '<p><b>이번 비교에서 뺀 이름</b> · ' +
+      ? '<p><b>비교 대상에서 제외한 곳</b> · ' +
         comparison.other
           .slice(0, 8)
           .map((r) => esc(r.name))
           .join(', ') +
         (comparison.other.length > 8 ? ' 등' : '') +
-        '. 별도 시설 자료나 이름 확인이 필요해요.</p>'
+        '. 시설 기준이나 공원 이름을 더 확인해야 해요.</p>'
       : '') +
     '<p>' +
     credit(rank) +
