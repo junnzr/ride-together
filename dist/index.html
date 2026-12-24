@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아빠, 나도 탈 수 있어? | 같이타</title>
+<meta name="description" content="에버랜드·레고랜드·서울랜드의 놀이기구 키, 나이, 동반 조건을 AI 추천과 비교하고 우리 가족 하루 코스를 만들어요.">
+<meta name="theme-color" content="#fff9ec">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="아빠, 나도 탈 수 있어? | 같이타"><meta property="og:description" content="에버랜드·레고랜드·서울랜드의 놀이기구 키, 나이, 동반 조건을 AI 추천과 비교하고 우리 가족 하루 코스를 만들어요.">
+<meta property="og:image" content="./assets/share-home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="assets/logo.svg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/jua.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/GachiPark.woff2"><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="./"><img src="assets/logo.svg" alt="" width="49" height="43">같이타</a>
+<nav aria-label="주요 메뉴"><a href="#comparison">공원 비교</a><a href="#planning">놀이기구</a><a href="#course">하루 코스</a></nav>
+<a class="plain data-link" href="#sources"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 1-.01 0M12 16v-4m0-4v.5"/></svg> 자료 안내</a>
+</div></header>
+<main id="main">
+  <div class="intro">
+    <section class="wrap hero" aria-label="놀이공원 플래너">
+      <div class="copy">
+        <div class="eyebrow"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></svg> 가족 놀이공원 플래너</div>
+        <h1>아빠, 나도<br><em>탈 수 있어?</em><svg viewBox="0 0 70 64" class="rays" aria-hidden="true"><path d="m10 34 8-24m9 32 23-23M37 54l22-4" stroke="#ffb31b" stroke-width="7" stroke-linecap="round" fill="none"/></svg></h1>
+        <p>AI가 추천한 놀이공원, 우리 아이에겐 어떨까요?<br>아이 키로 놀이기구를 비교하고 하루 코스를 짜보세요.</p>
+      </div>
+      <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
+    </section>
+    <section class="wrap entry" id="family" aria-label="가족 정보 입력">
+      <form id="family-form">
+        <div class="form-head"><h2>우리 가족 정보</h2><button id="add" type="button" class="add"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> 아이 추가</button><span class="grow"></span><button id="reset" type="button" class="plain"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg> 초기화</button></div>
+        <div class="fields">
+          <div id="children"></div>
+          <label class="adult"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-2a6 6 0 0 1 12 0v2M10 4a4 4 0 1 0 .01 0M17 5a3 3 0 0 1 0 6m1 2q4 1 4 6"/></svg> 보호자 수<select id="guardians" aria-label="보호자 수"><option value="0">0명</option><option selected value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select></label>
+          <button type="submit" class="primary" id="find">놀이공원 비교하기 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <p id="privacy">예시 키를 바꿔 보세요. 가족 정보는 이 기기에만 저장돼요.</p>
+      </form>
+    </section>
+  </div>
+  <section class="wrap compare section" id="comparison">
+    <div class="title-line"><h2>우리 가족은 어디로 갈까요?</h2>
+      <div class="tabs" id="metric" role="group" aria-label="비교 기준"><button data-mode="family" aria-pressed="true">가족 후보순</button><button data-mode="ai" aria-pressed="false">AI 언급순</button></div>
+    </div>
+    <div id="data-state" role="status"></div>
+    <div class="vote-line"><label><input type="checkbox" id="unanimous"><span id="vote-label">모든 AI 답변에 나온 공원만 보기</span></label><button class="plain" id="ticket" disabled><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></svg> 비교 티켓 저장</button></div>
+    <div id="comparison-content"><p>“국내 테마파크 추천해 줘”의 AI 답변과 가족별 탑승 조건을 비교해요.</p><ul><li><a href="parks/everland/">에버랜드</a> · 6/6회 언급 · 시설 23개 수록</li><li><a href="parks/seoulland/">서울랜드</a> · 6/6회 언급 · 시설 22개 수록</li><li><a href="parks/legoland/">레고랜드 코리아</a> · 5/6회 언급 · 시설 18개 수록</li></ul></div>
+    <details id="evidence"><summary>AI 응답과 계산 방법 보기 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div id="evidence-body"></div></details>
+    <div class="source-bar"><span id="credit"><a class="credit" href="https://www.genrank.com/ko-kr/q/entertainment-best-general-10" target="_blank" rel="noopener">출처: GenRank.com <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></a> · 2026-12-20 측정 주</span><button class="plain" id="refresh"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg> 자료 다시 읽기</button></div>
+    <details class="growth" id="growth">
+      <summary><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16 16 2l6 6L8 22z M6 12l3 3M10 8l2 2M14 4l3 3"/></svg> <b>키가 5cm 더 크면 뭐가 달라질까요?</b> <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="simulation"><label>키를 바꿔 볼 아이<select id="sim-child"></select></label><label>가정한 변화<select id="delta"><option value="1">+1cm</option><option value="5" selected>+5cm</option><option value="10">+10cm</option></select></label>
+      <p>키만 바꿔 보는 예시예요. 실제 일정은 그대로예요.</p></div>
+      <div id="growth-results" aria-live="polite"></div>
+    </details>
+  </section>
+  <div class="planning" id="planning">
+    <div class="wrap">
+      <div class="title-line"><h2 id="park-heading">놀이기구 고르기</h2><a class="plain" href="#comparison">다른 공원 고르기 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+      <div id="park-note"></div>
+      <aside id="winter" hidden>
+        <label>레고랜드 겨울 일정<select id="season">
+          <option value="all">전체 시설로 계획</option>
+          <option value="cold">겨울 목록 · 영하 또는 기온 미정</option>
+          <option value="mild">겨울 목록 · 0℃ 이상 가정</option>
+        </select></label>
+        <p id="winter-caption"></p>
+      </aside>
+      <div class="layout">
+        <section class="rides" id="rides">
+          <div class="toolbar"><div class="tabs" role="group" aria-label="놀이기구 필터">
+            <button data-filter="all" aria-pressed="true">전체</button><button data-filter="fit" aria-pressed="false">후보</button><button data-filter="blocked" aria-pressed="false">제한·확인</button>
+          </div><button id="select-all" class="plain">후보 전체 선택</button></div>
+          <p class="fine">별을 누른 놀이기구를 가장 먼저 일정에 담아요. 현장에서 운영 여부를 확인한 뒤 표시하세요.</p>
+          <div id="ride-list"></div><a id="mobile-course" href="#course" hidden></a>
+        </section>
+        <section id="course" aria-label="하루 코스">
+          <div class="course-top"><h2><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V4q3-2 7 0t8 0v10q-4 2-8 0t-7 0"/></svg> 우리 가족 하루 코스</h2><button id="replan" class="plain"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg> 다시 계산</button></div>
+          <div class="times">
+            <label>방문일<input id="date" type="date"></label>
+            <label>놀이기구당<select id="slot"><option value="20">20분</option><option value="35" selected>35분</option><option value="55">55분</option></select></label>
+            <label>입장 예정<input id="start" type="time" value="10:00"></label>
+            <label>퇴장 예정<input id="end" type="time" value="17:30"></label>
+          </div>
+          <p class="fine">입력한 대기·탑승 시간과 구역 간 이동 15분을 적용한 계획안이에요. 당일 운영·대기 시간은 별도로 확인하세요.</p>
+          <div id="print-head"></div><div id="timeline"></div><div id="overflow"></div>
+          <div class="share-actions"><button class="primary" id="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg> 일정 복사</button><button class="small" id="download">파일 저장</button><button class="small" id="print"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg> 인쇄</button></div>
+          <p id="share-status" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap sources" id="sources">
+    <h2>자료와 안전 안내</h2>
+    <p>공원별로 확인한 일부 시설만 비교해요. 수록 범위가 다르므로 공원 전체의 우열을 뜻하지 않아요. 키 기준에 동반 표시가 있는 아이 한 명당 보호자 한 명을 가정해요. 만 3세 미만 또는 키 80cm 미만은 추가 확인 대상으로 분류해요.</p>
+    <p>이 서비스는 방문 준비를 돕는 독립 서비스예요. 실제 탑승 여부는 당일 키 측정, 연령, 건강, 좌석, 보호 장치, 운행 여부와 현장 직원의 안내에 따라 달라져요. 키 조건을 충족해도 어린이는 보호자와 함께 이동하세요.</p>
+    <div class="links"><a href="parks/everland/">에버랜드 탑승 기준</a><a href="parks/legoland/">레고랜드 코리아 탑승 기준</a><a href="parks/seoulland/">서울랜드 탑승 기준</a><a href="questions/domestic-parks/">AI 추천 근거</a></div>
+  </section>
+  <noscript>가족 조건을 바꾸고 일정을 만들려면 자바스크립트를 켜 주세요.</noscript>
+</main>
+<script type="module" src="app.mjs"></script>
+
+<footer><div class="wrap"><b>같이타</b><span>가족 놀이공원 플래너</span><a href="#family">가족 정보로 돌아가기 ↑</a></div></footer></body></html>

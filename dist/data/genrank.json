@@ -1,0 +1,143 @@
+{
+  "mode": "api",
+  "week": "2026-12-20",
+  "question": "국내 테마파크 추천해 줘",
+  "source": "https://www.genrank.com/ko-kr/q/entertainment-best-general-10",
+  "notice": "성공한 이번 주 답변에서 각 이름의 언급 횟수를 직접 집계했습니다. 공식 가중 순위, 실제 인기도 또는 품질과 다릅니다.",
+  "parks": [
+    {
+      "name": "경주월드",
+      "id": "cd8cc7dd-f240-4a39-96f0-acbbd888fba0",
+      "slug": "경주월드",
+      "mentions": 6,
+      "trials": 6
+    },
+    {
+      "name": "롯데월드 어드벤처",
+      "id": "03042b6b-adf2-4364-8359-21a7c2bc387d",
+      "slug": "롯데월드-어드벤처",
+      "mentions": 6,
+      "trials": 6
+    },
+    {
+      "name": "서울랜드",
+      "id": "36a2b13d-10ee-4ba5-b626-aba2e0ebb311",
+      "slug": "서울랜드",
+      "mentions": 6,
+      "trials": 6
+    },
+    {
+      "name": "에버랜드",
+      "id": "9029e567-f6ed-4d2d-9d3b-827c7c4f85d4",
+      "slug": "에버랜드",
+      "mentions": 6,
+      "trials": 6
+    },
+    {
+      "name": "레고랜드 코리아 리조트",
+      "id": "ae976590-5a19-4618-b3ac-5f22ba78c960",
+      "slug": "레고랜드-코리아-리조트",
+      "mentions": 5,
+      "trials": 6
+    },
+    {
+      "name": "대구 이월드",
+      "id": "f087c330-f6c4-47df-a0ab-f4699ed525e6",
+      "slug": "대구-이월드",
+      "mentions": 4,
+      "trials": 6
+    },
+    {
+      "name": "경주랜드",
+      "id": "f2774d07-abfd-45c3-8d9c-e762a89afe35",
+      "slug": "경주랜드",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "농협경제지주 안성팜랜드",
+      "id": "2220e0a6-e8a1-4054-a1c3-6da51706174d",
+      "slug": "농협경제지주-안성팜랜드",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "레고랜드 (춘천)",
+      "id": "e904ad55-5aba-4007-a638-f03d5a2d48e6",
+      "slug": "레고랜드-춘천",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "롯데월드 어드벤처 부산",
+      "id": "6ae79fd7-4e53-4fb8-ac64-5d325ad9e733",
+      "slug": "롯데월드-어드벤처-부산",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "뽀로로앤타요 테마파크",
+      "id": "a61ae9e6-dd89-4618-973e-ca39cce30c27",
+      "slug": "뽀로로앤타요-테마파크",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "뽀로로파크 일산킨텍스점",
+      "id": "2416706e-b60a-4373-8c43-82b493a6b4b5",
+      "slug": "뽀로로파크-일산킨텍스점",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "삼국유사테마파크",
+      "id": "def97168-8937-4bad-be6b-ae3340a998ca",
+      "slug": "삼국유사테마파크",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "웰리힐리 워터플래닛",
+      "id": "1c8f95ce-52dd-43e1-8388-31a2f5bd6fbb",
+      "slug": "웰리힐리-워터플래닛",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "제주 신화월드 테마파크",
+      "id": "b3ede4d1-1f99-4c94-85be-6f3566c9ef27",
+      "slug": "제주-신화월드-테마파크",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "제주 테마파크 툰",
+      "id": "03f2d74b-5808-493b-a0ea-0010b1ac16ea",
+      "slug": "제주-테마파크-툰",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "키자니아",
+      "id": "fbfd61ea-af36-4c92-838a-a969a67ac417",
+      "slug": "키자니아",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "플레이타임 (실내 놀이공간)",
+      "id": "ce6c718d-f8a9-4e17-9c93-2170a5a436d9",
+      "slug": "플레이타임-실내-놀이공간",
+      "mentions": 1,
+      "trials": 6
+    },
+    {
+      "name": "횡성루지체험장",
+      "id": "2181c5fd-f6f2-4843-b1d0-c28079143071",
+      "slug": "횡성루지체험장",
+      "mentions": 1,
+      "trials": 6
+    }
+  ],
+  "fetchedAt": "2026-12-24T11:36:54.175Z"
+}

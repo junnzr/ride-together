@@ -1,0 +1,31 @@
+"""Optional: refresh the static, non-personalized OG covers with Playwright."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1] / 'dist'
+pages = {
+    'home': ('가족 놀이공원 플래너', '아빠, 나도', '탈 수 있어?', '우리 아이 키로 만드는 놀이공원 하루 코스'),
+    'everland': ('용인 · 탑승 조건 안내', '에버랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
+    'legoland': ('춘천 · 탑승 조건 안내', '레고랜드 코리아', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
+    'seoulland': ('과천 · 탑승 조건 안내', '서울랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
+    'question': ('GenRank.com · 국내 테마파크', 'AI 추천과', '우리 가족의 선택', '어떤 놀이공원에서 더 많이 즐길 수 있을까요?')
+}
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 1200, 'height': 630})
+    page.goto((root / 'questions/domestic-parks/index.html').as_uri())
+    for name, (tag, first, second, subtitle) in pages.items():
+        page.set_content(f"""<!doctype html><html lang="ko"><meta charset="utf-8">
+        <base href="{root.as_uri()}/"><link rel="stylesheet" href="style.css">
+        <style>body{{background:var(--paper);padding:58px;overflow:hidden}}
+        .picture{{position:absolute;top:111px;right:25px;width:605px;mix-blend-mode:multiply}}
+        .tagline{{margin-top:72px;font-weight:750;font-size:24px}}
+        .cover{{font:850 68px/1.19 Park;letter-spacing:-.06em;margin-top:20px}}
+        .home{{font:400 103px/1.02 Jua;letter-spacing:-.06em}}
+        p{{font-size:24px;color:#435e56;margin-top:32px}}em{{font-style:normal;color:var(--red)}}
+        </style><body><div class="brand"><img src="assets/logo.svg">같이타</div>
+        <img class="picture" src="assets/together.webp"><div class="tagline">{tag}</div>
+        <div class="cover {name}">{first}<br><em>{second}</em></div><p>{subtitle}</p></body></html>""")
+        page.evaluate("document.fonts.ready")
+        page.screenshot(path=root / 'assets' / f'share-{name}.png')
+    browser.close()
