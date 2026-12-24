@@ -8,5 +8,7 @@ node_modules/
 preview/
 __pycache__/
 
-# 이전 미리보기 이미지 (현재 공유 카드는 dist/assets에 있음)
-dist/og.png
+# 이전 미리보기 이미지 (현재 공유 카드는 docs/assets에 있음)
+docs/og.png
+
+/dist

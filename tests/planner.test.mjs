@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { status, evaluate, summarize, plan, rankRows } from '../dist/planner.mjs';
+import { status, evaluate, summarize, plan, rankRows } from '../docs/planner.mjs';
 import { normalize } from '../scripts/refresh-genrank.mjs';
-const data = JSON.parse(fs.readFileSync('dist/data/parks.json'));
+const data = JSON.parse(fs.readFileSync('docs/data/parks.json'));
 const ev = data.parks[0],
   ll = data.parks[1],
   kids = [

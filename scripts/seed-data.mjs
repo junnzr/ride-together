@@ -225,9 +225,9 @@ for (const ride of parks[1].rides) {
       : 'unlisted';
   if (['닌자고 더 라이드', '스플래쉬 배틀'].includes(ride.name)) ride.checkBoundary = true;
 }
-fs.mkdirSync('dist/data', { recursive: true });
+fs.mkdirSync('docs/data', { recursive: true });
 fs.writeFileSync(
-  'dist/data/parks.json',
+  'docs/data/parks.json',
   JSON.stringify(
     {
       parks,

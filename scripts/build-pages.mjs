@@ -1,11 +1,11 @@
 import fs from 'node:fs';
-import { credit, esc, evidence, icon, stamp } from '../dist/ui.mjs';
-import { compare, rule, validateSnapshot } from '../dist/compare.mjs';
+import { credit, esc, evidence, icon, stamp } from '../docs/ui.mjs';
+import { compare, rule, validateSnapshot } from '../docs/compare.mjs';
 
-const { parks, verifiedAt } = JSON.parse(fs.readFileSync('dist/data/parks.json'));
-const rank = validateSnapshot(JSON.parse(fs.readFileSync('dist/data/genrank.json')));
+const { parks, verifiedAt } = JSON.parse(fs.readFileSync('docs/data/parks.json'));
+const rank = validateSnapshot(JSON.parse(fs.readFileSync('docs/data/genrank.json')));
 const example = compare(parks, rank, [{ height: 105, age: 5 }], 1);
-const base = process.env.SITE_URL?.replace(/\/+$/, '') || '';
+const base = process.env.SITE_URL?.replace(/\/+$/, '') ?? 'https://junnzr.github.io/ride-together';
 if (base && (!/^https:\/\//.test(base) || new URL(base).search || new URL(base).hash))
   throw new Error('Use a public HTTPS SITE_URL without query or fragment');
 const urls = [];
@@ -17,7 +17,7 @@ function page(path, title, description, body, cover = 'home') {
   const site = base ? base + '/' : prefix || './';
   const url = base + '/' + path;
   urls.push(url);
-  const dest = 'dist/' + path;
+  const dest = 'docs/' + path;
   fs.mkdirSync(dest, { recursive: true });
   fs.writeFileSync(
     dest + 'index.html',
@@ -40,7 +40,7 @@ ${base ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" conte
 <a class="plain data-link" href="${prefix}#sources">${icon('info')} 자료 안내</a>
 </div></header>
 ${body}
-<footer><div class="wrap"><b>같이타</b><span>가족 놀이공원 플래너</span><a href="${prefix}#family">가족 정보로 돌아가기 ↑</a></div></footer></body></html>\n`,
+<footer><div class="wrap"><b>같이타</b><span>가족 놀이공원 플래너</span><a href="${prefix}demo/">시연 영상</a><a href="${prefix}#family">가족 정보로 돌아가기 ↑</a></div></footer></body></html>\n`,
   );
 }
 const fallback =
@@ -127,16 +127,28 @@ page(
   <div class="links">${parkLinks('../../')}</div></main>`,
   'question',
 );
+page('demo/', '같이타 서비스 시연 영상', 'AI 답변에 자주 등장하는 공원과 아이의 키에 맞는 시설을 비교해 가족 코스를 만드는 55초 시연입니다.',
+  `<main class="wrap detail film">
+  <h1>아빠, 나도 탈 수 있어?</h1>
+  <p>같이타 시연 영상 · 55초 · 한국어 자막 · 무음</p>
+  <video controls playsinline preload="metadata" poster="../assets/share-home.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
+    <source src="ride-together.mp4" type="video/mp4">
+    <a href="ride-together.mp4">MP4 시연 영상 열기</a>
+  </video>
+  <p>GenRank.com API로 2026-12-20 측정 주의 국내 테마파크 추천 답변 6개를 비교했습니다. 만 5세, 키 105cm인 아이와 보호자 한 명의 경우 수록한 시설 중 가족 후보는 에버랜드 14개, 서울랜드 13개, 레고랜드 18개입니다. 키를 110cm로 바꿔 본 뒤 레고랜드의 겨울 운영 목록을 적용하고 운휴 시설을 일정에서 제외하는 과정을 담았습니다.</p>
+  <p>공원별 선별 시설 기준이며 실제 탑승과 운영 여부는 현장에서 확인하세요.</p>
+  <p><a href="${esc(rank.source)}">출처: GenRank.com</a> · <a href="ride-together.mp4">동영상 직접 열기</a> · <a href="https://github.com/junnzr/ride-together">GitHub 소스</a></p>
+  <a href="../#family" class="primary">우리 가족 키로 비교하기 ${icon('arrow')}</a></main>`);
 fs.writeFileSync(
-  'dist/robots.txt',
+  'docs/robots.txt',
   'User-agent: *\nAllow: /\n' + (base ? 'Sitemap: ' + base + '/sitemap.xml\n' : ''),
 );
 if (base)
   fs.writeFileSync(
-    'dist/sitemap.xml',
+    'docs/sitemap.xml',
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
       urls.map((url) => '<url><loc>' + esc(url) + '</loc></url>').join('') +
       '</urlset>\n',
   );
-else if (fs.existsSync('dist/sitemap.xml')) fs.unlinkSync('dist/sitemap.xml');
+else if (fs.existsSync('docs/sitemap.xml')) fs.unlinkSync('docs/sitemap.xml');
 console.log('Built ' + urls.length + ' pages from ' + rank.week + ' API data');

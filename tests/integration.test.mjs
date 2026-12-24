@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { compare, growth, insight, unanimous, validateSnapshot, winterReason } from '../dist/compare.mjs';
-import { plan, status, summarize } from '../dist/planner.mjs';
+import { compare, growth, insight, unanimous, validateSnapshot, winterReason } from '../docs/compare.mjs';
+import { plan, status, summarize } from '../docs/planner.mjs';
 import { normalize, refresh } from '../scripts/refresh-genrank.mjs';
 
-const { parks } = JSON.parse(fs.readFileSync('dist/data/parks.json'));
+const { parks } = JSON.parse(fs.readFileSync('docs/data/parks.json'));
 const [ev, ll, sl] = parks;
 const fixture = [
   { id: '1', name: ev.name, mentions: 6, trials: 6 },
@@ -157,11 +157,11 @@ test('API refresh preserves last good snapshot on errors or time reversal', asyn
   await assert.rejects(refresh('', file, request));
 });
 test('built pages contain up-to-date citations, local assets, unique metadata and no secrets', () => {
-  const snap = validateSnapshot(JSON.parse(fs.readFileSync('dist/data/genrank.json')));
+  const snap = validateSnapshot(JSON.parse(fs.readFileSync('docs/data/genrank.json')));
   const titles = new Set(),
     covers = new Set();
   for (const page of ['', 'questions/domestic-parks/', ...parks.map((p) => 'parks/' + p.id + '/')]) {
-    const html = fs.readFileSync('dist/' + page + 'index.html', 'utf8');
+    const html = fs.readFileSync('docs/' + page + 'index.html', 'utf8');
     assert.ok(html.includes('출처: GenRank.com') && html.includes(snap.week));
     assert.ok(html.includes(snap.source));
     assert.ok(!html.includes('noindex'));
@@ -171,15 +171,15 @@ test('built pages contain up-to-date citations, local assets, unique metadata an
       .split('/')
       .pop();
     covers.add(cover);
-    assert.ok(fs.existsSync('dist/assets/' + cover));
+    assert.ok(fs.existsSync('docs/assets/' + cover));
   }
   assert.equal(titles.size, 5);
   assert.equal(covers.size, 5);
   for (const file of fs
-    .readdirSync('dist', { recursive: true })
+    .readdirSync('docs', { recursive: true })
     .filter((s) => /\.(mjs|js|html|json|css)$/.test(s))) {
     assert.doesNotMatch(
-      fs.readFileSync('dist/' + file, 'utf8'),
+      fs.readFileSync('docs/' + file, 'utf8'),
       /GENRANK_API_KEY|grk_[\w-]{8,}|Bearer /,
       file,
     );
@@ -201,4 +201,12 @@ test('two must-rides in different zones precede fillers within a short visit', (
     p.items.filter((r) => r.ride).map((r) => r.ride.id),
     pins,
   );
+});
+
+test('public demo page links to the local movie and cites the original API source', () => {
+  const demo = fs.readFileSync('docs/demo/index.html','utf8');
+  assert.ok(demo.includes('출처: GenRank.com'));
+  assert.ok(demo.includes('video/mp4'));
+  assert.ok(fs.statSync('docs/demo/ride-together.mp4').size > 1000000);
+  assert.ok(fs.readFileSync('docs/index.html','utf8').includes('href="demo/"'));
 });

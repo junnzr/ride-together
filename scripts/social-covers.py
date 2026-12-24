@@ -2,7 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-root = Path(__file__).resolve().parents[1] / 'dist'
+root = Path(__file__).resolve().parents[1] / 'docs'
 pages = {
     'home': ('가족 놀이공원 플래너', '아빠, 나도', '탈 수 있어?', '우리 아이 키로 만드는 놀이공원 하루 코스'),
     'everland': ('용인 · 탑승 조건 안내', '에버랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),

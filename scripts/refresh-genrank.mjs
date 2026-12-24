@@ -1,7 +1,7 @@
-// This module runs on the server. Never send the key or raw answer text to dist.
+// This module runs on the server. Never send the key or raw answer text to docs.
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { validateSnapshot } from '../dist/compare.mjs';
+import { validateSnapshot } from '../docs/compare.mjs';
 
 export const slug = 'entertainment-best-general-10';
 const endpoint = 'https://www.genrank.com/api/v2/questions/' + slug + '/results?language=ko';
@@ -58,7 +58,7 @@ export function normalize(data) {
   });
 }
 
-export async function refresh(key, file = 'dist/data/genrank.json', request = fetch) {
+export async function refresh(key, file = 'docs/data/genrank.json', request = fetch) {
   if (!key?.trim()) throw new Error('GENRANK_API_KEY required (server environment only)');
   const response = await request(endpoint, {
     headers: { Authorization: 'Bearer ' + key.trim() },
