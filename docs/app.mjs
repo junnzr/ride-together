@@ -1,3 +1,4 @@
+import { opening, proof } from './answer.mjs';
 import { splitVote, atExit, nextLead, exampleState } from './turn.mjs';
 import { calendarFile, validDate, koreaDate, changes, recordVisit, readVisit } from './visits.mjs';
 import { timeToMin } from './planner.mjs';
@@ -16,7 +17,7 @@ import {
   validateSnapshot,
 } from './compare.mjs';
 import { saveTicket } from './ticket.mjs';
-import { esc, icon, stamp, credit, evidence } from './ui.mjs';
+import { esc, icon, stamp, credit, evidence, citation } from './ui.mjs';
 
 const $ = (s) => document.querySelector(s);
 let trying = false;
@@ -48,9 +49,15 @@ const draft = () => (state.drafts[current.id] ??= blank());
 const visitFields = ['guardians', 'date', 'start', 'end', 'slot'];
 
 function restoreExample() {
-  if (new URLSearchParams(location.search).get('example') !== '1') return false;
+  const params = new URLSearchParams(location.search);
+  const sample = params.get('sample');
+  if (params.get('example') !== '1' && !['long', 'base'].includes(sample)) return false;
   try {
-    const [height, family, slot, end] = JSON.parse(sessionStorage.getItem('ride-together-example'));
+    const base = exampleState();
+    const offset = sample === 'long' && nextLead(splitVote(compare(parks, snapshot, base.children, 1)), base);
+    const [height, family, slot, end] = ['long', 'base'].includes(sample)
+      ? [105, '11', 20, offset?.end || base.end]
+      : JSON.parse(sessionStorage.getItem('ride-together-example'));
     if (
       !Number.isInteger(height) ||
       height < 80 ||
@@ -210,9 +217,9 @@ function renderComparison() {
           ? p.trip.rideCount && p.trip.rideCount === rows[0].trip.rideCount
           : p.score && p.score === (strict ? vote.best : best)?.score;
         const bar = (name, n) => '<i class="' + name + '" style="flex:' + n + '"></i>';
-        return `<button class="park-row" data-park="${p.id}" aria-pressed="${p.id === current.id}">
+        return `<div class="park-row" data-park="${p.id}">
         <span class="name">${stamp(p.id)}<span><b>${park.name}</b><small>${icon('pin')}${park.region}${top ? (timed ? ' · 일정 최다' : ' · 후보 최다') : ''}</small></span></span>
-        <span class="mentions">${mentions ? `<b><small class="mobile-ai">AI 언급 </small>${mentions}<small> / ${trials}회</small></b><span class="dots" aria-hidden="true">${trials <= 12 ? Array.from({ length: trials }, (_, i) => '<i class="' + (i < mentions ? 'solid' : '') + '"></i>').join('') : ''}</span>` : '미확인'}</span>
+        <span class="mentions">${mentions ? `<b><small class="mobile-ai">AI 언급 </small>${citation(snapshot, mentions + ' / ' + trials + '회')}</b><span class="dots" aria-hidden="true">${trials <= 12 ? Array.from({ length: trials }, (_, i) => '<i class="' + (i < mentions ? 'solid' : '') + '"></i>').join('') : ''}</span>` : '미확인'}</span>
         ${
           timed
             ? timeBar(p)
@@ -220,7 +227,7 @@ function renderComparison() {
         <span class="legend">키 충족 ${fit.all} · 동반 ${fit.withAdult} · 제한·확인 ${fit.unknown + fit.blocked}</span>
         <span class="score">${score}<small> / ${park.rides.length}개</small></span></span>`
         }
-        <span class="choose">${!score ? '제한 확인' : timed ? '코스 보기' : '코스 짜기'} ${icon('arrow')}</span></button>`;
+        <button class="choose" aria-label="${esc(park.name)} ${!score ? '제한 확인' : timed ? '코스 보기' : '코스 짜기'}" aria-pressed="${p.id === current.id}">${!score ? '제한 확인' : timed ? '코스 보기' : '코스 짜기'} ${icon('arrow')}</button></div>`;
       })
       .join('')}
     <p class="fine">${
@@ -236,6 +243,7 @@ function renderComparison() {
           )
         : ''
     }`;
+  $('#alias-proof').innerHTML = proof(comparison, snapshot);
   $('#credit').innerHTML = credit(snapshot);
   $('#evidence-body').innerHTML =
     evidence(snapshot, comparison) +
@@ -585,6 +593,7 @@ $('#reset').onclick = () => {
   } catch {}
 };
 $('#comparison-content').onclick = (e) => {
+  if (e.target.closest('a')) return;
   const t = e.target.closest('[data-park], [data-winter]');
   if (!t) return;
   setFilter('all');
@@ -874,6 +883,12 @@ $('#personal-turn').onclick = (e) => {
   $('#compare-end').dispatchEvent(new Event('change'));
   $('#time-panel').scrollIntoView();
 };
+$('#quick').onclick = (e) => {
+  const button = e.target.closest('#quick-time');
+  if (!button) return;
+  $('#quick').innerHTML = opening(parks, snapshot, button.getAttribute('aria-pressed') !== 'true');
+  $('#quick-time')?.focus({ preventScroll: true });
+};
 function notice(message, retry = false) {
   $('#data-state').textContent = message;
   $('#load-note').hidden = !message;
@@ -884,6 +899,7 @@ function useRelease({ parks: venues, rank }) {
   const first = !parks;
   parks = venues;
   snapshot = rank;
+  $('#quick').innerHTML = opening(parks, snapshot);
   if (first) {
     if (!restoreExample()) {
       restore();
@@ -897,8 +913,11 @@ function useRelease({ parks: venues, rank }) {
   }
   if (!$('#family-form').checkValidity()) return;
   recalculate(first && requestPark ? requestPark : state.park);
-  if (trying && first) recalculate(timedRows(comparison.byFamily, state)[0].id);
-  if (first && ['#planning', '#course', '#sources', '#comparison', '#memory'].includes(location.hash))
+  if (trying && first) recalculate(timedRows(comparison.byAI, state)[0].id);
+  if (
+    first &&
+    ['#planning', '#course', '#sources', '#comparison', '#memory', '#alias-proof'].includes(location.hash)
+  )
     $(location.hash).scrollIntoView();
 }
 

@@ -84,9 +84,7 @@ export function evidence(rank, comparison) {
               '<p><b>' +
               esc(r.name) +
               '</b> ' +
-              r.mentions +
-              '/' +
-              r.trials +
+              citation(rank, r.mentions + '/' + r.trials + '회') +
               (r.models?.length ? ' · ' + esc(r.models.join(', ')) : '') +
               (r.window
                 ? ' · 최근 4주(' +
@@ -118,4 +116,9 @@ export function evidence(rank, comparison) {
     credit(rank) +
     '</p>'
   );
+}
+
+// Each frequency is its own source link, including in static, pre-rendered HTML.
+export function citation(rank, label) {
+  return `<a class="frequency" target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}" aria-label="${esc(label)} · 출처 GenRank.com · ${esc(rank.week)} 측정 주 · 새 창">${esc(label)}${icon('link')}</a>`;
 }

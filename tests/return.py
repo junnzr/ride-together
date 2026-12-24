@@ -24,6 +24,28 @@ def exercise(browser,width,work):
                 q('#load-note').screenshot(path=target/f'notice-{name}.png')
     page.goto(url,wait_until='networkidle')
     snap('start')
+    assert q('#quick .frequency').count()>=1
+    assert q('.park-row .frequency').count()==q('#quick .frequency').count()
+    source='https://www.genrank.com/ko-kr/q/entertainment-best-general-10'
+    assert all(link.get_attribute('href')==source for link in q('a.frequency').all())
+    if '2026-12-20' in q('#quick').inner_text():
+        assert '14개씩' in q('.sample-verdict').inner_text()
+        q('#quick-time').click()
+        assert '파이어 아카데미' in q('.sample-verdict').inner_text()
+        snap('shift')
+        q('.sample-open').click()
+        q('#example-note').wait_for()
+        assert '레고랜드' in q('#park-heading').inner_text()
+        assert q('#end').input_value()=='17:32'
+        assert q('#timeline .ride').count()==15
+        q('#example-note a').click()
+        q('.alias-link').click()
+        assert '에버랜드 14개' in q('#alias-proof').inner_text()
+        assert '레고랜드 18개' in q('#alias-proof').inner_text()
+        snap('alias')
+        q('#h0').fill('110')
+        assert '최대 개수는 같아요' in q('#alias-proof').inner_text()
+        q('#reset').click()
     q('.turn-link').click()
     page.wait_for_url(url+'turn/')
     assert q('#atlas tbody tr').count() in (71,0)

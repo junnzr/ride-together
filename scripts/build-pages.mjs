@@ -1,6 +1,7 @@
+import { opening, proof } from '../docs/answer.mjs';
 import fs from 'node:fs';
 import { discovery, storyHeading } from '../docs/story.mjs';
-import { credit, esc, evidence, icon, stamp } from '../docs/ui.mjs';
+import { credit, citation, esc, evidence, icon, stamp } from '../docs/ui.mjs';
 import { compare, rule, validateSnapshot } from '../docs/compare.mjs';
 
 if (process.env.GENRANK_API_KEY?.trim() && !process.env.SKIP_GENRANK_CHECK) {
@@ -65,7 +66,7 @@ const fallback =
         '/">' +
         park.name +
         '</a> · ' +
-        (mentions ? mentions + '/' + example.trials + '회 언급' : '이름 미확인') +
+        (mentions ? citation(rank, mentions + '/' + example.trials + '회 언급') : '이름 미확인') +
         ' · 시설 ' +
         park.rides.length +
         '개 수록</li>',
@@ -79,6 +80,8 @@ const release =
   '</script>';
 const turnTitle = storyHeading(parks, rank);
 const values = {
+  opening: opening(parks, rank),
+  proof: proof(example, rank, true),
   release,
   turnTitle: esc(turnTitle),
   fallback,
@@ -113,7 +116,7 @@ for (const p of parks) {
     `<main class="wrap detail">${back}<h1>${stamp(p.id)}${p.name} 탑승 조건</h1>
   <p>공식 자료에서 선별한 ${p.rides.length}개 시설 · ${verifiedAt} 확인</p>
   <p>건강·연령·좌석·운휴 등 세부 사항은 <a href="${esc(p.source)}">공식 안내</a>와 현장 직원에게 확인하세요. ${p.routeNote}</p>
-  <p>“${esc(rank.question)}” · ${entry.mentions ? entry.mentions + '/' + example.trials + '회 언급' : '이름 미확인'} · ${credit(rank)}</p>
+  <p>“${esc(rank.question)}” · ${entry.mentions ? citation(rank, entry.mentions + '/' + example.trials + '회 언급') : '이름 미확인'} · ${credit(rank)}</p>
   <a href="../../?park=${p.id}#family" class="primary">우리 가족 키로 계산하기 ${icon('arrow')}</a>
   ${p.zones
     .map((z) => {
@@ -147,6 +150,7 @@ page(
   'GenRank.com 국내 테마파크 질문의 측정 주와 공원별 언급 횟수, 가족 조건으로 비교하는 방법을 알아보세요.',
   `<main class="wrap detail">${back}<h1>AI가 추천한 국내 테마파크</h1>
   <p><a href="../../turn/">${esc(turnTitle)} →</a></p>
+  <div class="alias-proof">${proof(example, rank, true)}</div>
   ${evidence(rank, example)}
   <h2>키를 입력하면 어떻게 달라질까요?</h2><p>아이들의 키와 나이, 보호자 수에 맞는 놀이기구를 세어요. AI가 같은 횟수만큼 언급한 공원은 탑승 후보가 많은 순서로 보여 드려요. 공원마다 일부 시설만 비교해요.</p>
   <a href="../../#family" class="primary">가족 조건으로 비교하기 ${icon('arrow')}</a>
@@ -160,7 +164,7 @@ page(
   `<main class="wrap detail film">
   <h1>아빠, 나도 탈 수 있어?</h1>
   <p>55초 · 한국어 자막 · 무음</p>
-  <p><a href="../turn/">${esc(turnTitle)} →</a> 영상 촬영 후 추가한 기능을 직접 써 보세요.</p>
+  <p><a href="../turn/">${esc(turnTitle)} →</a> 새로 추가한 비교 기능을 직접 써 보세요.</p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
     <a href="ride-together.mp4">MP4 시연 영상 열기</a>
@@ -182,6 +186,14 @@ page(
     if (movie.readyState) jump(); else movie.addEventListener('loadedmetadata',jump,{once:true});
   </script>
   <p>GenRank.com API로 2026-12-20 측정 주의 국내 테마파크 추천 답변 6개를 비교했습니다. 만 5세, 키 105cm인 아이와 보호자 한 명의 경우 탑승 후보는 에버랜드 14개, 서울랜드 13개, 레고랜드 18개입니다. 오전 10시부터 오후 5시 30분까지 시설당 35분, 구역 간 이동 15분과 휴식을 넣으면 에버랜드와 서울랜드는 각 10개, 레고랜드는 9개가 일정에 담깁니다.</p>
+  <h2>휴대전화에서 바로 해 보기</h2>
+  <p>첫 화면에서 ‘2분 더 놀기’를 누르면 17시 32분까지의 예상 일정이 보여요. 아래 화면을 눌러 직접 비교해 보세요.</p>
+  <div class="phone-guide">
+  <a href="../#quick"><img alt="오후 5시 반까지 에버랜드와 레고랜드 14개씩" width="390" height="844" loading="lazy" src="start-390.png">17시 30분 일정 보기</a>
+  <a href="../?sample=long#course"><img alt="2분 늘린 뒤 파이어 아카데미까지 15개" width="390" height="844" loading="lazy" src="shift-390.png">15개 코스 열기</a>
+  <a href="../#alias-proof"><img alt="레고랜드의 두 이름과 가능한 두 집계" width="390" height="844" loading="lazy" src="alias-390.png">두 이름의 차이 보기</a>
+  </div>
+  <p><a href="${esc(rank.source)}">출처: GenRank.com</a> · 2026-12-20 측정 주 예시</p>
   <p>영상에서는 키를 110cm로 바꿔 보고, 원래 조건에서 레고랜드의 겨울 운영 목록을 적용한 다음 운휴 시설을 제외합니다.</p>
   <p>공원별 선별 시설 기준이며 실제 탑승과 운영 여부는 현장에서 확인하세요.</p>
   <p><a href="${esc(rank.source)}">출처: GenRank.com</a> · <a href="ride-together.mp4">동영상 직접 열기</a> · <a href="https://github.com/junnzr/ride-together">GitHub 소스</a></p>

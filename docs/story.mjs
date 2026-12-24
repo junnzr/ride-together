@@ -1,5 +1,5 @@
 import { compare } from './compare.mjs';
-import { esc, icon, stamp, credit } from './ui.mjs';
+import { esc, icon, stamp, credit, citation } from './ui.mjs';
 import { splitVote, sweep, intervals, atExit, nextLead, exampleState } from './turn.mjs';
 
 const short = (e) => esc(e.park.name.replace('레고랜드 코리아', '레고랜드'));
@@ -94,7 +94,7 @@ export function scoreboard(parks, rank, state) {
   ${[...now.all, ...now.near]
     .map(
       (e) => `<div class="match-row ${e.mentions < result.trials ? 'challenger' : ''}">
-    <div>${stamp(e.id)}<span>${esc(e.park.name)}<small>${e.mentions}/${result.trials}회</small></span></div><b>${e.score}</b><b>${e.trip.rideCount}</b>
+    <div>${stamp(e.id)}<span>${esc(e.park.name)}<small>${citation(rank, e.mentions + '/' + result.trials + '회')}</small></span></div><b>${e.score}</b><b>${e.trip.rideCount}</b>
   </div>`,
     )
     .join('')}</div>

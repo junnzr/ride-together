@@ -2,7 +2,7 @@
 
 놀이공원 표를 사기 전, 아이 키로 세 공원의 놀이기구 63개를 비교하고 하루 코스를 짜 보세요.
 
-[같이타 열기](https://junnzr.github.io/ride-together/) · [2분 더 놀기](https://junnzr.github.io/ride-together/turn/) · [55초 시연](https://www.youtube.com/watch?v=MafR2Oh4opY) · [자막이 있는 시연 페이지](https://junnzr.github.io/ride-together/demo/)
+[같이타 열기](https://junnzr.github.io/ride-together/) · [2분 더 놀기](https://junnzr.github.io/ride-together/#quick) · [55초 시연](https://www.youtube.com/watch?v=MafR2Oh4opY) · [자막이 있는 시연 페이지](https://junnzr.github.io/ride-together/demo/)
 
 ## 2분 더 놀면 하나 더 탈 수 있을까?
 
@@ -10,13 +10,22 @@
 
 **17시 30분**에는 에버랜드와 레고랜드 모두 14개가 일정에 들어갑니다. 레고랜드에서 17시 12분에 파이어 아카데미에 줄을 서면 18분밖에 남지 않습니다. **17시 32분**까지 머물면 이 놀이기구까지 15개가 됩니다. 에버랜드는 14개 그대로입니다.
 
-첫 화면의 노란 버튼을 누르면 정보를 입력하지 않고 이 예시로 시작합니다. **2분 더 놀기**를 누른 뒤 키, 보호자 수, 대기 시간을 바꿔 보세요. **이 조건으로 일정 열기**로 세부 코스를 확인해도 원래 저장한 가족 정보는 그대로입니다.
+첫 화면에 일정과 탑승 후보가 바로 보입니다. **2분 더 놀기 → 레고랜드 코스 보기**를 누르면 파이어 아카데미까지 15개를 담은 코스가 열립니다. 키와 대기 시간은 [키별 비교](https://junnzr.github.io/ride-together/turn/)에서 바꿔 볼 수 있습니다. 예시를 열어도 원래 저장한 가족 정보는 그대로입니다.
 
-| 첫 화면 | 퇴장 시간 비교 | 1cm씩 바꾼 결과 |
+| 17시 30분까지 | 2분 더 놀기 | 레고랜드는 5번일까, 6번일까? |
 | --- | --- | --- |
-| ![가족 정보 입력 전에 열 수 있는 예시](examples/start-390.png) | ![17시 30분에서 2분 늘리기](examples/turn-390.png) | ![한 곳당 35분일 때 탑승 후보와 일정 차이](examples/ruler-390.png) |
+| ![입력 전에 보이는 세 공원 일정](docs/demo/start-390.png) | ![17시 32분에 끝나는 15번째 놀이기구](docs/demo/shift-390.png) | ![서로 다른 두 이름이 같은 답변에 등장했을 때와 아닐 때](docs/demo/alias-390.png) |
 
-[데스크톱 화면](examples/turn-1360.png) · [계산 코드](docs/turn.mjs) · [검증 사례](tests/turn.test.mjs)
+[데스크톱 화면](examples/start-1360.png) · [언급 횟수와 기준](docs/answer.mjs) · [시간 계산](docs/turn.mjs) · [검증 사례](tests/turn.test.mjs)
+
+## 한 공원에 이름이 둘이면 선택이 바뀔까?
+
+[GenRank.com 질문](https://www.genrank.com/ko-kr/q/entertainment-best-general-10)의 [2026년 12월 20일 측정 주 집계](docs/data/genrank.json)에는 **레고랜드 코리아 리조트 5회**와 **레고랜드 (춘천) 1회**가 서로 다른 ID로 기록됐습니다. 두 이름이 같은 공원을 가리킨다고 가정하더라도 5와 1을 바로 더할 수는 없습니다.
+
+- 같은 답변에 두 이름이 함께 나왔다면 레고랜드는 6개 중 5개에 등장합니다. 모든 답변에 나온 공원만 고르면 에버랜드가 14개로 탑승 후보가 가장 많습니다.
+- 두 이름이 서로 다른 답변에 나왔다면 레고랜드가 6개 모두에 등장할 수 있습니다. 이 경우 레고랜드가 18개로 앞섭니다.
+
+이름별 합계만 보관한 현재 자료에서는 어느 경우인지 단정할 수 없습니다. [두 경우를 나란히 보기](https://junnzr.github.io/ride-together/#alias-proof)에서 가족 조건을 바꿔 보세요. 키를 110cm로 바꾸면 차이가 사라집니다. 실제 비교표와 일정에는 추정치를 섞지 않습니다. 각 언급 횟수를 누르면 원래 질문이 열립니다.
 
 ## AI 답변 여섯 개에 모두 나온 공원만 고른다면?
 
@@ -44,7 +53,7 @@
 
 [시간 비교 장면](https://junnzr.github.io/ride-together/demo/#t=17) · [겨울에 갈 때](https://junnzr.github.io/ride-together/demo/#t=34) · [의견 남기기](https://github.com/junnzr/ride-together/issues/new)
 
-[키별 비교](https://junnzr.github.io/ride-together/turn/)에서 대기·탑승 시간을 **35분**으로 바꿔 보세요. 아이 키를 80~150cm에서 1cm 간격으로 바꿔 71번 계산하면 다음 차이가 나타납니다.
+[키별 비교](https://junnzr.github.io/ride-together/turn/)에서 대기·탑승 시간을 **35분**으로 바꿔 보세요. [휴대전화 화면](examples/ruler-390.png)에서 두 막대의 방향을 비교할 수 있습니다. 아이 키를 80~150cm에서 1cm 간격으로 바꿔 71번 계산하면 다음 차이가 나타납니다.
 
 - **95~109cm**에서만 5회 언급된 레고랜드가 6회 언급된 두 공원보다 탑승 후보가 많습니다. 하지만 17시 30분까지 일정을 짜면 이 구간 15가지 경우 모두 레고랜드에 한 개씩 적게 들어갑니다.
 - **20분**으로 줄이면 같은 구간에서 95~99cm는 레고랜드에 더 많이 들어가고, 100~109cm는 동률입니다. 17시 32분까지 머물면 15가지 경우 모두 레고랜드가 앞섭니다.
@@ -72,7 +81,7 @@
 
 1. Node.js 20 이상과 Python 3가 있는 환경에서 프로젝트 루트로 이동합니다. 실행과 기본 테스트에는 npm 패키지 설치가 필요 없습니다.
 2. 아래 명령을 실행한 뒤 [로컬 사이트](http://127.0.0.1:8000)를 엽니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
-3. **놀이공원 비교하기**를 누릅니다. **AI 답변 6개에 모두 나온 공원만 보기**를 켰다가 끄고 후보 수를 비교합니다.
+3. 첫 화면에서 **2분 더 놀기**로 바뀐 코스를 살펴본 뒤 **놀이공원 비교하기**를 누릅니다. **AI 답변 6개에 모두 나온 공원만 보기**를 켰다가 끄고 후보 수를 비교합니다.
 4. **일정 비교**에서 퇴장 시각을 바꿉니다. **후보 많은 순**으로 돌아가 키 변화 미리보기에서 아이 한 명을 선택합니다. 미리 본 키는 가족 정보나 일정에 저장되지 않습니다.
 5. **코스 짜기**로 이동해 별을 누르고 시간을 바꿉니다. 레고랜드에서는 겨울 목록과 기온 조건을 직접 선택할 수 있습니다. **오늘 못 타요**와 **탔어요**로 남은 일정을 바꿉니다.
 
@@ -113,7 +122,7 @@ bash scripts/refresh-local.sh
 ## 구조와 검증
 
 - `src/home.html`과 `scripts/build-pages.mjs`가 홈, 키별 비교, 질문 설명, 공원 3곳과 시연 페이지의 HTML을 만듭니다. 공원 정보는 `scripts/seed-data.mjs`에서 관리합니다.
-- `docs/app.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
+- `docs/app.mjs`, `answer.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
 - `npm test`는 계산·데이터·키 비노출·메타데이터 테스트를 실행합니다. 오류 복구 테스트는 모의 응답을 사용합니다.
 - 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/browser.py`와 `python3 tests/return.py`를 실행합니다. Chromium 320·390·768·1360px과 WebKit 390px을 검사합니다. 공유 미리보기 이미지는 `python3 scripts/social-covers.py`로 다시 생성할 수 있습니다.
 

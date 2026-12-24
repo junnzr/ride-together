@@ -1,0 +1,97 @@
+import { compare, timedRows } from './compare.mjs';
+import { splitVote, nextLead, exampleState } from './turn.mjs';
+import { esc, icon, credit, citation } from './ui.mjs';
+
+const short = (p) => esc(p.park.name.replace('레고랜드 코리아', '레고랜드'));
+
+// Two distinct GenRank entity IDs can describe one destination. The public
+// aggregate does not identify co-occurrence. Bound the union; never add it to
+// the observed vote counts or feed a hypothetical vote into the itinerary.
+const secondary = 'e904ad55-5aba-4007-a638-f03d5a2d48e6';
+export function overlap(result) {
+  const venue = result.byFamily.find((p) => p.id === 'legoland');
+  const primary = venue?.rows[0];
+  const alias = result.other.find((row) => row.id === secondary);
+  if (!primary || !alias || primary.id === alias.id || primary.trials !== alias.trials) return null;
+  const low = Math.max(primary.mentions, alias.mentions);
+  const high = Math.min(primary.trials, primary.mentions + alias.mentions);
+  if (low >= high || high < result.trials) return null;
+  const rest = result.byFamily.filter((p) => p.id !== venue.id && p.mentions === result.trials);
+  if (!rest.length) return null;
+  const withAlias = [...rest, venue].sort((a, b) => b.score - a.score);
+  return {
+    primary,
+    alias,
+    low,
+    high,
+    venue,
+    rest,
+    withAlias,
+    difference: withAlias[0].score - rest[0].score,
+  };
+}
+
+export function proof(result, rank, example = false) {
+  const x = overlap(result);
+  if (!x) return '';
+  const { primary, alias, low, high, rest, withAlias, difference } = x;
+  const original = rest[0],
+    possible = withAlias[0];
+  const winners = (group) =>
+    group
+      .filter((p) => p.score === group[0].score)
+      .map(short)
+      .join('·');
+  return `<h3>${icon('ticket')} 레고랜드는 ${low}번일까, ${high}번일까?</h3>
+  <p>AI 답변 ${result.trials}개에 레고랜드가 두 가지 이름으로 등장해요.</p>
+  <div class="alias-names">
+    <span>${esc(primary.name)} ${citation(rank, primary.mentions + '회')}</span>
+    <span>${esc(alias.name)} ${citation(rank, alias.mentions + '회')}</span>
+  </div>
+  <p>두 이름이 같은 답변에 나왔는지는 알 수 없어요. ${example ? '만 5세 105cm 아이와 보호자 한 명을 기준으로, ' : '우리 가족 조건으로 '}모든 답변에 나온 공원 중 탑승 후보가 가장 많은 곳을 찾아봤어요.</p>
+  <div class="alias-grid">
+    <div><span>한 답변에 함께 나왔다면 · ${low}회</span><b>${original.score ? winners(rest) + ' ' + original.score + '개' : '탑승 후보 없음'}</b></div>
+    <div><span>서로 다른 답변에 나왔다면 · ${high}회</span><b>${possible.score ? winners(withAlias) + ' ' + possible.score + '개' : '탑승 후보 없음'}</b></div>
+  </div>
+  <p><b>${difference ? `두 이름이 겹치지 않았다면 ${short(possible)}도 모든 답변에 나온 셈이에요. ${short(original)}보다 후보가 ${difference}개 많아요.` : '어느 경우든 한 공원에서 고를 수 있는 최대 개수는 같아요.'}</b></p>
+  <p class="fine">두 이름이 같은 공원을 가리킨다고 가정한 예시예요. 비교표에서는 두 횟수를 더하지 않았어요. ${credit(rank)}</p>`;
+}
+
+// Used by the static HTML and browser. A first-time visitor sees concrete
+// counts and times even before scripts, storage or background requests run.
+export function opening(parks, rank, extended = false) {
+  const initial = exampleState();
+  const result = compare(parks, rank, initial.children, initial.guardians);
+  const shift = nextLead(splitVote(result), initial);
+  const end = extended && shift ? shift.end : initial.end;
+  const rows = timedRows(result.byAI, { ...initial, end });
+  const pick = rows[0];
+
+  const challenger = shift?.after.near[0];
+  const tied = rows.filter((r) => r.trip.rideCount === pick.trip.rideCount);
+  const first = extended && shift ? challenger : pick;
+  const firstFinish = first.trip.items.filter((i) => i.ride).at(-1);
+  const subtitle =
+    extended && shift
+      ? `${short(first)}에서 ‘${esc(firstFinish.title)}’까지 ${first.trip.rideCount}개예요.`
+      : tied.length > 1
+        ? `${tied.map(short).join('·')} 모두 ${pick.trip.rideCount}개씩 담겨요.`
+        : `${short(pick)}에서 ‘${esc(firstFinish?.title)}’까지 ${pick.trip.rideCount}개예요.`;
+  const alias = overlap(result);
+  return `<div class="sample-title"><b>${icon('ticket')} 만 5세 · 105cm · 보호자 1명</b><span>예시</span></div>
+  <div class="sample-label">오전 10시 입장 · 대기와 탑승은 한 곳당 20분</div>
+  <table class="sample-table"><thead><tr><th>놀이공원</th><th>AI 언급</th><th>탑승 후보</th><th>${end}까지</th></tr></thead><tbody>
+  ${result.byAI
+    .map((e) => {
+      const trip = rows.find((r) => r.id === e.id).trip;
+      return `<tr><th scope="row">${short(e)}</th><td>${e.mentions ? citation(rank, e.mentions + '/' + result.trials + '회') : '미확인'}</td><td>${e.score}개</td><td><b class="${trip.rideCount === pick.trip.rideCount ? 'lead' : ''}">${trip.rideCount}개</b></td></tr>`;
+    })
+    .join('')}</tbody></table>
+  <div class="sample-verdict" role="status">${subtitle}</div>
+  <div class="sample-steps">
+   ${shift ? `<button id="quick-time" type="button" aria-pressed="${extended}">${icon(extended ? 'reset' : 'clock')} ${extended ? '처음 시간으로' : shift.minutes + '분 더 놀기'}</button>` : ''}
+   <a class="sample-open" href="?sample=${extended ? 'long' : 'base'}#course">${short(first)} 코스 보기 ${icon('arrow')}</a>
+  </div>
+  <div class="sample-meta">${credit(rank)}</div>
+  ${alias ? `<a class="alias-link" href="#alias-proof">레고랜드는 ${alias.low}번일까, ${alias.high}번일까? ${icon('down')}</a>` : ''}`;
+}

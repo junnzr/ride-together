@@ -136,3 +136,49 @@ test('refresh polls Korean national runs and fetches only a new completed week',
   assert.equal((await refreshCompleted('test', path, mock)).week, week);
   assert.equal(calls, 2);
 });
+
+import { overlap, opening, proof } from '../docs/answer.mjs';
+test('the first HTML shows an actionable route, and citations next to counts point at the question', () => {
+  const first = opening(parks, fixture),
+    after = opening(parks, fixture, true);
+  assert.match(first, /14개씩/);
+  assert.match(first, /2분 더 놀기/);
+  assert.match(first, /sample=base#course/);
+  assert.match(after, /17:32까지/);
+  assert.match(after, /파이어 아카데미/);
+  assert.match(after, /sample=long#course/);
+  const html = readFileSync('docs/index.html', 'utf8');
+  assert.ok(html.includes(opening(parks, rank)));
+  assert.ok(html.includes('class="frequency"'));
+  for (const link of html.matchAll(/class="frequency"[^>]+href="([^"]+)"/g))
+    assert.equal(link[1], rank.source);
+});
+test('alias bounds do not assume that two IDs occur in disjoint answers', () => {
+  const alias = {
+    id: 'e904ad55-5aba-4007-a638-f03d5a2d48e6',
+    name: '레고랜드 (춘천)',
+    mentions: 1,
+    trials: 6,
+  };
+  const feed = { ...fixture, parks: [...fixture.parks, alias] };
+  const result = measure(exampleState(), feed);
+  const x = overlap(result);
+  assert.deepEqual([x.low, x.high, x.difference], [5, 6, 4]);
+  assert.equal(result.byFamily.find((p) => p.id === 'legoland').mentions, 5);
+  assert.equal(overlap(measure(exampleState(110), feed)).difference, 0);
+  assert.match(proof(result, feed), /겹치지 않았다면/);
+  assert.equal(overlap(measure()), null);
+  assert.equal(
+    overlap(measure(exampleState(), { ...feed, parks: feed.parks.map((row) => ({ ...row, mentions: 6 })) })),
+    null,
+  );
+  assert.equal(
+    overlap(
+      measure(exampleState(), {
+        ...feed,
+        parks: feed.parks.map((row) => (row.mentions === 5 ? { ...row, mentions: 4 } : row)),
+      }),
+    ),
+    null,
+  );
+});
