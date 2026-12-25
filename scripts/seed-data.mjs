@@ -1,3 +1,4 @@
+import { lotte, gyeongju } from './parks-2026.mjs';
 import fs from 'node:fs';
 const ev = 'https://grp.everland.com/everedu/file/download/attraction_safe_guide.pdf';
 const lego =
@@ -218,22 +219,20 @@ parks[2].rides.forEach((r, i) => {
 const winterList = new Set(['팩토리 어드벤처 라이드', '브릭파티 회전목마', '닌자고 더 라이드']);
 const winterWeather = new Set(['멍키 클라임', '디스코 스핀', '레고랜드 전망대', '레고랜드 익스프레스']);
 for (const ride of parks[1].rides) {
-  ride.winter = winterList.has(ride.name)
-    ? 'listed'
-    : winterWeather.has(ride.name)
-      ? 'weather'
-      : 'unlisted';
+  ride.winter = winterList.has(ride.name) ? 'listed' : winterWeather.has(ride.name) ? 'weather' : 'unlisted';
   if (['닌자고 더 라이드', '스플래쉬 배틀'].includes(ride.name)) ride.checkBoundary = true;
 }
+for (const park of parks) park.checkedAt = '2026-12-24';
+parks.push(...[lotte, gyeongju].map((p) => ({ ...p, genrankSource: rankURL })));
 fs.mkdirSync('docs/data', { recursive: true });
 fs.writeFileSync(
   'docs/data/parks.json',
   JSON.stringify(
     {
       parks,
-      verifiedAt: '2026-12-24',
+      verifiedAt: '2026-12-25',
       scope:
-        '공식 안전 가이드와 파크맵에서 선별한 일부 시설. 신장 및 보호자 요건만 예비 판정. 건강·연령·좌석·운행 및 현장 추가 제한 별도.',
+        '공식 시설 안내와 안전 가이드에서 일부 시설을 선별했습니다. 키·나이·동반 조건에 맞는 후보를 표시하며 당일 운행과 실제 탑승 여부는 현장 확인이 필요합니다.',
     },
     null,
     2,

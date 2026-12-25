@@ -52,6 +52,10 @@ export function stamp(id) {
       '<circle cx="28" cy="25" r="5" fill="#ffa579"/>',
     legoland:
       '<path fill="#ff7250" d="M27 6v14M27 7l11 4-11 4Z"/><path fill="#ffcc53" d="M16 46V24l11-10 12 10v22Z"/><path fill="#82ccc0" d="M9 46V25l7-9 6 9v21Zm25 0V25l7-9 6 9v21Z"/><path d="M7 25h17m8 0h17M15 31v3m26-3v3m-14-8v2M5 46h46"/><path d="M23 46v-6a5 5 0 0 1 10 0v6" fill="#fff"/>',
+    lotte:
+      '<path fill="#9edbce" d="M9 24C7 2 48 2 47 24L34 39H22Z"/><path fill="#ffbe50" d="M21 23Q27-9 35 23L31 38H25Z"/><path d="M10 23H46M22 38L24 44H32L34 38"/><rect x="21" y="43" width="14" height="8" rx="2" fill="#ff7753"/>',
+    gyeongju:
+      '<path d="M5 44C10 43 15 11 25 11S38 43 52 38M8 49C14 48 18 17 25 17S38 49 52 44M23 17V49M34 34V49M13 43V49" fill="none"/><path d="M11 9 33 5 32 13 17 17Z" fill="#ff7745"/><circle cx="20" cy="17" r="3" fill="#ffcd53"/><circle cx="30" cy="14" r="3" fill="#ffcd53"/>',
     seoulland:
       '<path fill="#b4dfcf" d="M7 40a21 21 0 0 1 42 0Z"/><path d="M7 40h42M10 29h36M28 19q-18 16-8 21M28 19q18 16 8 21M28 19v21M4 45h48" fill="none"/><path d="M27 18V5l12 4-12 4Z" fill="#ff744c"/>',
   };

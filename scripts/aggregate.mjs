@@ -1,6 +1,6 @@
 import { entities } from '../docs/positions.mjs';
 
-// Reduce identical six-position signatures, without model identity, answer
+// Reduce identical position signatures, without model identity, answer
 // text, other ranks, or response order. Missing rank data must not turn into
 // an assertion that a venue was absent.
 export function aggregate({ week, answers }) {

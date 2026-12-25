@@ -1,3 +1,4 @@
+import { liveCredit } from './live.mjs';
 import { eligible } from './compare.mjs';
 
 export function recordVisit(comparison, date) {
@@ -19,34 +20,44 @@ export function readVisit(text, parks) {
     data?.format !== 'ride-together/1' ||
     !validDate(data.date) ||
     !Array.isArray(data.parks) ||
-    data.parks.length !== parks.length
+    new Set(data.parks.map((p) => p?.id)).size !== data.parks.length ||
+    !(
+      data.parks.length === parks.length ||
+      (data.parks.length === 3 &&
+        ['everland', 'legoland', 'seoulland'].every((id) => data.parks.some((p) => p?.id === id)))
+    ) ||
+    !data.parks.every((p) => parks.some((v) => v.id === p?.id))
   )
     throw new Error('format');
   return {
     format: data.format,
     date: data.date,
-    parks: parks.map((park) => {
-      const ids = data.parks.find((p) => p?.id === park.id)?.rides;
-      if (
-        !Array.isArray(ids) ||
-        new Set(ids).size !== ids.length ||
-        !ids.every((id) => park.rides.some((r) => r.id === id))
-      )
-        throw new Error('ride');
-      return { id: park.id, rides: ids };
-    }),
+    parks: parks
+      .filter((p) => data.parks.some((v) => v.id === p.id))
+      .map((park) => {
+        const ids = data.parks.find((p) => p?.id === park.id)?.rides;
+        if (
+          !Array.isArray(ids) ||
+          new Set(ids).size !== ids.length ||
+          !ids.every((id) => park.rides.some((r) => r.id === id))
+        )
+          throw new Error('ride');
+        return { id: park.id, rides: ids };
+      }),
   };
 }
 
 export function changes(visit, comparison) {
-  return comparison.byFamily.map((e) => {
-    const then = visit.parks.find((p) => p.id === e.id).rides;
-    return {
-      park: e.park,
-      gained: e.fit.fits.filter((r) => eligible(r) && !then.includes(r.id)),
-      lost: e.fit.fits.filter((r) => !eligible(r) && then.includes(r.id)),
-    };
-  });
+  return comparison.byFamily
+    .filter((e) => visit.parks.some((p) => p.id === e.id))
+    .map((e) => {
+      const then = visit.parks.find((p) => p.id === e.id).rides;
+      return {
+        park: e.park,
+        gained: e.fit.fits.filter((r) => eligible(r) && !then.includes(r.id)),
+        lost: e.fit.fits.filter((r) => !eligible(r) && then.includes(r.id)),
+      };
+    });
 }
 
 export function validDate(date) {
@@ -91,7 +102,24 @@ export function calendarFile(date, entry, trip, home, now = new Date()) {
   url.hash = 'family';
   const notes = [
     '같이타에서 다시 계산하기 ' + url.href,
-    ...trip.items.map((i) => i.from + '–' + i.to + ' ' + i.title + (i.ride ? ' · ' + i.ride.zone : '')),
+    ...(trip.live
+      ? [
+          trip.live.date +
+            ' ' +
+            trip.live.clock +
+            ' 기준 · ' + liveCredit(entry.id),
+        ]
+      : []),
+    ...trip.items.map(
+      (i) =>
+        i.from +
+        '–' +
+        i.to +
+        ' ' +
+        i.title +
+        (i.ride ? ' · ' + i.ride.zone : '') +
+        (i.wait ? ' · 대기 ' + i.wait + '분' : ''),
+    ),
     '예상 일정이에요. 당일 운영과 탑승 조건은 현장에서 확인하세요.',
     entry.park.official,
   ].join('\n');

@@ -7,6 +7,8 @@ export const entities = [
   ['legoland', 'be435267-a826-4b7f-9052-a610910ff4bc', '레고랜드 코리아', '레고랜드-코리아'],
   ['legoland', 'e904ad55-5aba-4007-a638-f03d5a2d48e6', '레고랜드 (춘천)', '레고랜드-춘천'],
   ['unknown', '7c1f00a1-3851-48f1-94ab-8664a3d04370', '레고랜드', '레고랜드'],
+  ['lotte', '03042b6b-adf2-4364-8359-21a7c2bc387d', '롯데월드 어드벤처', '롯데월드-어드벤처'],
+  ['gyeongju', 'cd8cc7dd-f240-4a39-96f0-acbbd888fba0', '경주월드', '경주월드'],
 ].map(([park, id, name, slug]) => ({ park, id, name, slug }));
 
 export function verifyPositions(data) {
@@ -52,6 +54,23 @@ export function verifyPositions(data) {
   });
 }
 
+// Count distinct original positions, not names, so aliases cannot double count a slot.
+export function coveredSlots(weeks, ids, depth = 3) {
+  let covered = 0,
+    total = 0;
+  for (const { patterns } of weeks)
+    for (const { positions, count } of patterns) {
+      const slots = new Set(
+        positions.filter(
+          (p, j) => p > 0 && p <= depth && entities[j].park !== 'unknown' && ids.includes(entities[j].park),
+        ),
+      );
+      covered += slots.size * count;
+      total += depth * count;
+    }
+  return { covered, total };
+}
+
 export function firstAt(positions, id, broad = false) {
   let first = Infinity;
   entities.forEach((e, i) => {
@@ -62,7 +81,7 @@ export function firstAt(positions, id, broad = false) {
 }
 
 // Join each observed order with a family or itinerary, keeping ties.
-// The short list is cut BEFORE restricting to the three supported parks.
+// The short list is cut BEFORE restricting to the supported parks.
 export function replay(weeks, rows, depth = 3, broad = false, timed = false) {
   if (!weeks?.length || !rows.length) return null;
   const score = (p) => (timed ? p.trip.rideCount : p.score);
@@ -109,5 +128,8 @@ export function replay(weeks, rows, depth = 3, broad = false, timed = false) {
     return group;
   });
   const reveal = [...changes.values()].sort((a, b) => a.next - b.next || b.count - a.count)[0];
-  return { series, total, found, later, missing: total - found - later, hits, best, max, reveal };
+  const nextCount = [...changes.values()]
+    .filter((c) => c.next === reveal?.next && c.after.id === reveal?.after.id)
+    .reduce((sum, c) => sum + c.count, 0);
+  return { series, total, found, later, missing: total - found - later, hits, best, max, reveal, nextCount };
 }

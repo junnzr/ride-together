@@ -18,7 +18,7 @@ def exercise(b, width, destination):
     def fit():
         assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
     fit()
-    assert q('.park-row').count()==3,errors
+    assert q('.park-row').count()==5,errors
     assert q('#credit').inner_text().find('GenRank.com')>=0
     q('#add').click()
     q('#add').click()
@@ -37,7 +37,7 @@ def exercise(b, width, destination):
     assert q('#time-panel').is_visible()
     assert q('#ticket').is_hidden()
     assert '17:30' in q('.insight').inner_text()
-    assert q('.day-track').count()==3
+    assert q('.day-track').count()==5
     fit()
     q('#compare-end').fill('08:00')
     q('#compare-end').blur()
@@ -117,7 +117,7 @@ def exercise(b, width, destination):
     t.route('**/genrank.json',lambda route:route.fulfill(status=503,body='temporary'))
     q('#refresh').click()
     t.wait_for_function("document.querySelector('#data-state').innerText.includes('마지막')")
-    assert q('.park-row').count()==3
+    assert q('.park-row').count()==5
     t.unroute('**/genrank.json')
     q('#refresh').click()
     t.wait_for_function("document.querySelector('#data-state').innerText===''")

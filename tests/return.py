@@ -24,6 +24,38 @@ def exercise(browser,width,work):
                 q('#load-note').screenshot(path=target/f'notice-{name}.png')
     page.goto(url,wait_until='networkidle')
     snap('start')
+    q('.wish-link').click()
+    assert q('[data-wish]').count()==6
+    q('#wish-try').click()
+    assert q('[data-wish][aria-pressed=true]').count()==2
+    q('[data-show-wish=gyeongju]').click()
+    assert q('.wish-ride b').all_text_contents()==['급류타기','가족열차']
+    assert q('[data-wish]:disabled').count()==4
+    q('#wishes').evaluate('e=>e.scrollIntoView()')
+    snap('wishes')
+    q('.wish-more summary').click()
+    if '2026-12-20' in q('#quick').inner_text():
+        assert q('.order-counts b').all_text_contents()==['14개','23개','23개','23개']
+    snap('both')
+    q('.wish-more summary').click()
+    with page.expect_download() as event:
+        q('#wish-save').click()
+    event.value.save_as(work/'wish.png')
+    assert (work/'wish.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+    if os.getenv('CAPTURE') and width==390:
+        event.value.save_as(Path(os.environ['CAPTURE'])/'wish-ticket.png')
+    q('[data-show-wish=lotte]').click()
+    assert '한 가지만' in q('#wish-result').inner_text()
+    q('[data-show-wish=gyeongju]').click()
+    q('#wish-add').click()
+    assert '경주월드' in q('#park-heading').inner_text()
+    assert q('#timeline .ride b').all_text_contents()[:2]==['급류타기','가족열차']
+    q('#reset').click()
+    q('[data-wish=sky]').click()
+    assert q('.wish-ride').count()==1
+    q('#wish-reset').click()
+    assert not q('[data-wish]:disabled').count()
+    q('#quick').evaluate('e=>e.scrollIntoView()')
     assert q('#quick .frequency').count()>=1
     assert q('.park-row .frequency').count()==q('#quick .frequency').count()
     source='https://www.genrank.com/ko-kr/q/entertainment-best-general-10'
@@ -61,7 +93,7 @@ def exercise(browser,width,work):
         assert '14개씩' in q('.sample-verdict').inner_text()
         q('#quick-time').click()
         assert '파이어 아카데미' in q('.sample-verdict').inner_text()
-        assert '3/26개' in q('.timed-coverage').inner_text()
+        assert '24/26개' in q('.timed-coverage').inner_text()
         q('#quick').evaluate('e=>e.scrollIntoView()')
         snap('shift')
         q('.sample-open').click()
@@ -98,13 +130,13 @@ def exercise(browser,width,work):
         assert q('.challenger b').last.inner_text()=='15'
         q('#lab-reset').click()
         q('#lab-slot').select_option('35분')
-        assert '95~109cm' in q('#atlas').inner_text() and '오히려 레고랜드 일정에 더 적게' in q('.readout').inner_text()
+        assert '95~99cm · 105~109cm' in q('#atlas').inner_text() and '오히려 레고랜드 일정에 더 적게' in q('.readout').inner_text()
         q('#atlas').evaluate('e=>e.scrollIntoView()')
         snap('ruler')
         q('#lab-family').select_option('21')
         assert '더 많은 경우가 없어요' in q('#atlas').inner_text()
         q('#lab-family').select_option('22')
-        assert '95~109cm' in q('#atlas').inner_text()
+        assert '95~99cm · 105~109cm' in q('#atlas').inner_text()
         q('#lab-height').fill('110')
         assert q('#lab-cm').inner_text()=='110cm'
         assert '탑승 후보가 18개' in q('.verdict').inner_text()
@@ -117,7 +149,7 @@ def exercise(browser,width,work):
     if current:
         q('[data-more]').click()
         assert q('#end').input_value()=='17:32'
-        assert q('#personal-turn').is_hidden() and '15개' in q('.insight').inner_text()
+        assert '15개' in q('.insight').inner_text() and '롯데월드' in q('.insight').inner_text()
         q('[data-park=legoland]').click()
         assert q('#timeline .item.ride').count()==15
     q('#calendar').click()
@@ -168,7 +200,7 @@ def exercise(browser,width,work):
         page.route('**/genrank.json',lambda route:held.append(route))
         page.goto(url,wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#data-state').innerText.includes('느려요')")
-        assert q('#find').is_enabled() and q('.park-row').count()==3
+        assert q('#find').is_enabled() and q('.park-row').count()==5
         snap('slow')
         held[0].fulfill(status=503,body='unavailable')
         q('#retry').wait_for()
@@ -179,7 +211,7 @@ def exercise(browser,width,work):
         q('#retry').click()
         page.wait_for_function("document.querySelector('#data-state').innerText.includes('비어')")
         q('#h0').fill('110')
-        assert q('.park-row').count()==3
+        assert q('.park-row').count()==5
         snap('empty')
         page.unroute('**/genrank.json')
         q('#retry').click()
@@ -189,6 +221,12 @@ def exercise(browser,width,work):
         assert '없어요' in q('.insight').inner_text()
         q('#comparison').evaluate('e=>e.scrollIntoView()')
         snap('none')
+    if width==390 and browser.browser_type.name=='chromium':
+        page.goto(url+'demo/')
+        if q('video').evaluate('v=>v.canPlayType("video/mp4; codecs=avc1.42E01E")'):
+            for sec in [32,17]:
+                q(f'[data-sec="{sec}"]').click()
+                page.wait_for_function('s=>{const v=document.querySelector("video");return !v.paused && v.readyState>=2 && v.currentTime>s && v.currentTime<s+3}',arg=sec)
     page.close()
     assert not errors,errors
     print('PASS',browser.browser_type.name,width,flush=True)

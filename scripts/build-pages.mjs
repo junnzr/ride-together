@@ -1,4 +1,6 @@
+import { queueExample } from './queue-example.mjs';
 import { routeRead, methods } from '../docs/read.mjs';
+import { wishButtons } from '../docs/wishes.mjs';
 import { opening, proof } from '../docs/answer.mjs';
 import fs from 'node:fs';
 import { discovery, storyHeading } from '../docs/story.mjs';
@@ -80,7 +82,20 @@ const release =
   JSON.stringify({ parks, rank }).replaceAll('<', '\\u003c') +
   '</script>';
 const turnTitle = storyHeading(parks, rank);
+const cloudRelay = 'https://script.google.com/macros/s/AKfycbzOGf6SzvhbgosVHyrU1pqnoD_hUTbXTemPF0Q4E8h13USQixk6zsTJWa3lUwGc0_W7VQ/exec';
+const liveEndpoint = process.env.LIVE_API_URL || cloudRelay;
+if (
+  liveEndpoint !== cloudRelay &&
+  liveEndpoint !== './api/live' &&
+  (!/^https:\/\/[^/?#@]+\/api\/live$/.test(liveEndpoint) || new URL(liveEndpoint).username)
+)
+  throw Error('Expected an HTTPS /api/live endpoint');
 const values = {
+  liveEndpoint: esc(liveEndpoint),
+  queueExample: queueExample(parks, example.byFamily, rank),
+  wishButtons: wishButtons(),
+  rideCount: parks.reduce((n, p) => n + p.rides.length, 0),
+  parkCount: parks.length,
   replay: routeRead(rank, example.byFamily, 3, false, false),
   opening: opening(parks, rank),
   proof: proof(example, rank, true),
@@ -93,7 +108,7 @@ const values = {
 page(
   '',
   '아빠, 나도 탈 수 있어?',
-  '에버랜드·레고랜드·서울랜드의 놀이기구 키, 나이, 동반 조건을 AI 추천과 비교하고 우리 가족 하루 코스를 만들어요.',
+  '에버랜드·레고랜드·서울랜드·롯데월드 어드벤처·경주월드에서 아이가 고른 놀이기구와 탑승 조건을 비교하고 하루 코스를 만들어요.',
   fs.readFileSync('src/home.html', 'utf8').replace(/\{\{(\w+)\}\}/g, (_, n) => values[n] ?? icon(n)),
 );
 page(
@@ -116,7 +131,7 @@ for (const p of parks) {
       p.rides.length +
       '곳의 키·나이와 동반 조건을 구역별로 확인하고 가족 일정을 계획하세요.',
     `<main class="wrap detail">${back}<h1>${stamp(p.id)}${p.name} 탑승 조건</h1>
-  <p>공식 자료에서 선별한 ${p.rides.length}개 시설 · ${verifiedAt} 확인</p>
+  <p>공식 자료에서 선별한 ${p.rides.length}개 시설 · ${p.checkedAt || verifiedAt} 확인</p>
   <p>건강·연령·좌석·운휴 등 세부 사항은 <a href="${esc(p.source)}">공식 안내</a>와 현장 직원에게 확인하세요. ${p.routeNote}</p>
   <p>${brand(entry.rows[0], p.name)} · “${esc(rank.question)}” · ${entry.mentions ? citation(rank, entry.mentions + '/' + example.trials + '회 언급') : '이름 미확인'} · ${credit(rank)}</p>
   <a href="../../?park=${p.id}#family" class="primary">우리 가족 키로 계산하기 ${icon('arrow')}</a>
@@ -149,7 +164,7 @@ for (const p of parks) {
 page(
   q,
   'AI의 국내 테마파크 추천, 몇 번째까지 봐야 할까?',
-  'GenRank.com의 국내 테마파크 답변에서 처음 3곳, 4곳, 5곳까지 읽을 때마다 에버랜드·레고랜드·서울랜드가 몇 번 나오는지 비교합니다.',
+  'GenRank.com의 국내 테마파크 답변에서 처음 3곳, 4곳, 5곳까지 읽을 때마다 다섯 놀이공원이 각각 몇 번 나오는지 비교합니다.',
   `<main class="wrap detail">${back}<h1>AI가 추천한 국내 테마파크</h1>
   <p><a href="../../turn/#one-cm">아이 키가 1cm 달라지면? →</a> · <a href="../../turn/">${esc(turnTitle)} →</a></p>
   ${methods(rank)}
@@ -164,41 +179,32 @@ page(
 page(
   'demo/',
   '같이타 서비스 시연 영상',
-  'AI 답변에 자주 등장하는 공원과 아이의 키에 맞는 시설을 비교해 가족 코스를 만드는 55초 시연입니다.',
+  '아이가 고른 물놀이와 기차를 모두 즐길 수 있는 놀이공원을 AI 추천 답변 26개에서 찾고 하루 일정을 만드는 과정과 실제 대기시간을 반영하는 70초 시연입니다.',
   `<main class="wrap detail film">
   <h1>아빠, 나도 탈 수 있어?</h1>
-  <p>55초 · 한국어 자막 · 무음</p>
-  <p>영상은 기본 사용법을 담았어요. <a href="../#quick">AI 추천 네 번째까지 보기</a>와 <a href="../turn/">키별 일정 비교</a>는 지금 직접 해 볼 수 있어요.</p>
+  <p>70초 · 한국어 자막 · 무음</p>
+  <p>아이가 물놀이와 기차를 골랐어요. 두 가지를 모두 즐길 수 있는 공원이 AI 추천에 몇 번째로 나오는지 확인하고, 가족 티켓과 하루 코스를 만들어 봅니다. <a href="../#wishes">직접 고르기</a></p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
     <a href="ride-together.mp4">MP4 시연 영상 열기</a>
   </video>
-  <nav class="film-steps" aria-label="시연 구간"><a href="#t=5" data-sec="5">0:05 AI 추천</a><a href="#t=17" data-sec="17">0:17 시간 비교</a><a href="#t=24" data-sec="24">0:24 키 변화</a><a href="#t=34" data-sec="34">0:34 겨울 일정</a><a href="#t=47" data-sec="47">0:47 비교 티켓</a></nav>
-  <script>
-    const movie = document.querySelector('video');
-    function jump() {
-      const chapter = [...document.querySelectorAll('[data-sec]')].find(a => a.hash === location.hash);
-      if (!chapter) return;
-      movie.currentTime = Number(chapter.dataset.sec);
-    }
-    for (const a of document.querySelectorAll('[data-sec]')) a.addEventListener('click', (e) => {
-      e.preventDefault();
-      history.replaceState(null, '', a.hash);
-      jump();
-      movie.play().catch(() => {});
-    });
-    if (movie.readyState) jump(); else movie.addEventListener('loadedmetadata',jump,{once:true});
-  </script>
-  <p>GenRank.com API로 2026-12-20 측정 주의 국내 테마파크 추천 답변 6개를 비교했습니다. 만 5세, 키 105cm인 아이와 보호자 한 명의 경우 탑승 후보는 에버랜드 14개, 서울랜드 13개, 레고랜드 18개입니다. 오전 10시부터 오후 5시 30분까지 시설당 35분, 구역 간 이동 15분과 휴식을 넣으면 에버랜드와 서울랜드는 각 10개, 레고랜드는 9개가 일정에 담깁니다.</p>
+  <nav class="film-steps" aria-label="시연 구간"><a href="#t=3" data-sec="3">0:03 AI 추천</a><a href="#t=17" data-sec="17">0:17 키 변화</a><a href="#t=23" data-sec="23">0:23 아이가 고르기</a><a href="#t=32" data-sec="32">0:32 두 공원 비교</a><a href="#t=38" data-sec="38">0:38 가족 티켓</a><a href="#t=43" data-sec="43">0:43 일정 변경</a><a href="#t=51" data-sec="51">0:51 운행과 대기시간</a></nav>
+  <p id="movie-note" role="status"></p>
+  <script type="module" src="../film.mjs"></script>
+  <h2>AI 추천을 몇 곳까지 볼까요?</h2>
+  <p>GenRank.com API로 2026년 11월 29일부터 12월 20일까지 네 주에 걸쳐 집계한 답변 26개를 살펴봤어요. 만 5세, 키 105cm인 아이와 보호자 한 명에게 탑승 후보가 가장 많은 공원은 레고랜드예요. 처음 세 곳 안에 레고랜드가 나온 답변은 3개, 네 곳까지 보면 12개예요. 키를 110cm로 바꾸면 에버랜드와 롯데월드도 공동 1위에 올라요.</p>
+  <p>마지막 장면은 <a href="../#live">운행 정보</a>에서 2026년 12월 25일 16시 25분에 받은 기록을 재생했어요. 대기시간과 남은 시간이 바뀌면 추천 코스도 달라져요. <a href="https://queue-times.com/" rel="noopener noreferrer" target="_blank">Powered by Queue-Times.com</a></p>
+  <p>물놀이와 기차를 고르면 경주월드와 레고랜드에서 두 가지를 모두 일정에 담을 수 있어요. 두 공원 중 한 곳 이상이 나온 답변은 처음 세 곳까지 14개, 네 곳까지 23개예요. <a href="../questions/domestic-parks/">집계 방법 보기</a></p>
+  <p>경주월드에서 오전 10시부터 하나에 35분씩 잡으면 급류타기 다음에 가족열차를 타요. 두 시설 모두 보호자와 함께 타는 조건이에요. 티켓에는 아이 키와 나이가 들어가지 않아요. 현장에서 운휴를 확인했다면 ‘오늘 못 타요’를 눌러 코스를 다시 짜세요.</p>
   <h2>휴대전화에서 바로 해 보기</h2>
-  <p>첫 화면에서 ‘2분 더 놀기’를 누르면 17시 32분까지의 예상 일정이 보여요. 아래 화면을 눌러 직접 비교해 보세요.</p>
+  <p>아래 화면을 선택하면 해당 기능을 바로 열 수 있어요. 2분 더 놀기 예시는 대기와 탑승 시간을 하나에 20분씩 잡았어요.</p>
   <div class="phone-guide">
   <a href="../#quick"><img alt="처음 세 곳 안에 레고랜드가 등장한 답변 수" width="390" height="844" loading="lazy" src="start-390.png">네 번째 추천까지 보기</a>
   <a href="../?sample=long#course"><img alt="2분 늘린 뒤 파이어 아카데미까지 15개" width="390" height="844" loading="lazy" src="shift-390.png">15개 코스 열기</a>
-  <a href="../#alias-proof"><img alt="레고랜드의 두 이름이 등장한 답변 수" width="390" height="844" loading="lazy" src="alias-390.png">두 이름의 집계 보기</a>
+  <a href="../#wishes"><img alt="아이의 선택에 맞춘 경주월드 일정" width="390" height="844" loading="lazy" src="wishes-390.png">물놀이와 기차 고르기</a>
   </div>
-  <p><a href="${esc(rank.source)}">출처: GenRank.com</a> · 2026-12-20 측정 주 예시</p>
-  <p>영상에서는 키를 110cm로 바꿔 보고, 원래 조건에서 레고랜드의 겨울 운영 목록을 적용한 다음 운휴 시설을 제외합니다.</p>
+  <p><a href="../#alias-proof">레고랜드의 두 이름은 어떻게 셌나요?</a> · <a href="../turn/">키와 시간 바꿔 보기</a></p>
+
   <p>공원별 선별 시설 기준이며 실제 탑승과 운영 여부는 현장에서 확인하세요.</p>
   <p><a href="${esc(rank.source)}">출처: GenRank.com</a> · <a href="ride-together.mp4">동영상 직접 열기</a> · <a href="https://github.com/junnzr/ride-together">GitHub 소스</a></p>
   <a href="../#family" class="primary">우리 가족 키로 비교하기 ${icon('arrow')}</a></main>`,

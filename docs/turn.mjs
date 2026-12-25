@@ -24,6 +24,20 @@ export function atExit(groups, state) {
 
 // Moving the exit might change lunch, zone order or a skipped ride. Re-run the
 // actual planner for every minute up to one hour, without assuming monotonicity.
+export function nextGain(groups, state) {
+  const now = atExit(groups, state);
+  if (!now || now.delta > 0) return null;
+  if (now.delta < 0) return nextLead(groups, state);
+  if (!now.near[0].trip.rideCount) return null;
+  const limit = timeToMin(state.end);
+  for (let minutes = 1; minutes <= 60 && limit + minutes < 1440; minutes++) {
+    const end = minToTime(limit + minutes);
+    const after = atExit(groups, { ...state, end });
+    if (after.delta >= 0 && after.near[0].trip.rideCount > now.near[0].trip.rideCount)
+      return { minutes, end, after };
+  }
+  return null;
+}
 export function nextLead(groups, state) {
   const now = atExit(groups, state);
   if (!now || now.delta > 0) return null;
@@ -61,7 +75,9 @@ export function sweep(parks, rank, state, positionsOnly = false) {
         ? {
             found: read.found,
             total: read.total,
-            best: read.best.map((e) => e.park.name.replace('레고랜드 코리아', '레고랜드')).join('·'),
+            best: read.best
+              .map((e) => e.park.shortName || e.park.name.replace('레고랜드 코리아', '레고랜드'))
+              .join('·'),
             max: read.max,
           }
         : {}),

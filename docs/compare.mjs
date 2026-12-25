@@ -1,3 +1,4 @@
+import { forToday, liveAllows, substitute, boarding } from './live.mjs';
 import { verifyPositions } from './positions.mjs';
 import { plan, rankRows, summarize } from './planner.mjs';
 
@@ -29,9 +30,15 @@ export function validateSnapshot(data) {
 export const eligible = (ride) => ['guardian', 'pass'].includes(ride.state);
 export function rule(r) {
   return [
-    r.min ? r.min + 'cm 이상' : '최소 키 별도 확인',
+    r.min ? r.min + 'cm 이상' : r.guardianBelowAge ? '키 제한 없음' : '최소 키 별도 확인',
     r.max !== null ? r.max + 'cm 이하' : '',
-    r.solo > r.min ? r.solo + 'cm 미만 보호자 동반' : '',
+    r.solo > r.min
+      ? r.solo +
+        (r.guardianThrough ? 'cm 이하' : 'cm 미만') +
+        (r.adultAge ? ' 만 ' + r.adultAge + '세 이상' : '') +
+        ' 보호자 동반'
+      : '',
+    r.guardianBelowAge ? r.guardianBelowAge - 1 + '세 이하 보호자 동반' : '',
     r.ageMin !== null ? '만 ' + r.ageMin + '세 이상' : '',
     r.note && !/^\d+cm 미만|^만 \d+세 이상/.test(r.note) ? r.note : '',
   ]
@@ -166,9 +173,10 @@ export function winterReason(ride, mode) {
 }
 
 // Use the exact same draft and clock for both the comparison and the itinerary.
-export function available(ride, draft) {
+export function available(ride, draft, live = null) {
   return (
     eligible(ride) &&
+    liveAllows(ride.id, draft, live) &&
     !winterReason(ride, draft.season) &&
     !draft.closed.includes(ride.id) &&
     !draft.done.includes(ride.id)
@@ -177,17 +185,55 @@ export function available(ride, draft) {
 
 export function tripFor(entry, state) {
   const d = { season: 'all', closed: [], done: [], ...state.drafts[entry.id] };
-  const selected = entry.fit.fits.filter((r) => available(r, d) && !d.omit?.includes(r.id)).map((r) => r.id);
-  const trip = plan({
+  const live = forToday(state);
+  const chosen = entry.fit.fits.filter((r) => available(r, d, live) && !d.omit?.includes(r.id));
+  const selected = chosen.map((r) => r.id);
+  const { priority, swaps } = live
+    ? substitute(chosen, entry.fit.fits, d, live, +state.slot)
+    : { priority: d.priority, swaps: [] };
+  const start = state.start
+    ? [state.start, live?.clock || '', ...Object.values(d.progress || {})].sort().at(-1)
+    : '';
+  const opts = {
     park: entry.park,
     children: state.children,
     guardians: Number(state.guardians),
     selected,
-    priority: d.priority,
-    start: state.start ? [state.start, ...Object.values(d.progress || {})].sort().at(-1) : '',
+    priority,
+    start,
     end: state.end,
     slot: Number(state.slot),
-  });
+    boarding,
+    waits: live
+      ? Object.fromEntries(
+          chosen.filter((r) => live.rides[r.id]?.wait).map((r) => [r.id, live.rides[r.id].wait]),
+        )
+      : {},
+  };
+  let trip = plan(opts);
+  if (live) {
+    // Try both grouping by zone and shortest waits first. Keep more original
+    // favorites first, then replacements, then more rides and an earlier finish.
+    const shorter = plan({ ...opts, shortest: true });
+    const pins = (t, ids) => t.items.filter((i) => i.ride && ids?.includes(i.ride.id)).length;
+    const better =
+      pins(shorter, d.priority) - pins(trip, d.priority) ||
+      pins(shorter, priority) - pins(trip, priority) ||
+      (shorter.rideCount || 0) - (trip.rideCount || 0) ||
+      trip.timeUsed - shorter.timeUsed;
+    if (better > 0) trip = shorter;
+    trip.swaps = swaps.map((s) => ({
+      ...s,
+      to: trip.items.find((i) => i.ride?.id && i.ride.id === s.to?.id)?.ride,
+    }));
+    trip.live = {
+      clock: live.clock,
+      date: live.date,
+      start,
+      only: live.only,
+      measured: trip.items.filter((i) => i.wait).length,
+    };
+  }
   return { ...trip, rideCount: trip.rideCount || 0, selectedCount: selected.length };
 }
 

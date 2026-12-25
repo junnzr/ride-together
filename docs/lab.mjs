@@ -71,3 +71,6 @@ $('#atlas').onclick = (e) => {
   show();
   $('[data-cm="' + height + '"]')?.focus({ preventScroll: true });
 };
+
+// Keep both controls in sync even if the user is ready before the module loads.
+for (const field of [...controls, $('#chart-height')]) field.disabled = false;

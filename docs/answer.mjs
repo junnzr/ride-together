@@ -1,10 +1,10 @@
 import { compare, timedRows } from './compare.mjs';
-import { splitVote, nextLead, exampleState } from './turn.mjs';
+import { splitVote, nextGain, exampleState } from './turn.mjs';
 import { previewRead } from './read.mjs';
 import { firstAt, replay } from './positions.mjs';
 import { brand, esc, icon, credit, citation } from './ui.mjs';
 
-const short = (p) => esc(p.park.name.replace('레고랜드 코리아', '레고랜드'));
+const short = (p) => esc(p.park.shortName || p.park.name.replace('레고랜드 코리아', '레고랜드'));
 
 // Only when position data is unavailable, bound the union from marginal counts.
 const secondary = 'e904ad55-5aba-4007-a638-f03d5a2d48e6';
@@ -79,7 +79,7 @@ export function proof(result, rank, example = false) {
 export function opening(parks, rank, extended = false, depth = 3, height = 105) {
   const initial = exampleState(height);
   const result = compare(parks, rank, initial.children, initial.guardians);
-  const shift = nextLead(splitVote(result), initial);
+  const shift = nextGain(splitVote(result), initial);
   const end = extended && shift ? shift.end : initial.end;
   const rows = timedRows(result.byAI, { ...initial, end });
   const pick = rows[0];
@@ -90,7 +90,7 @@ export function opening(parks, rank, extended = false, depth = 3, height = 105) 
   const firstFinish = first.trip.items.filter((i) => i.ride).at(-1);
   const subtitle =
     extended && shift
-      ? `${short(first)}에서 ‘${esc(firstFinish.title)}’까지 ${first.trip.rideCount}개예요.`
+      ? `${tied.map(short).join('·')} ${tied.length > 1 ? '각 ' : ''}${first.trip.rideCount}개 · ${short(first)}는 ‘${esc(firstFinish.title)}’까지 담겨요.`
       : tied.length > 1
         ? `${tied.map(short).join('·')} 모두 ${pick.trip.rideCount}개씩 담겨요.`
         : `${short(pick)}에서 ‘${esc(firstFinish?.title)}’까지 ${pick.trip.rideCount}개예요.`;

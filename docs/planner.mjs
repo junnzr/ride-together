@@ -19,7 +19,11 @@ export function status(ride, child) {
     if (age === null) return 'unknown';
     if (age < ride.ageMin) return 'blocked';
   }
-  if (h < ride.solo) return 'guardian';
+  if (ride.guardianBelowAge) {
+    if (age === null) return 'unknown';
+    if (age < ride.guardianBelowAge) return 'guardian';
+  }
+  if (h < ride.solo || (ride.guardianThrough && h === ride.solo)) return 'guardian';
   return 'pass';
 }
 export function evaluate(ride, children, guardians = 2) {
@@ -62,6 +66,9 @@ export function plan({
   start,
   end,
   slot = 30,
+  waits = {},
+  boarding = 10,
+  shortest = false,
   transfer = 15,
   breakTime = 45,
   pace = 8,
@@ -84,11 +91,14 @@ export function plan({
   const pins = new Set(priority);
   const priorityZones = new Set(unique.filter((r) => pins.has(r.id)).map((r) => r.zone));
   const zoneIndex = (z) => park.zones.indexOf(z);
+  const duration = (id) => (waits[id] > 0 ? waits[id] + boarding : slot);
   unique.sort(
     (x, y) =>
       Number(pins.has(y.id)) - Number(pins.has(x.id)) ||
+      (shortest ? duration(x.id) - duration(y.id) : 0) ||
       Number(priorityZones.has(y.zone)) - Number(priorityZones.has(x.zone)) ||
       zoneIndex(x.zone) - zoneIndex(y.zone) ||
+      duration(x.id) - duration(y.id) ||
       Number(x.state === 'guardian') - Number(y.state === 'guardian'),
   );
   let t = a,
@@ -103,9 +113,10 @@ export function plan({
     return true;
   };
   for (const ride of unique) {
+    const minutes = duration(ride.id);
     let move = zone !== null && zone !== ride.zone ? transfer : 0;
-    let lunchNeeded = !lunched && b - a >= 180 && a <= 750 && b >= 795 && t + move + slot > 750;
-    let cost = move + slot + (lunchNeeded ? breakTime : 0);
+    let lunchNeeded = !lunched && b - a >= 180 && a <= 750 && b >= 795 && t + move + minutes > 750;
+    let cost = move + minutes + (lunchNeeded ? breakTime : 0);
     if (t + cost > b) {
       unscheduled.push(ride);
       continue;
@@ -116,7 +127,7 @@ export function plan({
     }
     if (move) add(ride.zone + ' 이동', move, 'walk');
     zone = ride.zone;
-    add(ride.name, slot, 'ride', { ride });
+    add(ride.name, minutes, 'ride', { ride, ...(waits[ride.id] ? { wait: waits[ride.id] } : {}) });
     if (pace > 0 && items.filter((x) => x.type === 'ride').length % 3 === 0 && t + pace <= b)
       add('물 마시기 · 잠깐 쉬기', pace, 'break');
   }

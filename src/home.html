@@ -3,14 +3,17 @@
   <div id="example-note" hidden>예시 일정 · 내 기록은 그대로예요. <a href="./#family">내 플래너로 돌아가기 →</a></div>
   <div class="intro">
     <section class="wrap hero" aria-label="놀이공원 플래너">
+      <div class="hero-feature">
       <div class="copy">
-        <div class="eyebrow">{{ticket}} 가족 놀이공원 플래너 <a href="demo/">{{play}} 55초 시연</a></div>
+        <div class="eyebrow">{{ticket}} 가족 플래너 <a class="live-link" href="#live"><i></i> 지금 운행 정보</a><a href="demo/">{{play}} 70초 시연</a></div>
         <h1>아빠, 나도<br><em>탈 수 있어?</em><svg viewBox="0 0 70 64" class="rays" aria-hidden="true"><path d="m10 34 8-24m9 32 23-23M37 54l22-4" stroke="#ffb31b" stroke-width="7" stroke-linecap="round" fill="none"/></svg></h1>
-        <p>AI 추천에서 놓친 놀이공원을 찾아보세요.<br>아이 키에 맞춰 세 공원의 놀이기구 63개를 비교해요.</p>
-        <a class="one-link" href="turn/#one-cm">아이 키가 1cm 달라지면 AI 추천은? {{arrow}}</a>
+        <p>AI 추천에 우리 아이가 좋아할 공원도 있을까요?<br>아이 키에 맞춰 공원 {{parkCount}}곳의 놀이기구 {{rideCount}}개를 비교해요.</p>
+        <a class="one-link" href="turn/#one-cm">키가 1cm 크면 어느 공원이 유리할까요? {{arrow}}</a>
         <a class="return-link" href="#memory" hidden id="last-link"></a>
       </div>
       <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
+      <a class="wish-link" href="#wishes">{{ticket}} 아이가 직접 고르기 {{arrow}}</a>
+      </div>
       <section id="quick" aria-label="아이 키와 AI 추천 순서로 하루 코스 비교">{{opening}}</section>
     </section>
     <section class="wrap entry" id="family" aria-label="가족 정보 입력">
@@ -25,15 +28,58 @@
       </form>
     </section>
   </div>
+  <section class="wrap" id="live" data-url="{{liveEndpoint}}" aria-labelledby="live-title">
+    <div class="live-top">
+      <div><h2 id="live-title"><i></i> 지금 뭐 탈 수 있어요?</h2><span id="live-time"></span></div>
+      <button class="plain" type="button" id="live-retry">새로고침</button>
+    </div>
+    <p id="live-status" class="fine" role="status">공원별 운행 정보를 확인해 보세요.</p>
+    <div id="live-parks" role="group" aria-label="공원별 운행 정보"></div>
+    <div id="live-detail"></div>
+    <div class="now-controls">
+      <label>퇴장 예정 <input id="live-end" type="time" value="17:30"></label>
+      <label><input type="checkbox" id="include-unknown"> 운행 미확인 시설도 포함</label>
+      <button class="primary" type="button" id="live-apply" aria-pressed="false" disabled>지금부터 코스 계산</button>
+    </div>
+    <div id="live-ranking" hidden></div>
+    <div class="live-byline">
+      <a href="https://queue-times.com/" target="_blank" rel="noopener noreferrer">Powered by Queue-Times.com {{link}}</a>
+      <details><summary>출처와 계산 방법 {{down}}</summary>
+        <p>에버랜드·레고랜드·롯데월드의 운행 상태와 대기시간은 Queue-Times에서 약 5분마다 받아요. 15분 넘은 정보는 쓰지 않아요. <a href="https://seoulland.co.kr/maintenance" target="_blank" rel="noopener">서울랜드</a>와 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DA0200" target="_blank" rel="noopener">경주월드</a>는 링크에서 공식 운휴 안내를 직접 확인해 주세요.</p>
+        <p>오늘의 현재 시각과 입장 예정 시각 중 늦은 쪽에서 시작해요. 현재 대기시간에 승하차와 탑승 10분을 더해요. 대기시간이 없거나 0분으로 표시되면 <a href="#course">코스에 설정한 시간</a>을 써요. 직접 뺀 시설과 운행이 중단된 시설은 다시 넣지 않아요.</p>
+        <p>가족 조건과 선택을 반영한 예상 일정이에요. 공원별 정보 제공 범위가 다르고 대기시간은 변할 수 있어요. 실제 폐장 시각과 탑승 가능 여부는 현장에서 확인하세요. 가족 정보는 조회에 사용하지 않아요.</p>
+      </details>
+    </div>
+    {{queueExample}}
+  </section>
+  <section class="wrap" id="wishes" aria-labelledby="wish-title" hidden>
+    <div class="wish-board">
+      <div class="wish-choice">
+        <div class="wish-head"><h2 id="wish-title">오늘은 뭐 타고 싶어?</h2><button id="wish-reset" type="button" class="plain" hidden>{{reset}} 다시 고르기</button></div>
+        <p id="wish-hint">그림을 두 개까지 골라 봐!</p>
+        <div class="wish-grid" role="group" aria-label="타고 싶은 놀이기구" aria-describedby="wish-hint">{{wishButtons}}</div>
+      </div>
+      <div class="wish-right">
+        <a href="#family" id="wish-family"></a><a href="#course" id="wish-clock"></a>
+        <div id="wish-result" aria-live="polite"></div>
+      </div>
+    </div>
+    <details class="wish-help"><summary>공원은 어떤 순서로 보여 주나요? {{down}}</summary>
+      <p>그림마다 대표 놀이기구를 골라 두었어요. 우리 가족의 키·나이·보호자 수에 맞고 방문 시간 안에 담기는 조합을 찾아요. 직접 뺀 시설과 운휴·탑승 완료 표시, 겨울 설정을 반영해요.</p>
+      <p>고른 종류를 많이 담을 수 있는 공원부터 보여 줘요. 동률이면 하루 일정에 담긴 놀이기구가 많은 공원, 그 수도 같으면 AI 답변의 처음 세 곳에 더 자주 나온 공원이 먼저예요. ‘이 코스 열기’를 누르면 해당 놀이기구에 별표가 붙어요.</p>
+      <p>일부 시설만 비교한 예상 일정이에요. 현장 운영과 탑승 조건은 방문 전에 확인하세요. <a href="questions/domestic-parks/">GenRank.com 집계 방법 보기</a></p>
+    </details>
+  </section>
   <section class="wrap compare section" id="comparison">
     <div class="title-line"><h2>우리 가족은 어디로 갈까요?</h2>
       <div class="tabs" id="metric" role="group" aria-label="비교 기준"><button data-mode="family" aria-pressed="true">후보 많은 순</button><button data-mode="ai" aria-pressed="false">AI 언급순</button><button data-mode="time" aria-pressed="false">{{clock}} 일정 비교</button></div>
     </div>
+    <a id="live-reminder" href="#live" hidden></a>
     <div id="time-panel" hidden>
       <div class="time-controls">
         <label>입장 예정<input id="compare-start" type="time" value="10:00"></label>
         <label>퇴장 예정<input id="compare-end" type="time" value="17:30"></label>
-        <label>대기·탑승 시간<select id="compare-slot"><option value="20">20분</option><option selected value="35">35분</option><option value="55">55분</option></select></label>
+        <label><span class="slot-label">대기·탑승 시간</span><select id="compare-slot"><option value="20">20분</option><option selected value="35">35분</option><option value="55">55분</option></select></label>
       </div>
       <p>시간을 바꾸면 하루 코스도 함께 바뀌어요. 구역을 옮길 때마다 15분이 걸린다고 봐요.</p>
     </div>
@@ -87,11 +133,12 @@
           <div class="course-top"><h2>{{flag}} 우리 가족 하루 코스</h2><button id="replan" class="plain">{{reset}} 다시 계산</button></div>
           <div class="times">
             <label>방문일<input id="date" type="date"></label>
-            <label>대기·탑승 시간<select id="slot"><option value="20">20분</option><option value="35" selected>35분</option><option value="55">55분</option></select></label>
+            <label><span class="slot-label">대기·탑승 시간</span><select id="slot"><option value="20">20분</option><option value="35" selected>35분</option><option value="55">55분</option></select></label>
             <label>입장 예정<input id="start" type="time" value="10:00"></label>
             <label>퇴장 예정<input id="end" type="time" value="17:30"></label>
           </div>
-          <p class="fine">놀이기구 한 곳당 대기·탑승 시간을 정해 주세요. 구역을 옮길 때는 15분을 더해요.</p>
+          <div id="course-live" role="status"></div>
+          <p class="fine" id="slot-note">놀이기구 한 곳당 대기·탑승 시간을 정해 주세요. 구역을 옮길 때는 15분을 더해요.</p>
           <div class="calendar-box"><button type="button" class="small" id="calendar">{{cal}} 내 캘린더에 담기</button><p id="calendar-hint" role="status">방문일을 고르면 캘린더 파일(.ics)을 받을 수 있어요.</p></div>
           <div id="print-head"></div><div id="timeline"></div><div id="overflow"></div>
           <div class="share-actions"><button class="primary" id="copy">{{copy}} 일정 복사</button><button class="small" id="download">파일 저장</button><button class="small" id="print">{{print}} 인쇄</button></div>
@@ -105,6 +152,7 @@
     <h2>자료와 안전 안내</h2>
     <p>공원마다 일부 시설만 비교해요. 보호자 동반이 필요한 아이 한 명당 보호자 한 명으로 계산해요. 만 3세 미만이거나 키가 80cm 미만이면 공원에 직접 확인해 주세요.</p>
     <p>같이타는 놀이공원과 제휴하지 않은 방문 계획 서비스예요. 당일 운행 여부와 키·나이·건강·좌석·보호 장치에 따른 탑승 제한은 현장 직원의 안내를 따라 주세요.</p>
+    <p>경주월드의 동반 보호자는 만 19세 이상이에요. 롯데월드는 서울 잠실의 어드벤처를 기준으로 해요.</p>
     <div class="links">{{links}}</div>
     <div class="share-guide">
       <div><h3>함께 갈 가족에게 알려 주세요</h3><p>가족 정보는 빼고 첫 화면 주소만 공유해요.</p></div>

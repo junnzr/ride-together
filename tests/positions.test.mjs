@@ -27,10 +27,10 @@ test('position signatures retain absolute ranks, deduplicate aliases and discard
 test('invalid position data and inconsistent counts cannot replace the last release', () => {
   const feed = normalize({ week_start: week, responses: [{ status: 'ok', entities: [e(0, 1), e(1, 5)] }] });
   for (const positions of [
-    [0, 0, 0, 0, 0, 0],
-    [1, -1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [1, -1, 0, 0, 0, 0, 0, 0],
     [3, null],
-    ['1', 1, 0, 0, 0, 0],
+    ['1', 1, 0, 0, 0, 0, 0, 0],
   ]) {
     const changed = structuredClone(feed);
     changed.weeks[0].patterns[0].positions = positions;
@@ -100,7 +100,7 @@ test(
     );
     assert.deepEqual(
       [x.reveal.next, x.reveal.count, x.reveal.before.id, x.reveal.after.id, x.reveal.gain],
-      [4, 9, 'everland', 'legoland', 4],
+      [4, 7, 'lotte', 'legoland', 2],
     );
     assert.deepEqual(
       replay(rank.weeks, rows(105), 4, true).hits.map((h) => h.count),
@@ -117,15 +117,34 @@ test(
       readFileSync('docs/turn/index.html', 'utf8'),
       /콜럼버스대탐험·슈팅고스트·스페이스투어·레니의마법학교/,
     );
-    assert.equal(replay(rank.weeks, rows(110)).best.length, 2);
+    assert.equal(x.nextCount, 9);
+    assert.equal(replay(rank.weeks, rows(110)).best.length, 3);
     const s = sweep(parks, rank, exampleState());
     assert.equal(s.points.length, 71);
-    for (const p of s.points) assert.equal(p.found, p.height >= 95 && p.height <= 109 ? 3 : 26);
+    for (const p of s.points)
+      assert.equal(
+        p.found,
+        p.height < 90
+          ? 26
+          : p.height < 95
+            ? 23
+            : p.height < 100
+              ? 3
+              : p.height < 105
+                ? 24
+                : p.height < 110
+                  ? 3
+                  : p.height < 125
+                    ? 26
+                    : p.height < 141
+                      ? 23
+                      : 26,
+      );
     const scores = ['17:30', '17:32'].map(
       (end) =>
         replay(rank.weeks, timedRows(rows(105), exampleState(105, 1, 1, 20, end)), 3, false, true).found,
     );
-    assert.deepEqual(scores, [26, 3]);
+    assert.deepEqual(scores, [26, 24]);
   },
 );
 test('first HTML and per-venue pages link directly to GenRank brand and question destinations', () => {
@@ -134,7 +153,7 @@ test('first HTML and per-venue pages link directly to GenRank brand and question
   for (const e of entities) {
     const url = 'https://www.genrank.com/ko-kr/e/' + encodeURIComponent(e.slug);
     assert.ok(q.includes(url));
-    if (entities.indexOf(e) < 3 && rank.parks.some((r) => r.id === e.id)) {
+    if ([0, 1, 2, 6, 7].includes(entities.indexOf(e)) && rank.parks.some((r) => r.id === e.id)) {
       const park = readFileSync('docs/parks/' + e.park + '/index.html', 'utf8');
       for (const page of [html, park]) {
         assert.ok(page.includes(url));

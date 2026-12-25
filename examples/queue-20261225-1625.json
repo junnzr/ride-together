@@ -1,0 +1,314 @@
+{
+  "version": 1,
+  "asOf": 1798183559474,
+  "parks": {
+    "everland": {
+      "kind": "queue",
+      "checkedAt": 1798183559474,
+      "rides": {
+        "ev-아마존익스프레스": {
+          "open": false,
+          "wait": null,
+          "at": 1798183340000
+        },
+        "ev-범퍼카": {
+          "open": false,
+          "wait": null,
+          "at": 1798183340000
+        },
+        "ev-콜럼버스대탐험": {
+          "open": true,
+          "wait": 20,
+          "at": 1798183340000
+        },
+        "ev-더블락스핀": {
+          "open": true,
+          "wait": 10,
+          "at": 1798183340000
+        },
+        "ev-비룡열차": {
+          "open": true,
+          "wait": 50,
+          "at": 1798183340000
+        },
+        "ev-플래쉬팡팡": {
+          "open": true,
+          "wait": 30,
+          "at": 1798183340000
+        },
+        "ev-나는코끼리": {
+          "open": true,
+          "wait": 20,
+          "at": 1798183340000
+        },
+        "ev-허리케인": {
+          "open": true,
+          "wait": 40,
+          "at": 1798183340000
+        },
+        "ev-레니의마법학교": {
+          "open": false,
+          "wait": null,
+          "at": 1798183340000
+        },
+        "ev-릴리댄스": {
+          "open": true,
+          "wait": 10,
+          "at": 1798183340000
+        },
+        "ev-로스트밸리": {
+          "open": false,
+          "wait": null,
+          "at": 1798183340000
+        },
+        "ev-매직스윙": {
+          "open": true,
+          "wait": 30,
+          "at": 1798183340000
+        },
+        "ev-모니모RUSH": {
+          "open": true,
+          "wait": 60,
+          "at": 1798183340000
+        },
+        "ev-피터팬": {
+          "open": true,
+          "wait": 50,
+          "at": 1798183340000
+        },
+        "ev-레이싱코스터": {
+          "open": true,
+          "wait": 50,
+          "at": 1798183340000
+        },
+        "ev-롤링엑스트레인": {
+          "open": true,
+          "wait": 50,
+          "at": 1798183340000
+        },
+        "ev-로얄쥬빌리캐로셀": {
+          "open": true,
+          "wait": 50,
+          "at": 1798183340000
+        },
+        "ev-사파리월드": {
+          "open": true,
+          "wait": 70,
+          "at": 1798183340000
+        },
+        "ev-슈팅고스트": {
+          "open": true,
+          "wait": 60,
+          "at": 1798183340000
+        },
+        "ev-스카이댄싱": {
+          "open": true,
+          "wait": 20,
+          "at": 1798183340000
+        },
+        "ev-스페이스투어": {
+          "open": true,
+          "wait": 40,
+          "at": 1798183340000
+        },
+        "ev-썬더폴스": {
+          "open": false,
+          "wait": null,
+          "at": 1798183340000
+        }
+      }
+    },
+    "legoland": {
+      "kind": "queue",
+      "checkedAt": 1798183559474,
+      "rides": {
+        "ll-앵커스-어웨이": {
+          "open": true,
+          "wait": 20,
+          "at": 1798183230000
+        },
+        "ll-브릭파티-회전목마": {
+          "open": true,
+          "wait": 5,
+          "at": 1798183230000
+        },
+        "ll-디스코-스핀": {
+          "open": true,
+          "wait": 5,
+          "at": 1798183230000
+        },
+        "ll-레고-시티-공항": {
+          "open": false,
+          "wait": null,
+          "at": 1798183230000
+        },
+        "ll-팩토리-어드벤처-라이드": {
+          "open": true,
+          "wait": 20,
+          "at": 1798183230000
+        },
+        "ll-닌자고-더-라이드": {
+          "open": true,
+          "wait": 10,
+          "at": 1798183230000
+        },
+        "ll-레고랜드-익스프레스": {
+          "open": true,
+          "wait": 10,
+          "at": 1798183230000
+        },
+        "ll-레고랜드-전망대": {
+          "open": true,
+          "wait": 5,
+          "at": 1798183230000
+        },
+        "ll-스핀짓주-마스터": {
+          "open": true,
+          "wait": 20,
+          "at": 1798183230000
+        },
+        "ll-멍키-클라임": {
+          "open": true,
+          "wait": 10,
+          "at": 1798183230000
+        },
+        "ll-드래곤-코스터": {
+          "open": true,
+          "wait": 20,
+          "at": 1798183230000
+        }
+      }
+    },
+    "lotte": {
+      "kind": "queue",
+      "checkedAt": 1798183559474,
+      "rides": {
+        "lotte-2286": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1199": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4116": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1189": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1214": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4731": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-5029": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-2146": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1209": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1192": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1198": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1206": {
+          "open": false,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4735": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1204": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4613": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-5962": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4154": {
+          "open": false,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4162": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4470": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-2444": {
+          "open": false,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1193": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-6313": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-4161": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1188": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        },
+        "lotte-1201": {
+          "open": true,
+          "wait": null,
+          "at": 1798183388000
+        }
+      }
+    }
+  }
+}

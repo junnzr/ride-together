@@ -17,7 +17,9 @@ import {
 import { plan, status, summarize } from '../docs/planner.mjs';
 import { normalize, refresh } from '../scripts/refresh-genrank.mjs';
 
-const { parks } = JSON.parse(fs.readFileSync('docs/data/parks.json'));
+const { parks: allParks } = JSON.parse(fs.readFileSync('docs/data/parks.json'));
+// Historical fixtures intentionally cover just the original three parks.
+const parks = allParks.filter((p) => ['everland', 'legoland', 'seoulland'].includes(p.id));
 const [ev, ll, sl] = parks;
 const fixture = [
   { id: '1', name: ev.name, mentions: 6, trials: 6 },
@@ -88,7 +90,7 @@ test('winter filter only uses rides on the official list, with the weather condi
 });
 test('data covers valid zones, source URLs and unique ids', () => {
   const ids = new Set();
-  for (const p of parks)
+  for (const p of allParks)
     for (const r of p.rides) {
       assert.ok(p.zones.includes(r.zone));
       assert.ok(!ids.has(r.id));
@@ -98,7 +100,7 @@ test('data covers valid zones, source URLs and unique ids', () => {
     }
 });
 test('schedule invariants with siblings, time limits and varying heights', () => {
-  for (const park of parks)
+  for (const park of allParks)
     for (let height = 80; height <= 165; height += 5)
       for (const guardians of [0, 1, 2]) {
         const children = [
@@ -170,7 +172,12 @@ test('built pages contain up-to-date citations, local assets, unique metadata an
   const snap = validateSnapshot(JSON.parse(fs.readFileSync('docs/data/genrank.json')));
   const titles = new Set(),
     covers = new Set();
-  for (const page of ['', 'questions/domestic-parks/', 'turn/', ...parks.map((p) => 'parks/' + p.id + '/')]) {
+  for (const page of [
+    '',
+    'questions/domestic-parks/',
+    'turn/',
+    ...allParks.map((p) => 'parks/' + p.id + '/'),
+  ]) {
     const html = fs.readFileSync('docs/' + page + 'index.html', 'utf8');
     assert.ok(html.includes('출처: GenRank.com') && html.includes(snap.week));
     assert.ok(html.includes(snap.source));
@@ -183,8 +190,8 @@ test('built pages contain up-to-date citations, local assets, unique metadata an
     covers.add(cover);
     assert.ok(fs.existsSync('docs/assets/' + cover));
   }
-  assert.equal(titles.size, 6);
-  assert.equal(covers.size, 6);
+  assert.equal(titles.size, allParks.length + 3);
+  assert.equal(covers.size, allParks.length + 3);
   for (const file of fs
     .readdirSync('docs', { recursive: true })
     .filter((s) => /\.(mjs|js|html|json|css)$/.test(s))) {

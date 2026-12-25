@@ -1,6 +1,8 @@
+import { liveCredit, forToday } from './live.mjs';
+import { connectBoard, courseNote, statusChip, liveLine } from './live-view.mjs';
 import { routeRead } from './read.mjs';
 import { opening, proof } from './answer.mjs';
-import { splitVote, atExit, nextLead, exampleState } from './turn.mjs';
+import { splitVote, atExit, nextGain, exampleState } from './turn.mjs';
 import { calendarFile, validDate, koreaDate, changes, recordVisit, readVisit } from './visits.mjs';
 import { timeToMin } from './planner.mjs';
 import {
@@ -17,11 +19,13 @@ import {
   rule,
   validateSnapshot,
 } from './compare.mjs';
-import { saveTicket } from './ticket.mjs';
+import { matchWishes, wishResult } from './wishes.mjs';
+import { saveTicket, saveWish } from './ticket.mjs';
 import { brand, esc, icon, stamp, credit, evidence, citation } from './ui.mjs';
 
 const $ = (s) => document.querySelector(s);
-let trying = false;
+let trying = false,
+  board;
 const storage = 'ride-together-draft';
 const defaults = () => ({
   children: [{ height: 105, age: 5 }],
@@ -55,7 +59,7 @@ function restoreExample() {
   if (params.get('example') !== '1' && !['long', 'base', 'tall'].includes(sample)) return false;
   try {
     const base = exampleState();
-    const offset = sample === 'long' && nextLead(splitVote(compare(parks, snapshot, base.children, 1)), base);
+    const offset = sample === 'long' && nextGain(splitVote(compare(parks, snapshot, base.children, 1)), base);
     const [height, family, slot, end] = ['long', 'base', 'tall'].includes(sample)
       ? [sample === 'tall' ? 110 : 105, '11', 20, offset?.end || base.end]
       : JSON.parse(sessionStorage.getItem('ride-together-example'));
@@ -111,7 +115,8 @@ function restore() {
 function save() {
   if (trying) return;
   try {
-    localStorage.setItem(storage, JSON.stringify({ ...state, preview }));
+    const { live, ...persistent } = state;
+    localStorage.setItem(storage, JSON.stringify({ ...persistent, preview }));
   } catch {
     $('#privacy').textContent = '이 브라우저에서는 가족 정보를 저장할 수 없어요.';
   }
@@ -149,31 +154,112 @@ function timeBar(entry) {
     .map((item) => '<i class="' + item.type + '" style="width:' + (100 * minutes(item)) / length + '%"></i>')
     .join('');
   const done = state.drafts[entry.id]?.done?.length;
-  const progress = Object.values(state.drafts[entry.id]?.progress || {})
-    .sort()
-    .at(-1);
+  const progress =
+    trip.live?.start ||
+    Object.values(state.drafts[entry.id]?.progress || {})
+      .sort()
+      .at(-1);
   const elapsed =
     progress && progress > state.start && length > 0
       ? Math.min(100, (100 * (timeToMin(progress) - timeToMin(state.start))) / length)
       : 0;
-  const caption = trip.error
-    ? done && state.start < state.end
-      ? '남은 시간 없음'
-      : '시간 확인 필요'
-    : trip.rideCount
-      ? trip.end +
-        ' 종료 · ' +
-        (trip.items.some((i) => i.type === 'walk')
-          ? '구역 간 이동 ' +
-            trip.items.filter((i) => i.type === 'walk').reduce((n, i) => n + minutes(i), 0) +
-            '분'
-          : '한 구역에서 이용')
-      : '시간·선택 조건 확인';
+  const caption =
+    trip.live && !trip.rideCount
+      ? trip.live.start >= state.end
+        ? '남은 시간 없음'
+        : trip.selectedCount
+          ? '시간 부족'
+          : '조건에 맞는 시설 없음'
+      : trip.error
+        ? done && state.start < state.end
+          ? '남은 시간 없음'
+          : '시간 확인 필요'
+        : trip.rideCount
+          ? trip.end +
+            ' 종료 · ' +
+            (trip.items.some((i) => i.type === 'walk')
+              ? '구역 간 이동 ' +
+                trip.items.filter((i) => i.type === 'walk').reduce((n, i) => n + minutes(i), 0) +
+                '분'
+              : '한 구역에서 이용')
+          : '시간·선택 조건 확인';
   return `<span class="counts"><span class="segments day-track" aria-hidden="true">${elapsed ? `<i class="elapsed" style="width:${elapsed}%"></i>` : ''}${spans}</span>
     <span class="legend">${caption}</span>
     <span class="score">${trip.rideCount}<small> / ${score}개</small></span></span>`;
 }
+let choices = [],
+  chosenPark,
+  wishPick;
+function renderWishes() {
+  const panel = $('#wishes');
+  panel.hidden = !$('#family-form').checkValidity();
+  $('.wish-link').href = panel.hidden ? '#family' : '#wishes';
+  if (panel.hidden) return;
+  $('#wish-family').textContent =
+    (trying || preview ? '예시 · ' : '') +
+    state.children
+      .map((c) => (c.age === '' ? '나이 미입력' : '만 ' + c.age + '세') + ' ' + c.height + 'cm')
+      .join(' · ') +
+    ' · 보호자 ' +
+    state.guardians +
+    '명';
+  $('#wish-clock').textContent = forToday(state)
+    ? '오늘 ' + [state.start, state.live.clock].sort().at(-1) + '–' + state.end + ' · 운행 정보 반영 중'
+    : state.start && state.end
+      ? state.start + '–' + state.end + ' · 대기와 탑승에 ' + state.slot + '분씩'
+      : '입장과 퇴장 시간을 확인해 주세요.';
+  $('#wish-reset').hidden = !choices.length;
+  $('#wish-hint').textContent = [
+    '그림을 두 개까지 골라 봐!',
+    '하나 더 골라도 좋아!',
+    '고른 그림을 다시 누르면 바꿀 수 있어!',
+  ][choices.length];
+  for (const b of document.querySelectorAll('[data-wish]')) {
+    const active = choices.includes(b.dataset.wish);
+    b.setAttribute('aria-pressed', String(active));
+    b.disabled = !active && choices.length === 2;
+  }
+  const matches = matchWishes(comparison.byFamily, state, choices, snapshot.weeks, broad);
+  wishPick = matches.find((m) => m.id === chosenPark) || matches[0];
+  const result = $('#wish-result');
+  result.innerHTML = choices.length
+    ? wishResult(matches, wishPick, snapshot, broad)
+    : `<div class="wish-invite">${stamp('gyeongju')}${stamp('lotte')}${stamp('everland')}<h3>물놀이도 하고 기차도 탈 수 있을까?</h3><p>타고 싶은 걸 고르면 어느 공원에서 몇 시에 탈 수 있을지 보여 드려요.</p><button type="button" class="small" id="wish-try">물놀이와 기차 골라 보기 ${icon('arrow')}</button></div>`;
+}
+$('#wishes').onclick = async (e) => {
+  const b = e.target.closest('button');
+  if (!b || !comparison) return;
+  if (b.id === 'wish-add' && wishPick) {
+    state.drafts[wishPick.id] = { ...blank(), ...wishPick.draft };
+    $('#unanimous').checked = false;
+    setFilter('all');
+    recalculate(wishPick.id);
+    location.hash = 'course';
+    $('#course').scrollIntoView();
+    return;
+  }
+  if (b.id === 'wish-save' && wishPick) {
+    const status = $('#wish-status');
+    try {
+      await saveWish(wishPick, snapshot, broad);
+      status.textContent = '티켓에 아이의 키와 나이는 담지 않았어요.';
+    } catch {
+      status.textContent = '이미지를 만들지 못했어요. 다시 시도해 주세요.';
+    }
+    return;
+  }
+  chosenPark = b.dataset.showWish;
+  if (b.dataset.wish) toggle(choices, b.dataset.wish);
+  if (b.id === 'wish-try') choices = ['water', 'train'];
+  if (b.id === 'wish-reset') choices = [];
+  renderWishes();
+  if (chosenPark) $('#wish-result [aria-pressed=true]')?.focus({ preventScroll: true });
+  if (b.id === 'wish-try' || b.id === 'wish-reset')
+    $('#wishes [data-wish]:enabled')?.focus({ preventScroll: true });
+};
 function renderComparison() {
+  board?.render();
+  renderWishes();
   const vote = unanimous(comparison);
   const strict = $('#unanimous').checked;
   const timed = order === 'time';
@@ -193,13 +279,15 @@ function renderComparison() {
   const gap = best?.mentions && ref && best.mentions < ref.mentions ? best.score - ref.score : 0;
   const headline =
     gap && ref.mentions === trials
-      ? '대표 이름이 가장 많이 나온 곳은 ' + leaders.map((p) => p.park.name).join('·') + '예요.'
+      ? 'AI 답변 ' + trials + '개에 모두 나온 공원은 ' + leaders.length + '곳이에요.'
       : '';
   const decision = timed
-    ? timedInsight(rows, state)
+    ? forToday(state) && state.live.clock >= state.end
+      ? '퇴장 예정 시각이 지났어요. 시간을 늦춰 주세요.'
+      : timedInsight(rows, state)
     : strict
       ? !vote.best
-        ? '이번 주에는 대표 이름이 모든 답변에 나온 공원이 없어요. 체크를 풀면 세 공원을 볼 수 있어요.'
+        ? '이번 주에는 대표 이름이 모든 답변에 나온 공원이 없어요. 체크를 풀면 모든 공원을 볼 수 있어요.'
         : vote.lost
           ? `${vote.alternative.park.name}를 빼면 탑승 후보가 가장 많은 곳은 ${vote.best.park.name}예요. 후보는 ${vote.alternative.score}개에서 ${vote.best.score}개로 줄어요.`
           : `대표 이름이 모든 답변에 나온 공원은 ${vote.included.length}곳이에요. ` +
@@ -209,7 +297,7 @@ function renderComparison() {
       : insight(comparison);
   $('#comparison-content').innerHTML = `
     <div class="insight" role="status">${icon('spark')}<div>${headline && !strict && !timed ? '<strong>' + esc(headline) + '</strong> ' : ''}${esc(decision)}</div></div>
-    ${timed && rows.length ? '<div class="track-key"><span>대기·탑승</span><span>구역 이동</span><span>휴식</span><span>여유</span>' + (rows.some((p) => state.drafts[p.id]?.done?.length) ? '<span>지난 일정</span>' : '') + '</div>' : ''}
+    ${timed && rows.length ? '<div class="track-key"><span>대기·탑승</span><span>구역 이동</span><span>휴식</span><span>여유</span>' + (forToday(state) || rows.some((p) => state.drafts[p.id]?.done?.length) ? '<span>지난 일정</span>' : '') + '</div>' : ''}
     <div class="row-label" ${rows.length ? '' : 'hidden'}><span>놀이공원</span><span>AI 언급</span><span>${timed ? '일정에 담긴 수 / 탑승 후보' : '탑승 후보 / 비교한 시설'}</span><span></span></div>
     ${rows
       .map((p) => {
@@ -219,7 +307,7 @@ function renderComparison() {
           : p.score && p.score === (strict ? vote.best : best)?.score;
         const bar = (name, n) => '<i class="' + name + '" style="flex:' + n + '"></i>';
         return `<div class="park-row" data-park="${p.id}">
-        <span class="name">${stamp(p.id)}<span><b>${brand(p.rows[0], park.name)}</b><small>${icon('pin')}${park.region}${top ? (timed ? ' · 일정 최다' : ' · 후보 최다') : ''}</small></span></span>
+        <span class="name">${stamp(p.id)}<span><b>${brand(p.rows[0], park.shortName || park.name)}</b><small>${icon('pin')}${park.region}${top ? (timed ? ' · 일정 최다' : ' · 후보 최다') : ''}</small></span></span>
         <span class="mentions">${mentions ? `<b><small class="mobile-ai">AI 언급 </small>${citation(snapshot, mentions + ' / ' + trials + '회')}</b><span class="dots" aria-hidden="true">${trials <= 12 ? Array.from({ length: trials }, (_, i) => '<i class="' + (i < mentions ? 'solid' : '') + '"></i>').join('') : ''}</span>` : '미확인'}</span>
         ${
           timed
@@ -375,12 +463,13 @@ function setFilter(value) {
 function renderRides() {
   const d = draft(),
     p = current.park;
-  const enabled = current.fit.fits.filter((r) => allowed(r, d));
+  const enabled = current.fit.fits.filter((r) => allowed(r, d, forToday(state)));
   $('#select-all').textContent =
     enabled.length && enabled.every((r) => !d.omit.includes(r.id)) ? '선택 해제' : '후보 전체 선택';
-  const show = (r) => filter === 'all' || (filter === 'fit' ? allowed(r, d) : !allowed(r, d));
+  const show = (r) =>
+    filter === 'all' || (filter === 'fit' ? allowed(r, d, forToday(state)) : !allowed(r, d, forToday(state)));
   const render = (r) => {
-    const usable = allowed(r, d),
+    const usable = allowed(r, d, forToday(state)),
       id = esc(r.id),
       marked = d.priority.includes(r.id);
     const action = (key, label) =>
@@ -392,7 +481,7 @@ function renderRides() {
         const note =
           v === 'blocked' && diff > 0
             ? ' · ' + diff + 'cm 부족'
-            : v === 'unknown' && r.ageMin && child.age === ''
+            : v === 'unknown' && (r.ageMin || r.guardianBelowAge) && child.age === ''
               ? ' · 나이 입력'
               : '';
         return (
@@ -408,10 +497,10 @@ function renderRides() {
       .join('');
     return `<article class="ride ${usable ? '' : 'unavailable'}">
        <label><input type="checkbox" data-ride="${id}" ${usable && !d.omit.includes(r.id) ? 'checked' : ''} ${usable ? '' : 'disabled'}><b>${esc(r.name)}</b></label>
-       <div class="person">${reason}${r.reason ? '<span class="tag unknown">' + esc(r.reason) + '</span>' : ''}</div>
+       <div class="person">${statusChip(r, forToday(state), d)}${reason}${r.reason ? '<span class="tag unknown">' + esc(r.reason) + '</span>' : ''}</div>
        <p>${esc(rule(r))}${winterReason(r, d.season) ? ' · <b>' + winterReason(r, d.season) + '</b>' : r.winter === 'weather' ? ' · 겨울 0℃ 이상' : ''}</p>
        ${usable ? `<button class="pin" data-priority="${id}" aria-label="${esc(r.name)} 꼭 타기" title="꼭 타기" aria-pressed="${marked}">${icon('star')}</button>` : ''}
-       <div class="actions">${usable ? action('checked', d.checked.includes(r.id) ? '운행 확인 취소' : '운행 확인했어요') : ''}
+       <div class="actions">${usable || (forToday(state) && allowed(r, d) && !state.live.rides[r.id]) ? action('checked', d.checked.includes(r.id) ? '운행 확인 취소' : '운행 확인했어요') : ''}
        ${d.done.includes(r.id) ? action('undo', '탑승 완료 · 취소') : action('close', d.closed.includes(r.id) ? '오늘 제외함 · 다시 포함' : '오늘 제외')}
        <a href="${esc(r.source)}" target="_blank" rel="noopener">공식 안내 ${icon('link')}</a></div>
       </article>`;
@@ -428,8 +517,31 @@ function renderRides() {
 }
 function schedule() {
   const d = draft();
+  const live = forToday(state);
+  const previous = lastPlan;
   lastPlan = tripFor(current, state);
   const p = lastPlan;
+  const updates = [];
+  if (live && previous?.live && previous.parkId === current.id) {
+    const past = previous.items.filter(
+      (i) => i.ride && live.rides[i.ride.id]?.open === false && !d.priority.includes(i.ride.id),
+    );
+    const fresh = p.items.filter((i) => i.ride && !previous.items.some((j) => j.ride?.id === i.ride.id));
+    if (past.length)
+      updates.push(
+        '운행 중단으로 제외 · ' +
+          past.map((i) => i.title).join(', ') +
+          (fresh.length ? ' / 새로 담은 시설 · ' + fresh.map((i) => i.title).join(', ') : ''),
+      );
+  }
+  p.parkId = current.id;
+  $('#course-live').innerHTML = courseNote(current.park, state, p, updates);
+  $('#slot-note').textContent = live
+    ? '대기시간에 탑승·승하차 10분을 더해요. 대기시간이 없으면 설정 시간을 써요. 구역 이동은 15분이에요.'
+    : '놀이기구 한 곳당 대기·탑승 시간을 정해 주세요. 구역을 옮길 때는 15분을 더해요.';
+  document
+    .querySelectorAll('.slot-label')
+    .forEach((el) => (el.textContent = live ? '대기 미확인 시' : '대기·탑승 시간'));
   const zones = p.items
     .filter((i) => i.ride)
     .map((i) => i.ride.zone)
@@ -438,34 +550,39 @@ function schedule() {
   const intro = done.length ? '<p class="fine">이미 탔어요 · ' + esc(done.join(', ')) + '</p>' : '';
   $('#timeline').innerHTML =
     intro +
-    (p.error && done.length && state.start < state.end && Object.values(d.progress || {}).includes(state.end)
-      ? '<p class="empty">계획한 방문 시간이 끝났어요.</p>'
-      : p.error
-        ? '<p class="empty" role="alert">' + p.error + '</p>'
-        : p.rideCount
-          ? '<h3>놀이기구 ' +
-            p.rideCount +
-            '개 · ' +
-            p.end +
-            ' 종료 예정</h3><p class="route">' +
-            esc(zones.join(' → ')) +
-            '</p>' +
-            p.items
-              .map(
-                (i) => `<div class="item ${i.type}"><time>${i.from}<small>${i.to}</small></time>
+    (live && p.live.start >= state.end
+      ? '<p class="empty">남은 시간이 없어요. 퇴장 예정 시각을 확인해 주세요.</p>'
+      : p.error &&
+          done.length &&
+          state.start < state.end &&
+          Object.values(d.progress || {}).includes(state.end)
+        ? '<p class="empty">계획한 방문 시간이 끝났어요.</p>'
+        : p.error
+          ? '<p class="empty" role="alert">' + p.error + '</p>'
+          : p.rideCount
+            ? '<h3>놀이기구 ' +
+              p.rideCount +
+              '개 · ' +
+              p.end +
+              ' 종료 예정</h3><p class="route">' +
+              esc(zones.join(' → ')) +
+              '</p>' +
+              p.items
+                .map(
+                  (i) => `<div class="item ${i.type}"><time>${i.from}<small>${i.to}</small></time>
       <div><b>${esc(i.title)}</b>${
         i.ride
-          ? `<small>${esc(i.ride.zone)}${d.priority.includes(i.ride.id) ? ' · 꼭 타기' : ''}${i.ride.winter === 'weather' ? ' · 겨울 0℃ 이상' : ''} · ${i.ride.state === 'guardian' ? '동반 필요' : '키 충족'} · ${d.checked.includes(i.ride.id) ? '운행 확인' : '운행 미확인'}</small>
+          ? `<small>${esc(i.ride.zone)}${d.priority.includes(i.ride.id) ? ' · 꼭 타기' : ''}${i.ride.winter === 'weather' ? ' · 겨울 0℃ 이상' : ''} · ${i.ride.state === 'guardian' ? '동반 필요' : '키 충족'} · ${live ? liveLine(i, live, d) : d.checked.includes(i.ride.id) ? '운행 확인' : '운행 미확인'}</small>
         <div class="actions"><button data-done="${esc(i.ride.id)}">탔어요</button><button data-skip="${esc(i.ride.id)}">오늘 못 타요</button></div>`
           : ''
       }</div></div>`,
-              )
-              .join('')
-          : '<p class="empty">' +
-            (p.selectedCount
-              ? '이 시간 안에 마칠 수 있는 시설이 없어요. 시간을 늘려 보세요.'
-              : '코스에 담을 놀이기구를 골라 주세요.') +
-            '</p>');
+                )
+                .join('')
+            : '<p class="empty">' +
+              (p.selectedCount
+                ? '이 시간 안에 마칠 수 있는 시설이 없어요. 시간을 늘려 보세요.'
+                : '코스에 담을 놀이기구를 골라 주세요.') +
+              '</p>');
   $('#overflow').innerHTML = p.unscheduled.length
     ? '<details><summary>시간이 부족해 뺀 놀이기구 ' +
       p.unscheduled.length +
@@ -512,9 +629,20 @@ function shareText() {
             i.ride.zone +
             (i.ride.winter === 'weather' ? ' · 겨울 0℃ 이상' : '') +
             (i.ride.state === 'guardian' ? ' · 동반 필요' : '') +
-            (d.checked.includes(i.ride.id) ? ' · 운행 확인' : ' · 운행 미확인')
+            (forToday(state)
+              ? ' · ' + liveLine(i, state.live, d)
+              : d.checked.includes(i.ride.id)
+                ? ' · 운행 확인'
+                : ' · 운행 미확인')
           : ''),
     ),
+    ...(forToday(state)
+      ? [
+          '오늘 ' +
+            state.live.clock +
+            ' 기준 · ' + liveCredit(current.id),
+        ]
+      : []),
     '예상 일정입니다. 운영·탑승 조건은 방문 당일 현장에서 확인하세요.',
     '출처: GenRank.com ' + snapshot.week + ' 측정 주 ' + snapshot.source,
     '공식 안내 ' + current.park.source,
@@ -524,8 +652,10 @@ function shareText() {
 function familyChange() {
   if (!parks) return;
   const invalid = !$('#family-form').checkValidity();
-  $('#comparison').hidden = $('#planning').hidden = invalid;
+  $('#wishes').hidden = $('#comparison').hidden = $('#planning').hidden = invalid;
   if (invalid) {
+    board?.render();
+    $('.wish-link').href = '#family';
     $('#privacy').textContent = '아이 키를 40~220cm 범위에서 소수점 한 자리까지 입력해 주세요.';
     return;
   }
@@ -577,9 +707,12 @@ $('#family-form').onsubmit = (e) => {
   $('#comparison').scrollIntoView();
 };
 $('#reset').onclick = () => {
+  choices = [];
+  chosenPark = null;
   if (!trying) remember(null);
   $('#visit-state').textContent = '';
   state = defaults();
+  $('#include-unknown').checked = false;
   preview = true;
   setFilter('all');
   setFields();
@@ -645,7 +778,11 @@ function toggle(list, id) {
 function update() {
   renderRides();
   schedule();
-  if (order === 'time') renderComparison();
+  if (order === 'time' || state.live) renderComparison();
+  else {
+    renderWishes();
+    board?.render();
+  }
   save();
 }
 $('#ride-list').onchange = (e) => {
@@ -688,7 +825,7 @@ $('#timeline').onclick = (e) => {
   if (done) {
     const item = lastPlan.items.find((i) => i.ride?.id === done);
     d.progress ??= {};
-    d.progress[done] = item.to;
+    d.progress[done] = forToday(state)?.clock || item.to;
     d.done.push(done);
   }
   update();
@@ -696,7 +833,7 @@ $('#timeline').onclick = (e) => {
 $('#select-all').onclick = () => {
   if (!current) return;
   const d = draft(),
-    enabled = current.fit.fits.filter((r) => allowed(r, d));
+    enabled = current.fit.fits.filter((r) => allowed(r, d, forToday(state)));
   d.omit = enabled.some((r) => d.omit.includes(r.id)) ? [] : enabled.map((r) => r.id);
   if (d.omit.length) d.priority = [];
   update();
@@ -705,6 +842,7 @@ for (const id of ['date', 'start', 'end', 'slot'])
   $('#' + id).onchange = (e) => {
     state[id] = e.target.value;
     if (id === 'date') {
+      delete state.live;
       for (const d of Object.values(state.drafts)) {
         d.closed = [];
         d.done = [];
@@ -784,6 +922,7 @@ function renderVisit() {
     '<b>' +
     previous.date +
     ' 저장 목록과 비교</b>' +
+    (delta.length < parks.length ? '<p>이전 기록에 있는 공원만 비교했어요.</p>' : '') +
     (delta.some((d) => d.gained.length || d.lost.length)
       ? delta
           .map((d) => {
@@ -861,21 +1000,27 @@ $('#calendar').onclick = () => {
 function showTurn() {
   const el = $('#personal-turn');
   el.hidden = true;
-  if (order !== 'time' || $('#unanimous').checked) return;
+  if (order !== 'time' || $('#unanimous').checked || forToday(state)) return;
   const groups = splitVote(comparison);
   const now = atExit(groups, state);
   if (!now) return;
-  const next = nextLead(groups, state);
+  const next = nextGain(groups, state);
   if (!next) return;
   const a = now.near[0],
     b = now.all[0];
   el.hidden = false;
-  const name = esc(a.park.name),
-    ref = esc(b.park.name);
+  const name = esc(a.park.shortName || a.park.name),
+    ref = esc(b.park.shortName || b.park.name);
+  const tied = timedRows(comparison.byAI, { ...state, end: next.end }).filter(
+    (e) => e.trip.rideCount === next.after.near[0].trip.rideCount,
+  );
+  const line = tied
+    .map((e) => esc(e.park.shortName || e.park.name.replace('레고랜드 코리아', '레고랜드')))
+    .join('·');
   el.innerHTML =
     `<h3>${icon('clock')} 퇴장 시간을 늦춘다면?</h3>
   <p>${esc(state.end)}까지 ${name} ${a.trip.rideCount}개 · ${ref} ${b.trip.rideCount}개</p>` +
-    `<p>${next.minutes}분 더 있으면 ${esc(next.after.near[0].park.name)}에서 ${next.after.near[0].trip.rideCount}개를 일정에 담을 수 있어요.</p><button class="small" data-more="${next.end}">퇴장 시간을 ${next.end}로 변경 ${icon('arrow')}</button>` +
+    `<p>${next.minutes}분 더 있으면 ${line}에서 ${tied.length > 1 ? '각각 ' : ''}${next.after.near[0].trip.rideCount}개를 일정에 담을 수 있어요.</p><button class="small" data-more="${next.end}">퇴장 시간을 ${next.end}로 변경 ${icon('arrow')}</button>` +
     '<p class="fine">폐장 시각과 운행 여부는 공원에 확인해 주세요.</p>';
 }
 $('#personal-turn').onclick = (e) => {
@@ -917,6 +1062,8 @@ $('#our-read').onclick = (e) => {
 $('#our-read').onchange = (e) => {
   if (e.target.id !== 'include-bare') return;
   broad = e.target.checked;
+  board?.render();
+  renderWishes();
   const open = $('#our-read details').open;
   renderRead();
   $('#our-read details').open = open;
@@ -958,10 +1105,21 @@ function useRelease({ parks: venues, rank }) {
   }
   if (!$('#family-form').checkValidity()) return;
   recalculate(first && requestPark ? requestPark : state.park);
-  if (trying && first) recalculate(timedRows(comparison.byAI, state)[0].id);
+  if (trying && first) {
+    const winners = timedRows(comparison.byAI, state);
+    const fromQuick = new URLSearchParams(location.search).get('sample') === 'long';
+    const next = splitVote(comparison)?.near[0];
+    recalculate(
+      fromQuick && winners.some((w) => w.id === next?.id && w.trip.rideCount === winners[0].trip.rideCount)
+        ? next.id
+        : winners[0].id,
+    );
+  }
   if (
     first &&
     [
+      '#live',
+      '#wishes',
       '#planning',
       '#course',
       '#sources',
@@ -1021,5 +1179,29 @@ async function loadData() {
 
 // The page always starts from the bundled, validated release. No spinner lock.
 useRelease(JSON.parse($('#release').textContent));
+board = connectBoard({
+  get: () => ({ parks, snapshot, state, comparison, broad, trying }),
+  onChange: (feed, park, action) => {
+    if (feed && (trying || (state.date && state.date !== feed.date))) return;
+    if (feed) {
+      if (!state.date) $('#date').value = state.date = feed.date;
+      state.live = feed;
+    } else delete state.live;
+    if (!$('#family-form').checkValidity()) return;
+    if (action === 'switch' || action === 'course') {
+      order = 'time';
+      $('#unanimous').checked = false;
+      document
+        .querySelectorAll('[data-mode]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === order)));
+    }
+    if (park) setFilter('all');
+    recalculate(park || state.park);
+    if (park) {
+      location.hash = 'course';
+      $('#course').scrollIntoView();
+    }
+  },
+});
 $('#retry').onclick = $('#refresh').onclick = loadData;
 loadData();

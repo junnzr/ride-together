@@ -7,7 +7,9 @@ import { splitVote, atExit, nextLead, exampleState, sweep, intervals } from '../
 import { compare, tripFor } from '../docs/compare.mjs';
 import { recordVisit, readVisit, calendarFile, koreaDate, changes } from '../docs/visits.mjs';
 import { refreshCompleted } from '../scripts/refresh-genrank.mjs';
-const { parks } = JSON.parse(readFileSync('docs/data/parks.json'));
+const { parks: allParks } = JSON.parse(readFileSync('docs/data/parks.json'));
+// Historical fixtures intentionally cover just the original three parks.
+const parks = allParks.filter((p) => ['everland', 'legoland', 'seoulland'].includes(p.id));
 const rank = JSON.parse(readFileSync('docs/data/genrank.json'));
 // Freeze the two cohorts for regression tests, leaving the production feed free to change.
 const fixture = {
@@ -152,7 +154,7 @@ test('the first HTML shows an actionable route, and citations next to counts poi
   assert.match(after, /파이어 아카데미/);
   assert.match(after, /sample=long#course/);
   const html = readFileSync('docs/index.html', 'utf8');
-  assert.ok(html.includes(opening(parks, rank)));
+  assert.ok(html.includes(opening(allParks, rank)));
   assert.ok(html.includes('class="frequency"'));
   for (const link of html.matchAll(/class="frequency"[^>]+href="([^"]+)"/g))
     assert.equal(link[1], rank.source);
