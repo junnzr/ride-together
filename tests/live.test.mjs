@@ -144,3 +144,21 @@ test('family limits, exclusions, manual confirmations and wish previews all use 
   assert(!ids(tripFor(entry, s)).includes('ev-더블락스핀'));
   assert(timedRows(family.byFamily, s).every((e) => e.trip.items.every((i) => i.to <= s.end)));
 });
+test('KST night pause suppresses misleading open flags, including the first morning refresh', () => {
+  const build = (clock, measured = clock) => {
+    const minute = (hhmm) => Date.parse('2026-12-26T' + hhmm + ':00+09:00');
+    const ts = minute(clock);
+    const rides = { 'ev-나는코끼리': { open: true, at: minute(measured), wait: null } };
+    const source = { version: 1, asOf: ts, parks: { everland: { kind: 'queue', checkedAt: ts, rides } } };
+    return currentFeed(source, parks, ts);
+  };
+  for (const time of ['00:07', '08:59', '23:00', '23:59']) {
+    const x = build(time);
+    assert.equal(x.parks.everland.kind, 'night');
+    assert.equal(x.parks.seoulland.kind, 'link');
+    assert.deepEqual(x.rides, {});
+  }
+  assert.equal(build('09:00', '08:59').parks.everland.open, 0);
+  assert.equal(build('09:00').parks.everland.open, 1);
+  assert.equal(build('22:59').parks.everland.open, 1);
+});

@@ -69,7 +69,7 @@ export async function saveTicket({ byFamily, trials, winners }, snapshot) {
     label(score + ' / ' + park.rides.length + '개', 965, y, 44, 820, score === count ? coral : ink, 'right');
   });
   box('#d5ddcf', 110, height - 242, 855, 2);
-  label('GenRank.com  ·  ' + snapshot.week + ' 측정 주', 110, height - 179, 31, 690);
+  label('출처: GenRank.com  ·  ' + snapshot.week + ' 측정 주', 110, height - 179, 31, 690);
   label(
     '공원별 일부 시설 기준이에요. 당일 운영·탑승 조건은 현장에서 확인하세요.',
     110,
@@ -132,7 +132,7 @@ export async function saveWish(pick, snapshot, broad = false) {
   );
   label(
     x
-      ? 'GenRank.com  ·  ' + snapshot.weeks.at(-1).week + ' ~ ' + snapshot.week + ' 측정 주'
+      ? '출처: GenRank.com  ·  ' + snapshot.weeks.at(-1).week + ' ~ ' + snapshot.week + ' 측정 주'
       : '같이타 가족 놀이공원 플래너',
     110,
     1020,

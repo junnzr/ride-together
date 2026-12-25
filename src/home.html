@@ -7,7 +7,7 @@
         <div class="copy">
           <div class="eyebrow">{{ticket}} 가족 놀이공원 플래너 <a href="demo/">{{play}} 70초 시연</a></div>
           <h1>우리 아이, 어디서<br><em>가장 많이 탈 수 있을까?</em></h1>
-          <p>아이 키와 나이로 공원 {{parkCount}}곳의 놀이기구 {{rideCount}}개를 비교해요.<br>공원에선 대기시간을 보고 다음 코스를 골라요.</p>
+          <p>아이 키와 나이로 놀이공원 {{parkCount}}곳, 놀이기구 {{rideCount}}개를 비교해요.</p>
           <a class="return-link" href="#memory" hidden id="last-link"></a>
         </div>
         <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
@@ -18,6 +18,7 @@
           <button type="button" data-trip="plan" aria-controls="before" aria-pressed="true">{{pin}} 어디로 갈까?</button>
           <button type="button" data-trip="now" aria-controls="now" aria-pressed="false">{{clock}} 지금 뭐 탈까?</button>
         </div>
+        <div id="continue-park" hidden></div>
         <form id="family-form">
           <div class="form-head"><h2>우리 가족</h2><button id="add" type="button" class="add">{{plus}} 아이 추가</button><span class="grow"></span><button id="reset" type="button" class="plain">{{reset}} 초기화</button></div>
           <div class="fields">
@@ -27,6 +28,7 @@
           <p id="privacy" role="status">105cm는 예시예요. 가족 정보는 이 기기에만 저장해요.</p>
           <section id="before" aria-label="가족 맞춤 공원">
             <div id="family-choice" aria-live="polite">{{familyChoice}}</div>
+            <div id="extra-link">{{extraLink}}</div>
           </section>
         </form>
         <section id="now" hidden aria-label="현재 공원에서 다음 놀이기구 찾기">
@@ -37,9 +39,10 @@
       </section>
     </section>
   </div>
+  <section class="wrap" id="one-more" aria-label="AI 추천에 공원 한 곳 더하기">{{extraPanel}}</section>
   <section class="wrap" id="live" data-url="{{liveEndpoint}}" aria-labelledby="live-title">
     <div class="live-top">
-      <div><h2 id="live-title"><i></i> 지금 뭐 탈 수 있어요?</h2><span id="live-time"></span></div>
+      <div><h2 id="live-title"><i></i> <span id="live-heading">지금 뭐 탈 수 있어요?</span></h2><span id="live-time"></span></div>
       <button class="plain" type="button" id="live-retry">새로고침</button>
     </div>
     <p id="live-status" class="fine" role="status">공원별 운행 정보를 확인해 보세요.</p>
@@ -54,7 +57,7 @@
     <div class="live-byline">
       <a href="https://queue-times.com/" target="_blank" rel="noopener noreferrer">Powered by Queue-Times.com {{link}}</a>
       <details><summary>출처와 계산 방법 {{down}}</summary>
-        <p>에버랜드·레고랜드·롯데월드의 운행 상태와 대기시간은 Queue-Times에서 약 5분마다 받아요. 15분 넘은 정보는 쓰지 않아요. <a href="https://seoulland.co.kr/maintenance" target="_blank" rel="noopener">서울랜드</a>와 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DA0200" target="_blank" rel="noopener">경주월드</a>는 링크에서 공식 운휴 안내를 직접 확인해 주세요.</p>
+        <p>같이타는 한국 시간 오전 9시부터 밤 11시까지 운행 정보를 확인해요. 공원별 영업시간은 공식 안내를 확인해 주세요. 에버랜드·레고랜드·롯데월드의 운행 상태와 대기시간은 Queue-Times에서 약 5분마다 받아요. 15분 넘은 정보는 쓰지 않아요. <a href="https://seoulland.co.kr/maintenance" target="_blank" rel="noopener">서울랜드</a>와 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DA0200" target="_blank" rel="noopener">경주월드</a>는 링크에서 공식 운휴 안내를 직접 확인해 주세요.</p>
         <p>오늘의 현재 시각과 입장 예정 시각 중 늦은 쪽에서 시작해요. 현재 대기시간에 승하차와 탑승 10분을 더해요. 대기시간이 없거나 0분으로 표시되면 <a href="#course">코스에 설정한 시간</a>을 써요. 직접 뺀 시설과 운행이 중단된 시설은 다시 넣지 않아요.</p>
         <p>가족 조건과 선택을 반영한 예상 일정이에요. 공원별 정보 제공 범위가 다르고 대기시간은 변할 수 있어요. 실제 폐장 시각과 탑승 가능 여부는 현장에서 확인하세요. 가족 정보는 조회에 사용하지 않아요.</p>
       </details>

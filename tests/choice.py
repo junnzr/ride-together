@@ -30,11 +30,12 @@ def exercise(browser, width):
     assert '레고랜드' in q('.best-park').inner_text()
     if baseline:
         assert q('.answer-dots .found').count() == 3
+    q('.rank-fold > summary').click()
     q('[data-limit="4"]').click()
     if baseline:
         assert q('.answer-dots .found').count() == 12
     capture('depth')
-    q('.choice-proof summary').click()
+    q('.choice-proof details details summary').click()
     if baseline:
         assert '후보 2개 감소 · 답변 14개' in q('.choice-proof ul').inner_text()
     q('.proof-label a').click()

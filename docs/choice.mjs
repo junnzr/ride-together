@@ -37,17 +37,18 @@ function shortlist(x, rank, depth, broad) {
     : x.found === x.total
       ? '모든 답변에서 탑승 후보가 가장 많은 공원을 찾을 수 있어요.'
       : `답변 ${x.total}개 중 ${x.found}개에서 후보가 가장 많은 공원을 찾았어요.`;
+  const scope = depth === Infinity ? '전체 목록' : '첫 ' + depth + '곳';
   return `<div class="choice-proof">
+  <details class="rank-fold"><summary><span>AI 추천 ${scope}에 ${x.best.length > 1 ? '공동 1위가 나온' : '든'} 답변</span><strong>${x.found} / ${x.total}개</strong>${icon('down')}</summary>
   <div class="proof-label"><b>AI 추천을 어디까지 볼까요?</b><a href="#our-read">GenRank 주별 보기 ${icon('arrow')}</a></div>
   <div class="depth-keys" role="group" aria-label="AI 추천을 읽을 범위">${depths.map((d) => `<button type="button" data-limit="${d}" aria-pressed="${d === depth}">${d === Infinity ? '끝까지' : d + '곳까지'}</button>`).join('')}</div>
-  <div class="proof-count"><span>${x.best.length > 1 ? '공동 1위 중 한 곳 이상이' : '이 공원이'} 나온 답변</span><strong>${x.found} / ${x.total}개</strong></div>
   <div class="answer-dots" aria-hidden="true" style="--n:${Math.min(50, x.total)}">${Array.from({ length: Math.min(50, x.total) }, (_, i) => `<i class="${i < Math.round((x.found * Math.min(50, x.total)) / x.total) ? 'found' : ''}"></i>`).join('')}</div>
   <p>${summary}</p>
   <details><summary>어떻게 계산했나요? ${icon('down')}</summary>
   <p>같이타에 있는 공원 중 탑승 후보가 가장 많은 곳을 찾아요. 각 AI 답변을 선택한 순서까지만 읽고, 그 안에서 가장 많이 탈 수 있는 공원과 비교해요. 같은 공원은 첫 등장만 세요.</p>
   <ul>${x.gaps.map(([gap, n]) => `<li>${gap ? '후보 ' + gap + '개 감소' : '후보 수 동일'} · 답변 ${n}개</li>`).join('')}${x.unmatched ? `<li>비교할 공원이 없어 제외 · 답변 ${x.unmatched}개</li>` : ''}</ul>
   <p>${broad ? '지역이 없는 레고랜드도 춘천으로 봤어요.' : '지역이 없는 레고랜드는 제외했어요.'} 실제 운행과 대기시간은 반영하지 않은 탑승 조건 비교예요.</p></details>
-  <div class="choice-source">${question(rank)}</div></div>`;
+  </details><div class="choice-source">${question(rank)}</div></div>`;
 }
 
 export function familyChoice(result, rank, depth = 3, broad = false) {
@@ -80,8 +81,15 @@ export function parkNow(entry, state, live, rank, broad, blocked, loading) {
     ? `<div class="now-evidence">${label(entry)} · AI 추천 상위 3곳에 든 답변 <b>${info.found}/${info.total}개</b><div class="choice-source">${question(rank)}</div></div>`
     : '';
   const fail = (message, action = '') => `<div class="next-empty"><p>${message}</p>${action}</div>${credit}`;
-  if (blocked)
-    return fail(esc(blocked), blocked.includes('가족 정보') ? '' : '<a href="#course">일정 설정 보기 →</a>');
+  const plan = `<button type="button" data-manual="${entry.id}">탑승 후보 보기 →</button>`;
+  const record = '<a href="#ride-record">지난 운행 기록 보기 →</a>';
+  if (blocked && blocked.includes('가족 정보')) return fail(esc(blocked));
+  if (live.night && !linkOnly(entry.id))
+    return fail(
+      '실시간 추천은 오전 9시부터 밤 11시까지 이용할 수 있어요. 지금은 탑승 조건이나 지난 운행 기록을 확인해 보세요.',
+      `<div class="next-options">${plan}${record}<a href="${esc(entry.park.calendar || entry.park.official)}" target="_blank" rel="noopener noreferrer">공식 운영시간 확인 ${icon('link')}</a></div>`,
+    );
+  if (blocked) return fail(esc(blocked), '<a href="#course">일정 설정 보기 →</a> · ' + record);
   if (linkOnly(entry.id))
     return fail(
       '이 공원은 공식 안내에서 운휴 시설을 확인해 주세요.',
@@ -96,7 +104,7 @@ export function parkNow(entry, state, live, rank, broad, blocked, loading) {
           : '최근 운행 정보를 받지 못했어요.',
       loading
         ? ''
-        : '<button type="button" data-reload>다시 조회</button> · <a href="#ride-record">지난 기록 보기 →</a>',
+        : `<div class="next-options">${plan}${record}<button type="button" data-reload>다시 조회</button></div>`,
     );
   if (!state.end || !state.start || state.end <= live.clock || state.start >= state.end)
     return fail(

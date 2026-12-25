@@ -14,9 +14,14 @@ export const localTime = (ts) => kst(ts).slice(11, 16);
 export const localDate = (ts) => kst(ts).slice(0, 10);
 
 // Verify times on both sides of the relay, including after waking a sleeping tab.
+const nightHours = (clock) => clock < '09:00' || clock >= '23:00';
 export function currentFeed(data, parks, now = Date.now(), only = true) {
   const date = localDate(now);
-  const live = { date, clock: localTime(now), only, rides: {}, parks: {} };
+  const clock = localTime(now);
+  // A fresh queue timestamp is not evidence of park opening hours. The relay
+  // can still mark rides open after midnight. Never use those flags for a trip.
+  const night = nightHours(clock);
+  const live = { date, clock, night, only, rides: {}, parks: {} };
   const fresh = (ts, limit) =>
     Number.isSafeInteger(ts) && ts <= now + 60000 && ts >= now - limit * 60000 && localDate(ts) === date;
   for (const park of parks) {
@@ -27,11 +32,16 @@ export function currentFeed(data, parks, now = Date.now(), only = true) {
       summary.kind = 'link';
       continue;
     }
+    if (night) {
+      summary.kind = 'night';
+      continue;
+    }
     if (data?.version !== 1 || !fresh(data.asOf, 15) || raw?.kind !== 'queue' || !fresh(raw.checkedAt, 15))
       continue;
     for (const ride of park.rides) {
       const row = raw.rides?.[ride.id];
-      if (!row || typeof row.open !== 'boolean' || !fresh(row.at, 15)) continue;
+      if (!row || typeof row.open !== 'boolean' || !fresh(row.at, 15) || nightHours(localTime(row.at)))
+        continue;
       const wait =
         row.open && Number.isInteger(row.wait) && row.wait > 0 && row.wait <= 360 ? row.wait : null;
       live.rides[ride.id] = { open: row.open, wait, at: row.at };

@@ -28,11 +28,13 @@ export function parkStrip(parks, feed, selected) {
     .map((p) => {
       const m = feed.parks[p.id];
       const status =
-        m.kind === 'missing'
-          ? '자료 미확인'
-          : m.kind === 'link'
-            ? '공식 안내 보기'
-            : '운행 ' + m.open + ' · 중단 ' + m.closed;
+        m.kind === 'night'
+          ? '운영시간 안내'
+          : m.kind === 'missing'
+            ? '자료 미확인'
+            : m.kind === 'link'
+              ? '공식 안내 보기'
+              : '운행 ' + m.open + ' · 중단 ' + m.closed;
       return `<button type="button" data-board="${p.id}" aria-pressed="${selected === p.id}" aria-controls="live-detail">${stamp(p.id)}<span><b>${esc(short(p))}</b><small>${status}</small></span></button>`;
     })
     .join('');
@@ -43,6 +45,8 @@ export function parkDetail(park, feed, open) {
     return `<div class="feed-title"><b>${esc(short(park))}</b>
       <span>이 공원의 운행 정보는 자동으로 가져오지 않아요. 공식 안내를 확인한 뒤 놀이기구 목록에서 운휴 시설을 빼 주세요.</span>
       <a href="${sourceLinks[park.id]}" target="_blank" rel="noopener noreferrer">${source(park.id)} ${icon('link')}</a></div>`;
+  if (m.kind === 'night')
+    return `<div class="feed-title"><b>${esc(short(park))}</b><span>방문일의 운영시간은 공원에서 확인하세요.</span><a href="${esc(park.calendar || park.official)}" target="_blank" rel="noopener noreferrer">공식 안내 ${icon('link')}</a></div>`;
   const rows = park.rides
     .map((r) => ({ r, v: feed.rides[r.id] }))
     .sort(
@@ -132,7 +136,7 @@ export function connectBoard({ get, onChange, manual }) {
     const some = Object.values(feed.parks).some((p) => p.kind === 'queue');
     const valid = $('#family-form').checkValidity();
     const other = state.date && state.date !== feed.date;
-    const ready = valid && !other && !trying;
+    const ready = valid && !other && !trying && !feed.night;
     const blocked = trying
       ? '예시에서는 운행 정보를 조회만 할 수 있어요. 내 플래너에서 적용해 주세요.'
       : other
@@ -143,9 +147,12 @@ export function connectBoard({ get, onChange, manual }) {
     if (onSite()) {
       if (document.activeElement !== $('#now-end')) $('#now-end').value = state.end;
       $('#now-end').disabled = !ready;
+      $('#now-end').closest('label').hidden = feed.night;
       const entry = comparison.byFamily.find((e) => e.id === selected);
       $('#next-ride').innerHTML = parkNow(entry, state, confirmed(), snapshot, broad, blocked, busy);
     }
+    $('#live').classList.toggle('night', feed.night);
+    $('#live-heading').textContent = feed.night ? '방문 전에 확인하세요' : '지금 뭐 탈 수 있어요?';
     $('#live-time').textContent = feed.date + ' · ' + feed.clock + ' 한국 시간';
     const open = Object.values(feed.parks).some((p) => p.open > 0);
     $('#live-apply').disabled = !active && (!ready || !some || (!open && feed.only));
@@ -153,8 +160,11 @@ export function connectBoard({ get, onChange, manual }) {
     $('#live-apply').textContent = active ? '운행 정보 적용 끄기' : '지금부터 코스 계산';
     if (document.activeElement !== $('#live-end')) $('#live-end').value = state.end;
     $('#live-end').disabled = !ready;
+    $('#include-unknown').disabled = feed.night;
     $('#live-status').textContent =
-      blocked ||
+      (feed.night
+        ? '공원을 고르면 공식 안내를 볼 수 있어요. 지난 운행 기록으로 퇴장 시각에 따른 차이도 비교해 보세요.'
+        : blocked) ||
       (busy
         ? '운행 정보를 확인하고 있어요.'
         : failed || !some
@@ -164,6 +174,7 @@ export function connectBoard({ get, onChange, manual }) {
             : active
               ? '오늘의 코스에 반영 중이에요. 운행 상태가 바뀌면 남은 일정을 다시 계산해요.'
               : '공원을 눌러 대기시간을 확인하세요. 약 5분마다 새로 확인해요.');
+    $('#live-retry').hidden = feed.night;
     $('#live-retry').disabled = busy;
     $('#live-retry').textContent = busy ? '조회 중' : '새로고침';
     if (all) {
@@ -176,7 +187,7 @@ export function connectBoard({ get, onChange, manual }) {
         feed,
         opened,
       );
-      if (opened && scrolled) $('.wait-list').scrollTop = scrolled;
+      if (opened && scrolled && $('.wait-list')) $('.wait-list').scrollTop = scrolled;
       if (focused) $('#live-parks [aria-pressed=true]')?.focus({ preventScroll: true });
     }
     const showResults = ready && some && (open || !feed.only);
@@ -207,7 +218,7 @@ export function connectBoard({ get, onChange, manual }) {
     render(true);
   }
   async function load() {
-    if (busy) return;
+    if (busy || feedNow().night) return;
     busy = true;
     lastFetch = Date.now();
     render();
@@ -279,6 +290,7 @@ export function connectBoard({ get, onChange, manual }) {
     $('#live-end').dispatchEvent(new Event('change'));
   };
   $('#next-ride').onclick = (e) => {
+    if (e.target.closest('a[href="#ride-record"]')) $('#ride-record').open = true;
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-reload')) return load();
@@ -302,12 +314,18 @@ export function connectBoard({ get, onChange, manual }) {
     const list = $('#live-detail details');
     if (list) list.open = true;
   };
-  $('#live-apply').onclick = () => onChange(get().state.live ? null : feedNow(), undefined, 'switch');
+  $('#live-apply').onclick = () => {
+    const feed = feedNow();
+    if (feed.night) return synchronize(true);
+    onChange(get().state.live ? null : feed, undefined, 'switch');
+  };
   $('#live-ranking').onclick = (e) => {
     const b = e.target.closest('[data-live-course]');
+    if (feedNow().night) return synchronize(true);
     if (b) onChange(feedNow(), b.dataset.liveCourse, 'course');
   };
   $('#include-unknown').onchange = () => {
+    if (feedNow().night) return synchronize(true);
     if (get().state.live) onChange(feedNow(), undefined, 'filter');
     render();
   };
@@ -318,7 +336,8 @@ export function connectBoard({ get, onChange, manual }) {
   };
   function tick() {
     if (document.hidden) return;
-    if ((visible || onSite() || get().state.live) && Date.now() - lastFetch >= 300000) load();
+    if (!feedNow().night && (visible || onSite() || get().state.live) && Date.now() - lastFetch >= 300000)
+      load();
     synchronize();
   }
   const observer = new IntersectionObserver(

@@ -1,3 +1,4 @@
+import { chooseExample, extraPark, extraPanel, extraLink } from './extra-park.mjs';
 import { familyChoice } from './choice.mjs';
 import { liveCredit, forToday } from './live.mjs';
 import { connectBoard, courseNote, statusChip, liveLine } from './live-view.mjs';
@@ -230,15 +231,7 @@ function renderWishes() {
 $('#wishes').onclick = async (e) => {
   const b = e.target.closest('button');
   if (!b || !comparison) return;
-  if (b.id === 'wish-add' && wishPick) {
-    state.drafts[wishPick.id] = { ...blank(), ...wishPick.draft };
-    $('#unanimous').checked = false;
-    setFilter('all');
-    recalculate(wishPick.id);
-    location.hash = 'course';
-    $('#course').scrollIntoView();
-    return;
-  }
+  if (b.id === 'wish-add' && wishPick) return openPick(wishPick);
   if (b.id === 'wish-save' && wishPick) {
     const status = $('#wish-status');
     try {
@@ -259,11 +252,75 @@ $('#wishes').onclick = async (e) => {
     $('#wishes [data-wish]:enabled')?.focus({ preventScroll: true });
 };
 let homeDepth = 3;
+let extra, extraId, pairKey, visiblePair;
+function openPick(pick) {
+  if (!$('#family-form').reportValidity()) return;
+  state.drafts[pick.id] = { ...blank(), ...pick.draft };
+  $('#unanimous').checked = false;
+  setFilter('all');
+  recalculate(pick.id);
+  location.hash = 'course';
+  $('#course').scrollIntoView();
+}
+function paintExtra() {
+  const panel = $('#one-more');
+  const expanded = $('.pair-math')?.open;
+  const selection = chooseExample(extra, extraId, pairKey);
+  visiblePair = selection.option?.pick;
+  panel.innerHTML = extraPanel(extra, snapshot, state, selection);
+  panel.hidden = !extra;
+  if (expanded && $('.pair-math')) $('.pair-math').open = true;
+}
+function renderExtra() {
+  extra = extraPark(comparison.byFamily, state, snapshot, broad, homeDepth);
+  $('#extra-link').innerHTML = extraLink(extra);
+  paintExtra();
+  const d = state.drafts[state.park];
+  const last = parks.find((p) => p.id === state.park);
+  const resume = $('#continue-park');
+  resume.hidden = trying || !last || !d?.priority?.length;
+  if (!resume.hidden)
+    resume.innerHTML = `<a href="#course">${icon('star')} ${esc(last.shortName || last.name)} · 찜한 코스 이어보기 ${icon('arrow')}</a>`;
+}
+$('#extra-link').onclick = () => {
+  extraId = pairKey = null;
+  paintExtra();
+};
+$('#one-more').onchange = (e) => {
+  if (e.target.id !== 'pair-select') return;
+  pairKey = e.target.value;
+  paintExtra();
+  $('#pair-select').focus({ preventScroll: true });
+};
+$('#one-more').onclick = async (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.extra) {
+    extraId = button.dataset.extra;
+    paintExtra();
+    $('#one-more [aria-pressed=true]').focus({ preventScroll: true });
+  } else if (button.id === 'pair-open' && visiblePair) {
+    choices = chooseExample(extra, extraId, pairKey).option.pair.map((w) => w.id);
+    chosenPark = visiblePair.id;
+    openPick(visiblePair);
+  } else if (button.id === 'pair-save' && visiblePair) {
+    const status = $('#pair-status');
+    try {
+      await saveWish(visiblePair, snapshot, broad);
+      status.textContent = '키와 나이를 뺀 티켓을 저장했어요.';
+    } catch {
+      status.textContent = '티켓을 저장하지 못했어요. 다시 시도해 주세요.';
+    }
+  }
+};
 function renderHome() {
+  renderExtra();
   const expanded = $('#family-choice details')?.open;
+  const how = $('#family-choice details details')?.open;
   $('#family-choice').innerHTML = familyChoice(comparison, snapshot, homeDepth, broad);
   const details = $('#family-choice details');
   if (expanded && details) details.open = true;
+  if (how && $('#family-choice details details')) $('#family-choice details details').open = true;
 }
 function renderComparison() {
   renderHome();
@@ -655,7 +712,9 @@ function shareText() {
 function familyChange() {
   if (!parks) return;
   const invalid = !$('#family-form').checkValidity();
-  $('#wishes').hidden =
+  $('#one-more').hidden =
+    $('#extra-link').hidden =
+    $('#wishes').hidden =
     $('#comparison').hidden =
     $('#planning').hidden =
     $('#family-choice').hidden =
@@ -747,6 +806,7 @@ $('#family-form').onsubmit = (e) => {
 };
 $('#reset').onclick = () => {
   choices = [];
+  extraId = pairKey = null;
   chosenPark = null;
   if (!trying) remember(null);
   $('#visit-state').textContent = '';
@@ -821,6 +881,7 @@ function update() {
   schedule();
   if (order === 'time' || state.live) renderComparison();
   else {
+    renderExtra();
     renderWishes();
     board?.render();
   }
@@ -1162,6 +1223,7 @@ function useRelease({ parks: venues, rank }) {
     first &&
     [
       '#family',
+      '#one-more',
       '#live',
       '#wishes',
       '#planning',
