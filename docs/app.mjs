@@ -1,3 +1,4 @@
+import { familyChoice } from './choice.mjs';
 import { liveCredit, forToday } from './live.mjs';
 import { connectBoard, courseNote, statusChip, liveLine } from './live-view.mjs';
 import { routeRead } from './read.mjs';
@@ -257,7 +258,15 @@ $('#wishes').onclick = async (e) => {
   if (b.id === 'wish-try' || b.id === 'wish-reset')
     $('#wishes [data-wish]:enabled')?.focus({ preventScroll: true });
 };
+let homeDepth = 3;
+function renderHome() {
+  const expanded = $('#family-choice details')?.open;
+  $('#family-choice').innerHTML = familyChoice(comparison, snapshot, homeDepth, broad);
+  const details = $('#family-choice details');
+  if (expanded && details) details.open = true;
+}
 function renderComparison() {
+  renderHome();
   board?.render();
   renderWishes();
   const vote = unanimous(comparison);
@@ -636,13 +645,7 @@ function shareText() {
                 : ' · 운행 미확인')
           : ''),
     ),
-    ...(forToday(state)
-      ? [
-          '오늘 ' +
-            state.live.clock +
-            ' 기준 · ' + liveCredit(current.id),
-        ]
-      : []),
+    ...(forToday(state) ? ['오늘 ' + state.live.clock + ' 기준 · ' + liveCredit(current.id)] : []),
     '예상 일정입니다. 운영·탑승 조건은 방문 당일 현장에서 확인하세요.',
     '출처: GenRank.com ' + snapshot.week + ' 측정 주 ' + snapshot.source,
     '공식 안내 ' + current.park.source,
@@ -652,7 +655,11 @@ function shareText() {
 function familyChange() {
   if (!parks) return;
   const invalid = !$('#family-form').checkValidity();
-  $('#wishes').hidden = $('#comparison').hidden = $('#planning').hidden = invalid;
+  $('#wishes').hidden =
+    $('#comparison').hidden =
+    $('#planning').hidden =
+    $('#family-choice').hidden =
+      invalid;
   if (invalid) {
     board?.render();
     $('.wish-link').href = '#family';
@@ -697,14 +704,46 @@ $('#guardians').onchange = (e) => {
   state.guardians = +e.target.value;
   familyChange();
 };
+function openJourney(id, target, mode = 'family') {
+  if (!$('#family-form').reportValidity()) return;
+  $('#unanimous').checked = false;
+  if (target !== 'our-read') delete state.live;
+  order = mode;
+  document
+    .querySelectorAll('[data-mode]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === order)));
+  setFilter('all');
+  recalculate(id);
+  location.hash = target;
+  $('#' + target).scrollIntoView();
+}
+$('#family-choice').onclick = (e) => {
+  if (e.target.closest('#open-best')) {
+    const best = comparison.winners;
+    if (best.length === 1) openJourney(best[0].id, 'course');
+    else if (best.length)
+      openJourney(timedRows(comparison.byFamily, { ...state, live: null })[0].id, 'comparison', 'time');
+    return;
+  }
+  const button = e.target.closest('[data-limit]');
+  if (button) {
+    homeDepth = personalDepth = Number(button.dataset.limit);
+    renderHome();
+    $('#family-choice [aria-pressed=true]').focus({ preventScroll: true });
+    renderRead();
+  } else if (e.target.closest('a[href="#our-read"]')) {
+    e.preventDefault();
+    personalDepth = homeDepth;
+    openJourney(state.park, 'our-read');
+    $('#our-read details').open = true;
+    $('#our-read details').scrollIntoView({ block: 'center' });
+  }
+};
 $('#family-form').onsubmit = (e) => {
   e.preventDefault();
   if (!comparison) return;
-  recalculate(
-    $('#unanimous').checked ? unanimous(comparison).best?.id : requestPark || comparison.byFamily[0].id,
-  );
-  location.hash = 'comparison';
-  $('#comparison').scrollIntoView();
+  if (!$('#now').hidden) return $('#next-ride [data-next]')?.click();
+  openJourney(requestPark || comparison.byFamily[0].id, 'comparison');
 };
 $('#reset').onclick = () => {
   choices = [];
@@ -717,7 +756,9 @@ $('#reset').onclick = () => {
   setFilter('all');
   setFields();
   $('#unanimous').checked = false;
-  $('#comparison').hidden = $('#planning').hidden = false;
+  $('#comparison').hidden = $('#planning').hidden = $('#family-choice').hidden = false;
+  broad = false;
+  personalDepth = homeDepth = 3;
   $('#delta').value = '5';
   $('#growth').open = false;
   $('#evidence').open = false;
@@ -1052,7 +1093,8 @@ $('#our-read').onclick = (e) => {
     location.hash = target;
     $(target).scrollIntoView();
   } else {
-    personalDepth = Number(b.dataset.depth);
+    personalDepth = homeDepth = Number(b.dataset.depth);
+    renderHome();
     const open = $('#our-read details').open;
     renderRead();
     $('#our-read details').open = open;
@@ -1062,6 +1104,7 @@ $('#our-read').onclick = (e) => {
 $('#our-read').onchange = (e) => {
   if (e.target.id !== 'include-bare') return;
   broad = e.target.checked;
+  renderHome();
   board?.render();
   renderWishes();
   const open = $('#our-read details').open;
@@ -1118,6 +1161,7 @@ function useRelease({ parks: venues, rank }) {
   if (
     first &&
     [
+      '#family',
       '#live',
       '#wishes',
       '#planning',
@@ -1181,6 +1225,7 @@ async function loadData() {
 useRelease(JSON.parse($('#release').textContent));
 board = connectBoard({
   get: () => ({ parks, snapshot, state, comparison, broad, trying }),
+  manual: (id) => openJourney(id, 'planning'),
   onChange: (feed, park, action) => {
     if (feed && (trying || (state.date && state.date !== feed.date))) return;
     if (feed) {

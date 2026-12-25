@@ -4473,3 +4473,239 @@ body:has(#example-note:not([hidden])) :is(#planning, #course, #comparison) {
   #ride-record button { padding: 9px 7px; font-size: 13px; }
   #ride-record li b { width: 100%; }
 }
+
+/* Two starting points share one set of family inputs. */
+.family-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(465px, 1.06fr);
+  grid-template-rows: auto;
+  gap: 4%;
+  padding: 18px 0 46px;
+}
+.family-hero .hero-feature {
+  margin: 0;
+  align-self: center;
+}
+.family-hero h1 {
+  font: 400 clamp(35px,4.28vw,56px)/1.1 Jua, Park, sans-serif;
+  letter-spacing: -.046em;
+}
+.family-hero h1 br {display: block}
+.family-hero em:before {content: none}
+.family-hero .copy p {margin-top: 15px; font-size: clamp(14px,1.36vw,17px)}
+.family-hero .hero-feature .art {
+  order: 1;
+  width: min(96%,440px);
+  margin: 10px auto 0;
+}
+.family-hero .hero-feature .wish-link {
+  order: 2;
+  margin-top: -7px;
+  z-index: 1;
+  background: #fff;
+  padding: 9px 19px;
+  font-size: 15px;
+}
+.family-hero .hero-feature .wish-link:hover {background: #ffedb7}
+.family-hero .eyebrow {margin-bottom: 20px}
+.family-hero .entry {
+  grid-area: ticket;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  scroll-margin-top: 18px;
+}
+#journeys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 6px;
+  gap: 4px;
+  background: var(--ink);
+  border-radius: 20px 20px 0 0;
+}
+#journeys button {
+  color: white;
+  min-height: 56px;
+  border-radius: 15px;
+  font-size: 20px;
+  font-weight: 780;
+}
+#journeys button[aria-pressed="true"] {background: var(--gold);color: var(--ink)}
+#journeys button[aria-pressed="false"]:hover {background: #205846}
+#family-form, #now {padding: 20px 24px}
+#family-form:has(#before[hidden]) {padding-bottom: 0}
+#family .form-head {margin-bottom: 10px;gap: 10px}
+#family .form-head h2 {font-size: 19px}
+#family .fields {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 96px;
+  gap: 12px;
+  align-items: start;
+}
+#family .adult {width: 100%}
+#family .child {grid-template-columns: minmax(147px,1.6fr) minmax(81px,1fr);gap:10px}
+#family .child:has(.remove) {grid-template-columns: minmax(148px,1.6fr) minmax(78px,1fr) 26px;gap:5px}
+#family .stepper, #family select, #family .remove, #now-end {
+  height: 46px;
+  margin-top: 5px;
+  font-size: 17px;
+}
+#family .stepper {padding: 0 4px}
+#family .stepper button {width: 32px;height: 34px;flex: none}
+#family .measure {gap: 0}
+#family .measure input {font-size: 18px; width: 2.6em}
+#family label {font-size: 14px;font-weight: 710}
+#family .fields label .ic {margin-right: 4px}
+#family select {padding: 0 24px 0 10px;background-position: right 6px center}
+#family #privacy {font-size: 13px; margin-top: 9px}
+#before,#now {margin-top: 16px;border-top: 1px dashed #a8baae}
+#before {padding-top: 16px}
+.best-park {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--mint);
+  padding: 14px;
+  border-radius: 15px;
+}
+.best-park .stamp {width: 56px;height: 56px;flex: none}
+.best-park h2, .next-ride h2 {font-size: 24px;line-height: 1.25;margin: 2px 0}
+.best-park .brand-source {font-size: inherit;color: inherit; text-decoration: none;display: inline}
+.best-park .brand-source:hover {text-decoration: underline}
+.best-park .brand-source .ic {width: .65em;height: .65em}
+.best-park p,.best-park small,.next-ride small {font-size: 13px;color: var(--jade);font-weight: 660}
+.best-park strong {font-size: 42px;line-height: 1;white-space: nowrap;margin-left: auto;letter-spacing: -.05em}
+.best-park strong small {font-size: 18px;color: inherit;font-weight: 750}
+.no-choice,.next-empty {background: var(--paper);border-radius: 13px; padding: 16px}
+.no-choice p, .next-empty p {font-size: 15px}
+.choice-proof {margin-top: 15px;font-size: 14px}
+.proof-label, .proof-count, .park-actions {display: flex;align-items: center;justify-content: space-between;gap: 6px}
+.proof-label b {font-size: 16px;font-weight: 780}
+.proof-label a,.choice-proof summary,.queue-source,#now .live-link {font-size: 13px;color: var(--jade);font-weight: 690}
+.depth-keys {display: grid;grid-template-columns: repeat(4,1fr);gap: 6px;margin: 9px 0}
+.depth-keys button {font-size: 14px;min-height: 38px;border-radius: 10px;border: 1px solid var(--line)}
+.depth-keys button:hover {background: #fff3ca}
+.depth-keys button[aria-pressed="true"] {background: var(--ink);color: white}
+.proof-count strong {font-size:16px}
+.answer-dots {display: grid; grid-template-columns: repeat(var(--n),1fr);gap: 3px;margin: 5px 0 9px}
+.answer-dots i {height: 12px; border-radius: 3px;background: #e4e9e4}
+.answer-dots .found {background: #007353}
+.choice-proof details {margin: 6px 0}
+.choice-proof summary {width: fit-content;display: flex;align-items: center;gap: 4px}
+.choice-proof details p {margin-top:6px}
+.choice-proof ul {padding-left: 20px;margin: 6px 0}
+.choice-source {font-size: 13px;color: var(--muted);line-height: 1.5}
+.choice-source a,.queue-source {display: inline-flex;align-items: center;gap: 3px;color: var(--jade);font-weight: 690}
+.park-actions {margin-top: 15px; gap: 10px}
+.park-actions button,#now .primary {min-height: 48px;border-radius: 12px;margin:0;padding: 8px;font-size: 16px;height:auto}
+#find {background: white;border: 1.5px solid var(--ink);color: var(--ink); flex: 1}
+#find:hover {background: var(--mint)}
+#open-best {flex: 1.65}
+#now .live-link {display: block;text-align: center;margin-top: 10px;font-size: 15px}
+.now-fields {display: grid;grid-template-columns: 1.4fr 1fr;gap: 12px}
+.now-fields label {min-width: 0}
+#now-end {display:block;width:100%;min-width:0;border:1px solid #c7d3cc;border-radius:12px;background:white;padding:0 10px;font-weight:700}
+.next-ride,.next-empty,.now-evidence {margin-top: 13px}
+.next-ride {border-radius: 14px;background:var(--mint);padding: 14px 17px}
+#now .primary {width:100%;margin:10px 0 4px}
+#now .queue-source {font-size: 14px}
+.next-empty a,.next-empty button {display:inline-flex;align-items:center;gap:5px;color:var(--jade);font-weight:730;margin-top:10px;font-size:14px}
+.now-evidence {font-size:14px}
+#examples {display:grid;grid-template-columns:1.05fr 1fr;gap:35px;align-items:center;margin-top:36px}
+#examples .extra-examples h2 {font-size:25px}
+#quick {grid-area:auto;scroll-margin:20px}
+@media (max-width: 1060px) and (min-width: 781px) {
+  .family-hero {width: 94%;grid-template-columns:minmax(0,1fr) minmax(407px,1.16fr);gap:2%}
+  .family-hero h1 {font-size:3.95vw}
+  .family-hero .copy p br {display:none}
+  .family-hero .copy p {max-width:28ch; margin-inline:auto}
+  #family-form,#now {padding:16px}
+  #family .fields {grid-template-columns:minmax(0,1fr) 80px;gap:8px}
+  #family .child:has(.remove) {grid-template-columns:minmax(140px,1.5fr) minmax(74px,1fr) 22px;gap:3px}
+  #family .stepper button {width:30px}
+  #family .fields label .ic {display:none}
+}
+@media (max-width: 900px) {
+  #examples {grid-template-columns:1fr;gap: 22px}
+}
+@media (max-width: 780px) {
+  .family-hero {display:grid;grid-template-areas:'feature' 'ticket' 'choose';grid-template-columns: 1fr;gap:14px;padding:8px 0 24px}
+  .family-hero .hero-feature {display:grid;grid-template-areas:'brow art' 'headline art' 'tag tag' 'last last';grid-template-columns: 1fr 34%;align-items:center;grid-area:feature;align-self:center}
+  .family-hero .hero-feature .copy {display:contents}
+  .family-hero .hero-feature .art {width:105%;margin:0;justify-self:end}
+  .family-hero .hero-feature .wish-link {grid-column: 1/-1;grid-row: 5; margin:8px auto 0;box-shadow:none;font-size:13px;border:0;padding:3px;background:none;color:var(--jade);text-decoration:underline}
+  .family-hero h1 {font-size:clamp(24px,6.75vw,36px);text-align:left;line-height:1.13}
+  .family-hero .eyebrow {font-size:12px;gap:5px;justify-content:flex-start;margin:0 0 3px}
+  .family-hero .eyebrow a {padding:3px;font-size:12px;background:none;white-space:nowrap}
+  .family-hero .eyebrow > .ic {display:none}
+  .family-hero .copy p {margin-top:8px;font-size:14px;line-height:1.4}
+  #family-form,#now {padding:14px 15px}
+  #family .form-head h2 {font-size:17px}
+  #family .form-head {margin-bottom:7px}
+  #family .fields {grid-template-columns: 1fr 74px;gap:7px}
+  #family .child {grid-template-columns:minmax(132px,1fr) 72px;gap:7px}
+  #family .fields label .ic {display:none}
+  #family .fields:has(.remove) {display:flex;flex-wrap:wrap}
+  #family .fields:has(.remove) .adult {display:flex;align-items:center;width:100%;justify-content:space-between}
+  #family .fields:has(.remove) #guardians {width:105px}
+  #family .child:has(.remove) {grid-template-columns: minmax(132px,1fr) 78px 24px;gap:6px}
+  #family .stepper button {width: 28px;height:34px}
+  #family .measure input {font-size:16px;width:2.45em}
+  #family .measure span {font-size:12px}
+  #family .stepper,#family select,#family .remove,#now-end {height:42px;font-size:16px}
+  #family select {padding-left:7px;padding-right:18px;background-position:right 4px center}
+  #family #privacy {font-size:12px;margin-top:7px}
+  #journeys {padding:4px;border-radius:15px 15px 0 0}
+  #journeys button {font-size:17px;min-height:47px;border-radius:12px}
+  #before,#now {margin-top:12px;padding-top:12px}
+  .best-park {padding:11px;gap:8px}
+  .best-park .stamp {width:42px;height:42px}
+  .best-park h2 {font-size:20px}
+  .best-park strong {font-size:35px}
+  .best-park p,.best-park small {font-size:12px}
+  .choice-proof {margin-top:11px}
+  .proof-label b {font-size:15px}
+  .choice-source {font-size:12px}
+  .park-actions {margin-top:10px}
+  .park-actions button {font-size:15px}
+}
+@media(max-width:370px) {
+  #family-form,#now {padding:12px 10px}
+  #family .fields {grid-template-columns: 1fr 62px;gap:5px}
+  #family .child {grid-template-columns:minmax(121px,1fr) 64px;gap:5px}
+  #family .stepper button {width:24px}
+  #family .fields label {font-size:13px}
+  #journeys button {font-size:15px}
+  .best-park .stamp {width:34px;height:34px}
+  .best-park {gap:5px;padding:9px}
+  .best-park strong {font-size:30px}
+  .best-park p {font-size:11px}
+  .depth-keys button {font-size:13px}
+  .proof-label b {font-size:14px}
+  .park-actions button {font-size:14px}
+  .family-hero h1 {font-size:6.8vw}
+  .family-hero .eyebrow {font-size:11px}
+  .family-hero .eyebrow a {font-size:11px}
+  .family-hero .copy p {font-size:13px}
+}
+.best-park h2 {display:flex; flex-wrap:wrap; gap:3px 12px}
+.best-park .brand-source {white-space:nowrap}
+.best-park h2:has(a+a) {font-size:19px}
+#family .measure input {width:2.9em}
+#family .choice-proof {padding-top:12px;border-top:1px dashed #b4c9c0}
+#family .choice-proof details {font-size:14px;line-height:1.6}
+#family .choice-proof details ul {padding-left: 17px}
+@media(max-width:780px) {
+  .family-hero .hero-feature .art {width:95%}
+  .family-hero h1 {font-size:min(6.54vw,35px)}
+  .family-hero .copy p {font-size:clamp(12px,3.55vw,15px)}
+  #family .choice-proof {padding-top:10px}
+  #family .measure input {width:2.75em}
+  .best-park h2:has(a+a) {font-size:16px}
+  .now-fields {grid-template-columns: 1fr minmax(122px,40%);gap:8px}
+  #now-end {padding: 0 6px}
+}
+@media(max-width:380px) {
+  #family .measure input {width:2.7em}
+  #family .measure span {font-size:11px}
+}

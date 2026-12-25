@@ -1,3 +1,4 @@
+import { parkNow } from './choice.mjs';
 import {
   currentFeed,
   forToday,
@@ -112,7 +113,7 @@ export function liveLine(item, live, d) {
 }
 
 // Only the relay sees provider traffic. Never send a draft, visit or family to it.
-export function connectBoard({ get, onChange }) {
+export function connectBoard({ get, onChange, manual }) {
   const $ = (s) => document.querySelector(s);
   let data,
     selected = 'everland',
@@ -121,6 +122,8 @@ export function connectBoard({ get, onChange }) {
     lastFetch = 0,
     lastCheck = '',
     visible = false;
+  const onSite = () => !$('#now').hidden;
+  const confirmed = () => currentFeed(data, get().parks, Date.now(), true);
   const feedNow = () => currentFeed(data, get().parks, Date.now(), !$('#include-unknown').checked);
   function render(all = false) {
     const { state, parks, comparison, snapshot, broad, trying } = get();
@@ -137,6 +140,12 @@ export function connectBoard({ get, onChange }) {
         : !valid
           ? '가족 정보를 먼저 확인해 주세요.'
           : '';
+    if (onSite()) {
+      if (document.activeElement !== $('#now-end')) $('#now-end').value = state.end;
+      $('#now-end').disabled = !ready;
+      const entry = comparison.byFamily.find((e) => e.id === selected);
+      $('#next-ride').innerHTML = parkNow(entry, state, confirmed(), snapshot, broad, blocked, busy);
+    }
     $('#live-time').textContent = feed.date + ' · ' + feed.clock + ' 한국 시간';
     const open = Object.values(feed.parks).some((p) => p.open > 0);
     $('#live-apply').disabled = !active && (!ready || !some || (!open && feed.only));
@@ -241,11 +250,53 @@ export function connectBoard({ get, onChange }) {
       document.getElementById(button.getAttribute('aria-controls')).hidden = button !== choice;
     }
   });
+  function chooseStep(now) {
+    $('#before').hidden = now;
+    $('#now').hidden = !now;
+    for (const b of document.querySelectorAll('[data-trip]'))
+      b.setAttribute('aria-pressed', String((b.dataset.trip === 'now') === now));
+    if (now) {
+      $('#now-park').value = selected;
+      render(true);
+      tick();
+    }
+  }
+  $('#journeys').onclick = (e) => {
+    const button = e.target.closest('[data-trip]');
+    if (!button) return;
+    const now = button.dataset.trip === 'now';
+    chooseStep(now);
+    history.replaceState(null, '', now ? '#now' : '#family');
+    if ($('#family').getBoundingClientRect().bottom > innerHeight)
+      $('#family').scrollIntoView({ block: 'start' });
+  };
+  $('#now-park').onchange = (e) => {
+    selected = e.target.value;
+    render(true);
+  };
+  $('#now-end').onchange = (e) => {
+    $('#live-end').value = e.target.value;
+    $('#live-end').dispatchEvent(new Event('change'));
+  };
+  $('#next-ride').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-reload')) return load();
+    if (b.dataset.manual) return manual(b.dataset.manual);
+    if (b.dataset.next) {
+      const live = confirmed();
+      if (live.parks[selected]?.open && live.clock < get().state.end) {
+        $('#include-unknown').checked = false;
+        onChange(live, selected, 'course');
+      } else synchronize(true);
+    }
+  };
   $('#live-retry').onclick = load;
   $('#live-parks').onclick = (e) => {
     const b = e.target.closest('[data-board]');
     if (!b) return;
     selected = b.dataset.board;
+    $('#now-park').value = selected;
     render(true);
     $('[data-board][aria-pressed=true]').focus({ preventScroll: true });
     const list = $('#live-detail details');
@@ -267,7 +318,7 @@ export function connectBoard({ get, onChange }) {
   };
   function tick() {
     if (document.hidden) return;
-    if ((visible || get().state.live) && Date.now() - lastFetch >= 300000) load();
+    if ((visible || onSite() || get().state.live) && Date.now() - lastFetch >= 300000) load();
     synchronize();
   }
   const observer = new IntersectionObserver(
@@ -282,5 +333,13 @@ export function connectBoard({ get, onChange }) {
   window.addEventListener('pageshow', tick);
   setInterval(tick, 15000);
   render(true);
+  function openJourneyHash() {
+    if (location.hash === '#now' || location.hash === '#family') {
+      chooseStep(location.hash === '#now');
+      $('#family').scrollIntoView({ block: 'start' });
+    }
+  }
+  window.addEventListener('hashchange', openJourneyHash);
+  openJourneyHash();
   return { render, load };
 }

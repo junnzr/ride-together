@@ -2,30 +2,39 @@
   <aside class="load-note" id="load-note" hidden><div class="wrap"><span id="data-state" role="status" aria-live="polite"></span><button id="retry" hidden>{{reset}} 다시 시도</button></div></aside>
   <div id="example-note" hidden>예시 일정 · 내 기록은 그대로예요. <a href="./#family">내 플래너로 돌아가기 →</a></div>
   <div class="intro">
-    <section class="wrap hero" aria-label="놀이공원 플래너">
+    <section class="wrap hero family-hero" aria-label="가족 놀이공원 플래너">
       <div class="hero-feature">
-      <div class="copy">
-        <div class="eyebrow">{{ticket}} 가족 플래너 <a class="live-link" href="#live"><i></i> 지금 운행 정보</a><a href="demo/">{{play}} 70초 시연</a></div>
-        <h1>아빠, 나도<br><em>탈 수 있어?</em><svg viewBox="0 0 70 64" class="rays" aria-hidden="true"><path d="m10 34 8-24m9 32 23-23M37 54l22-4" stroke="#ffb31b" stroke-width="7" stroke-linecap="round" fill="none"/></svg></h1>
-        <p>AI 추천에 우리 아이가 좋아할 공원도 있을까요?<br>아이 키에 맞춰 공원 {{parkCount}}곳의 놀이기구 {{rideCount}}개를 비교해요.</p>
-        <a class="one-link" href="turn/#one-cm">키가 1cm 크면 어느 공원이 유리할까요? {{arrow}}</a>
-        <a class="return-link" href="#memory" hidden id="last-link"></a>
-      </div>
-      <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
-      <a class="wish-link" href="#wishes">{{ticket}} 아이가 직접 고르기 {{arrow}}</a>
-      </div>
-      <section id="quick" aria-label="아이 키와 AI 추천 순서로 하루 코스 비교">{{opening}}</section>
-    </section>
-    <section class="wrap entry" id="family" aria-label="가족 정보 입력">
-      <form id="family-form">
-        <div class="form-head"><h2>우리 가족 정보</h2><button id="add" type="button" class="add">{{plus}} 아이 추가</button><span class="grow"></span><button id="reset" type="button" class="plain">{{reset}} 초기화</button></div>
-        <div class="fields">
-          <div id="children"></div>
-          <label class="adult">{{people}} 보호자 수<select id="guardians" aria-label="보호자 수"><option value="0">0명</option><option selected value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select></label>
-          <button type="submit" class="primary" id="find">놀이공원 비교하기 {{arrow}}</button>
+        <div class="copy">
+          <div class="eyebrow">{{ticket}} 가족 놀이공원 플래너 <a href="demo/">{{play}} 70초 시연</a></div>
+          <h1>우리 아이, 어디서<br><em>가장 많이 탈 수 있을까?</em></h1>
+          <p>아이 키와 나이로 공원 {{parkCount}}곳의 놀이기구 {{rideCount}}개를 비교해요.<br>공원에선 대기시간을 보고 다음 코스를 골라요.</p>
+          <a class="return-link" href="#memory" hidden id="last-link"></a>
         </div>
-        <p id="privacy">105cm는 예시예요. 가족 정보는 이 기기에만 저장해요.</p>
-      </form>
+        <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
+        <a class="wish-link" href="#wishes">{{ticket}} 아이가 직접 고르기 {{arrow}}</a>
+      </div>
+      <section class="entry" id="family" aria-label="가족 정보 입력">
+        <div id="journeys" role="group" aria-label="놀이공원 방문 단계">
+          <button type="button" data-trip="plan" aria-controls="before" aria-pressed="true">{{pin}} 어디로 갈까?</button>
+          <button type="button" data-trip="now" aria-controls="now" aria-pressed="false">{{clock}} 지금 뭐 탈까?</button>
+        </div>
+        <form id="family-form">
+          <div class="form-head"><h2>우리 가족</h2><button id="add" type="button" class="add">{{plus}} 아이 추가</button><span class="grow"></span><button id="reset" type="button" class="plain">{{reset}} 초기화</button></div>
+          <div class="fields">
+            <div id="children"></div>
+            <label class="adult">{{people}} 보호자 수<select id="guardians" aria-label="보호자 수"><option value="0">0명</option><option selected value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select></label>
+          </div>
+          <p id="privacy" role="status">105cm는 예시예요. 가족 정보는 이 기기에만 저장해요.</p>
+          <section id="before" aria-label="가족 맞춤 공원">
+            <div id="family-choice" aria-live="polite">{{familyChoice}}</div>
+          </section>
+        </form>
+        <section id="now" hidden aria-label="현재 공원에서 다음 놀이기구 찾기">
+          <div class="now-fields"><label>지금 있는 공원<select id="now-park">{{nowOptions}}</select></label><label>퇴장 예정<input id="now-end" type="time" value="17:30"></label></div>
+          <div id="next-ride" aria-live="polite"></div>
+          <a href="#live" class="live-link"><i></i> 공원별 운행 정보와 대기시간 {{arrow}}</a>
+        </section>
+      </section>
     </section>
   </div>
   <section class="wrap" id="live" data-url="{{liveEndpoint}}" aria-labelledby="live-title">
@@ -88,7 +97,14 @@
     <section id="our-read" aria-label="가족 조건으로 AI 답변 다시 보기">{{replay}}</section>
     <div id="personal-turn" hidden></div>
     <p id="ticket-error" role="status"></p>
-    <aside class="alias-proof" id="alias-proof">{{proof}}</aside>
+    <div id="examples">
+      <section id="quick" aria-label="아이 키와 AI 추천 순서로 하루 코스 비교">{{opening}}</section>
+      <div class="extra-examples">
+        <h2>키가 1cm 크면 달라질까요?</h2>
+        <a class="one-link" href="turn/#one-cm">109cm와 110cm 비교하기 {{arrow}}</a>
+        <aside class="alias-proof" id="alias-proof">{{proof}}</aside>
+      </div>
+    </div>
     <a class="turn-link" href="turn/">{{ruler}} 80~150cm 키별 일정 비교 {{arrow}}</a>
     <details id="evidence"><summary>AI 답변은 어떻게 집계했나요? {{down}}</summary><div id="evidence-body"></div></details>
     <div class="source-bar"><span id="credit">{{credit}}</span><button class="plain" id="refresh">{{reset}} 자료 새로고침</button></div>

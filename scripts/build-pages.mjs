@@ -1,3 +1,4 @@
+import { familyChoice } from '../docs/choice.mjs';
 import { queueExample } from './queue-example.mjs';
 import { routeRead, methods } from '../docs/read.mjs';
 import { wishButtons } from '../docs/wishes.mjs';
@@ -82,7 +83,8 @@ const release =
   JSON.stringify({ parks, rank }).replaceAll('<', '\\u003c') +
   '</script>';
 const turnTitle = storyHeading(parks, rank);
-const cloudRelay = 'https://script.google.com/macros/s/AKfycbzOGf6SzvhbgosVHyrU1pqnoD_hUTbXTemPF0Q4E8h13USQixk6zsTJWa3lUwGc0_W7VQ/exec';
+const cloudRelay =
+  'https://script.google.com/macros/s/AKfycbzOGf6SzvhbgosVHyrU1pqnoD_hUTbXTemPF0Q4E8h13USQixk6zsTJWa3lUwGc0_W7VQ/exec';
 const liveEndpoint = process.env.LIVE_API_URL || cloudRelay;
 if (
   liveEndpoint !== cloudRelay &&
@@ -97,6 +99,17 @@ const values = {
   rideCount: parks.reduce((n, p) => n + p.rides.length, 0),
   parkCount: parks.length,
   replay: routeRead(rank, example.byFamily, 3, false, false),
+  familyChoice: familyChoice(example, rank),
+  nowOptions: parks
+    .map(
+      (p) =>
+        '<option value="' +
+        esc(p.id) +
+        '">' +
+        esc(p.shortName || p.name.replace('레고랜드 코리아', '레고랜드')) +
+        '</option>',
+    )
+    .join(''),
   opening: opening(parks, rank),
   proof: proof(example, rank, true),
   release,
@@ -107,8 +120,8 @@ const values = {
 };
 page(
   '',
-  '아빠, 나도 탈 수 있어?',
-  '에버랜드·레고랜드·서울랜드·롯데월드 어드벤처·경주월드에서 아이가 고른 놀이기구와 탑승 조건을 비교하고 하루 코스를 만들어요.',
+  '우리 아이, 어디서 가장 많이 탈 수 있을까?',
+  '아이 키와 나이로 놀이공원 5곳의 탑승 후보와 GenRank의 AI 추천을 비교하고, 지금 있는 공원의 운행 정보와 대기시간에 맞춰 남은 코스를 짜 보세요.',
   fs.readFileSync('src/home.html', 'utf8').replace(/\{\{(\w+)\}\}/g, (_, n) => values[n] ?? icon(n)),
 );
 page(
@@ -181,9 +194,9 @@ page(
   '같이타 서비스 시연 영상',
   '아이가 고른 물놀이와 기차를 모두 즐길 수 있는 놀이공원을 AI 추천 답변 26개에서 찾고 하루 일정을 만드는 과정과 실제 대기시간을 반영하는 70초 시연입니다.',
   `<main class="wrap detail film">
-  <h1>아빠, 나도 탈 수 있어?</h1>
+  <h1>우리 아이, 어디서 가장 많이 탈 수 있을까?</h1>
   <p>70초 · 한국어 자막 · 무음</p>
-  <p>아이가 물놀이와 기차를 골랐어요. 두 가지를 모두 즐길 수 있는 공원이 AI 추천에 몇 번째로 나오는지 확인하고, 가족 티켓과 하루 코스를 만들어 봅니다. <a href="../#wishes">직접 고르기</a></p>
+  <p>아이 키에 맞는 공원이 AI 추천에 몇 번째로 나오는지 확인하고, 아이가 고른 물놀이와 기차로 하루 코스를 짜요. 공원에 도착하면 대기시간을 보고 다음 놀이기구를 골라요. <a href="../#wishes">직접 고르기</a></p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 가족 놀이공원 비교와 일정 만들기 시연" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
     <a href="ride-together.mp4">MP4 시연 영상 열기</a>
@@ -197,9 +210,9 @@ page(
   <p>물놀이와 기차를 고르면 경주월드와 레고랜드에서 두 가지를 모두 일정에 담을 수 있어요. 두 공원 중 한 곳 이상이 나온 답변은 처음 세 곳까지 14개, 네 곳까지 23개예요. <a href="../questions/domestic-parks/">집계 방법 보기</a></p>
   <p>경주월드에서 오전 10시부터 하나에 35분씩 잡으면 급류타기 다음에 가족열차를 타요. 두 시설 모두 보호자와 함께 타는 조건이에요. 티켓에는 아이 키와 나이가 들어가지 않아요. 현장에서 운휴를 확인했다면 ‘오늘 못 타요’를 눌러 코스를 다시 짜세요.</p>
   <h2>휴대전화에서 바로 해 보기</h2>
-  <p>아래 화면을 선택하면 해당 기능을 바로 열 수 있어요. 2분 더 놀기 예시는 대기와 탑승 시간을 하나에 20분씩 잡았어요.</p>
+  <p><a href="../#family">어디로 갈까?</a>에서 가족 조건을 바꾸거나 <a href="../#now">지금 뭐 탈까?</a>에서 방문 중인 공원과 퇴장 시각을 골라 보세요. 2분 더 놀기 예시는 대기와 탑승 시간을 하나에 20분씩 잡았어요.</p>
   <div class="phone-guide">
-  <a href="../#quick"><img alt="처음 세 곳 안에 레고랜드가 등장한 답변 수" width="390" height="844" loading="lazy" src="start-390.png">네 번째 추천까지 보기</a>
+  <a href="../#family"><img alt="처음 세 곳 안에 레고랜드가 등장한 답변 수" width="390" height="844" loading="lazy" src="start-390.png">네 번째 추천까지 보기</a>
   <a href="../?sample=long#course"><img alt="2분 늘린 뒤 파이어 아카데미까지 15개" width="390" height="844" loading="lazy" src="shift-390.png">15개 코스 열기</a>
   <a href="../#wishes"><img alt="아이의 선택에 맞춘 경주월드 일정" width="390" height="844" loading="lazy" src="wishes-390.png">물놀이와 기차 고르기</a>
   </div>
