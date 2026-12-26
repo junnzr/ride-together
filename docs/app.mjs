@@ -1,3 +1,5 @@
+import { refreshRelease } from './load-release.mjs';
+import { backupOptions, backupSelection, backupPanel, ticketLink } from './backup.mjs';
 import { chooseExample, extraPark, extraPanel, extraLink } from './extra-park.mjs';
 import { familyChoice } from './choice.mjs';
 import { liveCredit, forToday } from './live.mjs';
@@ -108,6 +110,14 @@ function restore() {
         Object.entries(saved.progress || {}).filter(([key]) => d.done.includes(key)),
       );
       state.drafts[p.id] = d;
+    }
+    if (
+      typeof old.backup?.pair === 'string' &&
+      parks.some((p) => p.id === old.backup.park && state.drafts[p.id]?.priority?.length)
+    ) {
+      preferredPair = old.backup.pair;
+      preferredPark = old.backup.park;
+      state.backup = { pair: preferredPair, park: preferredPark };
     }
     preview = old.preview === true;
   } catch {
@@ -271,10 +281,56 @@ function paintExtra() {
   panel.hidden = !extra;
   if (expanded && $('.pair-math')) $('.pair-math').open = true;
 }
+let backups = [],
+  routeChoice = {},
+  preferredPair,
+  preferredPark,
+  rehearsal = -1;
+function paintBackup() {
+  const panel = $('#backup');
+  const expanded = $('.backup-proof')?.open;
+  routeChoice = backupSelection(backups, preferredPair, preferredPark, rehearsal);
+  panel.innerHTML = backupPanel(backups, routeChoice, snapshot, state, preview || trying, broad);
+  if (expanded && $('.backup-proof')) $('.backup-proof').open = true;
+}
+$('#backup').onchange = (e) => {
+  if (!routeChoice.option) return;
+  if (e.target.id === 'backup-pair') {
+    preferredPair = e.target.value;
+    preferredPark = null;
+  } else if (e.target.id === 'backup-park') {
+    preferredPair = routeChoice.option.key;
+    preferredPark = e.target.value;
+  } else return;
+  rehearsal = -1;
+  paintBackup();
+  $('#' + e.target.id)?.focus({ preventScroll: true });
+};
+$('#backup').onclick = (e) => {
+  const button = e.target.closest('button');
+  if (!button || !routeChoice.option) return;
+  if (button.hasAttribute('data-swap')) {
+    const index = Number(button.dataset.swap);
+    rehearsal = routeChoice.which === index ? -1 : index;
+    paintBackup();
+    $('#backup [data-swap="' + index + '"]')?.focus({ preventScroll: true });
+  } else if (button.id === 'backup-open') {
+    choices = routeChoice.option.pair.map((w) => w.id);
+    chosenPark = routeChoice.selected.id;
+    preferredPair = routeChoice.option.key;
+    preferredPark = chosenPark;
+    state.backup = { pair: preferredPair, park: preferredPark };
+    openPick(routeChoice.selected);
+  }
+};
 function renderExtra() {
   extra = extraPark(comparison.byFamily, state, snapshot, broad, homeDepth);
+  $('#extra-link').hidden = !extra?.possible;
   $('#extra-link').innerHTML = extraLink(extra);
   paintExtra();
+  backups = backupOptions(extra, state, snapshot);
+  rehearsal = -1;
+  paintBackup();
   const d = state.drafts[state.park];
   const last = parks.find((p) => p.id === state.park);
   const resume = $('#continue-park');
@@ -601,6 +657,13 @@ function schedule() {
       );
   }
   p.parkId = current.id;
+  $('#course-links').innerHTML =
+    ticketLink(current) +
+    '<a href="' +
+    esc(current.park.calendar || current.park.official) +
+    '" target="_blank" rel="noopener noreferrer">운영 안내 ' +
+    icon('link') +
+    '</a>';
   $('#course-live').innerHTML = courseNote(current.park, state, p, updates);
   $('#slot-note').textContent = live
     ? '대기시간에 탑승·승하차 10분을 더해요. 대기시간이 없으면 설정 시간을 써요. 구역 이동은 15분이에요.'
@@ -720,6 +783,9 @@ function familyChange() {
     $('#family-choice').hidden =
       invalid;
   if (invalid) {
+    $('#continue-park').hidden = true;
+    $('#backup').innerHTML = '<p class="backup-empty">아이 키를 확인하면 코스를 다시 찾아 드려요.</p>';
+    routeChoice = {};
     board?.render();
     $('.wish-link').href = '#family';
     $('#privacy').textContent = '아이 키를 40~220cm 범위에서 소수점 한 자리까지 입력해 주세요.';
@@ -801,11 +867,13 @@ $('#family-choice').onclick = (e) => {
 $('#family-form').onsubmit = (e) => {
   e.preventDefault();
   if (!comparison) return;
+  if (!$('#backup').hidden) return $('#backup-open')?.focus();
   if (!$('#now').hidden) return $('#next-ride [data-next]')?.click();
   openJourney(requestPark || comparison.byFamily[0].id, 'comparison');
 };
 $('#reset').onclick = () => {
   choices = [];
+  preferredPair = preferredPark = null;
   extraId = pairKey = null;
   chosenPark = null;
   if (!trying) remember(null);
@@ -1242,43 +1310,9 @@ function useRelease({ parks: venues, rank }) {
 async function loadData() {
   if ($('#refresh').disabled) return;
   $('#refresh').disabled = true;
-  const abort = new AbortController();
-  const timeout = setTimeout(() => abort.abort(), 15000);
-  const cached = () => '마지막으로 확인한 ' + snapshot.week + ' 주간 자료로 계속 계산해요.';
-  notice('새 자료가 있는지 확인하고 있어요.');
-  const slow = setTimeout(() => notice('연결이 느려요. ' + cached()), 2500);
   try {
-    const [pd, gr] = await Promise.all(
-      ['parks', 'genrank'].map(async (name) => {
-        const response = await fetch('./data/' + name + '.json', { cache: 'no-cache', signal: abort.signal });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      }),
-    );
-    if (!pd?.parks?.length || !gr?.parks?.length) throw new Error('empty');
-    validateSnapshot(gr);
-    if (gr.week < snapshot.week) throw new Error('stale');
-    // A changed ride list may be from a different release. Never mix formats.
-    if (JSON.stringify(pd.parks) !== JSON.stringify(parks)) throw new Error('mismatch');
-    if (JSON.stringify(gr) !== JSON.stringify(snapshot)) useRelease({ parks: pd.parks, rank: gr });
-    notice('');
-  } catch (error) {
-    const why = abort.signal.aborted
-      ? '15초 동안 응답이 없었어요.'
-      : error.message === 'empty'
-        ? '공원 정보나 AI 답변 목록이 비어 있어요.'
-        : error.message === 'stale'
-          ? '이전 주 자료가 도착했어요.'
-          : error.message === 'mismatch'
-            ? '시설 자료가 바뀌었어요. 페이지를 새로 열어 주세요.'
-            : error.message.startsWith('HTTP ')
-              ? '자료를 불러오지 못했어요(' + error.message + ').'
-              : '자료를 읽지 못했어요. 잠시 후 다시 시도해 주세요.';
-    notice(why + ' ' + cached(), true);
+    await refreshRelease({ parks, snapshot, notice, useRelease });
   } finally {
-    clearTimeout(timeout);
-    clearTimeout(slow);
-    abort.abort();
     $('#refresh').disabled = false;
   }
 }

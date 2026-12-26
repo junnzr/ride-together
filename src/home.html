@@ -6,8 +6,8 @@
       <div class="hero-feature">
         <div class="copy">
           <div class="eyebrow">{{ticket}} 가족 놀이공원 플래너 <a href="demo/">{{play}} 70초 시연</a></div>
-          <h1>우리 아이, 어디서<br><em>가장 많이 탈 수 있을까?</em></h1>
-          <p>아이 키와 나이로 놀이공원 {{parkCount}}곳, 놀이기구 {{rideCount}}개를 비교해요.</p>
+          <h1>놀이기구가 쉬어도<br><em>둘 다 탈 수 있을까?</em></h1>
+          <p>아이 키와 나이에 맞춰 놀이공원 {{parkCount}}곳에서 대체 코스를 찾아요.</p>
           <a class="return-link" href="#memory" hidden id="last-link"></a>
         </div>
         <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
@@ -15,18 +15,20 @@
       </div>
       <section class="entry" id="family" aria-label="가족 정보 입력">
         <div id="journeys" role="group" aria-label="놀이공원 방문 단계">
-          <button type="button" data-trip="plan" aria-controls="before" aria-pressed="true">{{pin}} 어디로 갈까?</button>
-          <button type="button" data-trip="now" aria-controls="now" aria-pressed="false">{{clock}} 지금 뭐 탈까?</button>
+          <button type="button" data-trip="backup" aria-controls="backup" aria-pressed="true">{{ticket}} 운휴 대비</button>
+          <button type="button" data-trip="plan" aria-controls="before" aria-pressed="false">{{pin}} 공원 비교</button>
+          <button type="button" data-trip="now" aria-controls="now" aria-pressed="false">{{clock}} 지금 타기</button>
         </div>
         <div id="continue-park" hidden></div>
+        <section id="backup" aria-label="두 가지를 모두 타는 대체 코스">{{backup}}</section>
         <form id="family-form">
-          <div class="form-head"><h2>우리 가족</h2><button id="add" type="button" class="add">{{plus}} 아이 추가</button><span class="grow"></span><button id="reset" type="button" class="plain">{{reset}} 초기화</button></div>
+          <div class="form-head" id="family-editor"><h2>우리 가족</h2><button id="add" type="button" class="add">{{plus}} 아이 추가</button><span class="grow"></span><button id="reset" type="button" class="plain">{{reset}} 초기화</button></div>
           <div class="fields">
             <div id="children"></div>
             <label class="adult">{{people}} 보호자 수<select id="guardians" aria-label="보호자 수"><option value="0">0명</option><option selected value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select></label>
           </div>
           <p id="privacy" role="status">105cm는 예시예요. 가족 정보는 이 기기에만 저장해요.</p>
-          <section id="before" aria-label="가족 맞춤 공원">
+          <section id="before" aria-label="가족 맞춤 공원" hidden>
             <div id="family-choice" aria-live="polite">{{familyChoice}}</div>
             <div id="extra-link">{{extraLink}}</div>
           </section>
@@ -156,6 +158,7 @@
             <label>입장 예정<input id="start" type="time" value="10:00"></label>
             <label>퇴장 예정<input id="end" type="time" value="17:30"></label>
           </div>
+          <div id="course-links"></div>
           <div id="course-live" role="status"></div>
           <p class="fine" id="slot-note">놀이기구 한 곳당 대기·탑승 시간을 정해 주세요. 구역을 옮길 때는 15분을 더해요.</p>
           <div class="calendar-box"><button type="button" class="small" id="calendar">{{cal}} 내 캘린더에 담기</button><p id="calendar-hint" role="status">방문일을 고르면 캘린더 파일(.ics)을 받을 수 있어요.</p></div>

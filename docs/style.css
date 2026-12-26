@@ -4854,3 +4854,117 @@ body:has(#example-note:not([hidden])) :is(#planning, #course, #comparison) {
   .best-park:has(h2 a+a)>.stamp {display:none}
   #family .rank-fold>summary {font-size:12px}
 }
+
+/* A child's two picks on one park ticket. */
+#journeys {grid-template-columns:repeat(3,minmax(0,1fr))}
+#journeys button {font-size:17px;min-height:49px}
+#backup {padding:14px 22px 0}
+#backup:not([hidden])+#family-form {padding-top:14px;padding-bottom:16px}
+#backup:not([hidden])+#family-form #family-editor {border-top:1px dashed #a8baae;padding-top:12px}
+#family-editor {scroll-margin-top:35vh}
+.backup-settings {color:var(--muted);font-size:14px}
+.backup-settings a {display:block;text-decoration:none}
+.backup-settings u {margin-left:4px;color:var(--jade);font-weight:750;text-underline-offset:3px}
+.backup-empty {padding:14px 0}
+.backup-empty h2 {font-size:20px}
+.backup-empty p {margin:6px 0}
+.backup-pair {display:flex;align-items:center;gap:5px;margin:9px 0 12px}
+.backup-pair svg {width:43px;height:43px;padding:4px;border-radius:13px;flex:none}
+#family #backup-pair {flex:1;width:0;font-size:19px;font-weight:800;letter-spacing:-.04em;margin:0 0 0 5px;height:44px}
+.standby {position:relative;border-radius:16px;background:var(--paper);border:1px solid #e9d7ae;overflow:hidden}
+.standby-head {display:flex;gap:10px;align-items:center;padding:11px 15px;background:#ffedba;border-bottom:1px dashed #b69b59}
+.standby-head .stamp {width:44px;height:44px;flex:none}
+.standby-head h2 {font-size:23px;line-height:1.2}
+.standby-head h2 a {color:var(--ink);font-size:inherit;text-decoration:none}
+.standby-head h2 a:hover {text-decoration:underline}
+.standby-head h2 .ic,.book-park .ic {width:.75em;height:.75em}
+.standby-head p {font-size:14px;font-weight:640;margin-top:1px}
+#family .change-park {position:relative;display:flex;align-items:center;justify-content:center;gap:2px;margin-left:auto;flex:none;border-radius:20px;background:#fffaf0;padding:7px 11px;font-weight:700}
+#family .change-park:focus-within {outline:3px solid var(--jade)}
+#family .change-park select {position:absolute;width:100%;height:100%;inset:0;opacity:0;margin:0}
+.standby-rides {padding:2px 15px 0}
+.standby-item {display:grid;grid-template-columns:3.9em 1fr auto;align-items:center;gap:5px;padding:10px 0}
+.standby-item+.standby-item {border-top:1px solid #ebdec7}
+.standby-item time {font-size:16px;font-weight:790;font-variant-numeric:tabular-nums}
+.standby-item b,.standby-item small {display:block;line-height:1.4}
+.standby-item b {font-size:17px;font-weight:800}
+.standby-item small {font-size:13px;color:#50665d}
+.standby-item button {border:1.4px solid var(--ink);font-size:15px;border-radius:12px;background:white;color:var(--ink);min-width:77px;min-height:41px;box-shadow:0 2px 0 var(--ink);padding:0 7px}
+.standby-item button:hover {background:var(--gold)}
+.standby-item.swapped button {background:var(--ink);color:white}
+.standby-item.swapped b {color:#ac340e}
+.standby-hint {padding:1px 12px 12px;text-align:center;color:var(--jade);font-size:14px;font-weight:640}
+.backup-actions,#course-links {display:flex;gap:15px;align-items:center;margin-top:12px;justify-content:space-between}
+#backup-open {margin:0;flex:1;border-radius:12px;padding:8px;font-size:16px;height:46px}
+.book-park,#course-links a {font-weight:720;color:var(--jade);font-size:15px;padding:8px 3px}
+#course-links {margin:7px 0 0;flex-wrap:wrap;gap:4px}
+.backup-evidence {display:flex;flex-direction:column;margin-top:11px}
+.standby-metric {display:flex;gap:12px;align-items:center;font-size:15px}
+.standby-metric b {font-weight:810;color:var(--jade);font-size:18px}
+.standby-metric span:last-child b {color:#ab390e}
+.backup-proof summary {display:flex;align-items:center;gap:4px;font-weight:710;font-size:14px}
+.backup-proof summary>.ic {margin-left:auto}
+.backup-proof[open] summary>.ic {transform:rotate(180deg)}
+.backup-proof p,.backup-proof table {margin:9px 0;font-size:14px}
+.backup-proof table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:center}
+.backup-proof th,.backup-proof td {padding:5px 2px;border-bottom:1px solid var(--line)}
+.backup-proof thead {background:var(--mint)}
+.backup-evidence .choice-source {margin-top:4px}
+@media(max-width:1060px){
+  #backup {padding:12px 15px 0}
+  #journeys button {font-size:16px;gap:4px}
+  .standby-head {padding:10px;gap:6px}
+  .standby-head .stamp {width:37px;height:37px}
+  .standby-head p {font-size:12px}
+  .standby-head h2 {font-size:20px}
+  .standby-rides {padding:1px 10px 0}
+  .standby-item {grid-template-columns:3.35em 1fr auto;padding:8px 0}
+  .standby-item small {font-size:12px}
+  .standby-item button {min-width:61px;font-size:14px;min-height:38px}
+  .standby-item time,.standby-item b {font-size:15px}
+  .standby-hint {font-size:13px;padding:2px 7px 9px}
+  #family .change-park {font-size:13px;padding:9px 7px}
+  #family #backup-pair {font-size:16px}
+  #backup-open {font-size:15px}
+  .backup-actions {gap:8px}
+  .book-park {font-size:14px}
+  .backup-settings {font-size:13px}
+  .backup-pair {margin:6px 0 10px}
+  .backup-pair svg {width:39px;height:39px}
+  .backup-proof p,.backup-proof table {font-size:13px}
+}
+@media(max-width:470px){
+  #journeys button {font-size:15px}
+  #journeys button .ic {display:none}
+  .standby-metric {font-size:14px;gap:7px}
+  .standby-metric b {font-size:16px}
+  .standby-item {grid-template-columns:3em 1fr auto}
+  .backup-evidence {margin-top:9px}
+  #backup:not([hidden])+#family-form {padding-top:10px}
+  .family-hero .hero-feature .wish-link {margin:3px auto 0}
+}
+@media(max-width:370px){
+  #backup {padding:11px 9px 0}
+  .standby-head .stamp {display:none}
+  .standby-head h2 {font-size:18px}
+  .standby-head p {font-size:11px}
+  .standby-item {gap:2px}
+  .standby-item time,.standby-item b {font-size:14px}
+  .standby-item button {min-width:53px;padding:0 4px;font-size:13px}
+  .standby-item small {font-size:11px}
+  #backup-open,.book-park {font-size:13px}
+  .standby-metric,.backup-proof summary {font-size:13px}
+  .backup-settings,.standby-hint {font-size:12px}
+  .backup-pair svg {width:31px;height:32px}
+  #family #backup-pair {font-size:15px;margin-left:0}
+}
+
+.backup-proof summary {color:var(--muted);font-size:13px;font-weight:590}
+.backup-proof summary .standby-metric {color:var(--ink);font-weight:660}
+.backup-proof summary>.ic {flex:none}
+#course-links a {padding-block:4px}
+@media(max-width:370px){
+ .standby-metric{gap:5px;font-size:12px}
+ .standby-metric b{font-size:14px}
+ .standby-head p{font-size:11px}
+}

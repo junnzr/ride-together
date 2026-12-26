@@ -27,6 +27,7 @@ def exercise(browser, width):
             t.evaluate('document.fonts.ready')
             t.screenshot(path=Path(os.environ['CAPTURE']) / (name + '-390.png'))
     fits()
+    q('[data-trip=plan]').click()
     assert '레고랜드' in q('.best-park').inner_text()
     if baseline:
         assert q('.answer-dots .found').count() == 3

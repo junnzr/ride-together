@@ -1,14 +1,12 @@
 // Compare the full family choice set with the best matching park visible in
 // each original answer. A missing comparable park is never a zero-ride park.
 import { firstAt, replay } from './positions.mjs';
-import { stamp, brand, esc, icon } from './ui.mjs';
+import { stamp, brand, esc, icon, historyCredit } from './ui.mjs';
 import { tripFor } from './compare.mjs';
 import { localTime, sourceLinks, linkOnly, queueCredit } from './live.mjs';
 
 const title = (e) => e.park.shortName || e.park.name.replace('레고랜드 코리아', '레고랜드');
 const label = (e) => brand(e.rows[0], title(e));
-const question = (rank) =>
-  `<a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com ${icon('link')}</a> · ${esc(rank.weeks.at(-1).week)}~${esc(rank.week.slice(5))} 측정 주`;
 const depths = [3, 4, 5, Infinity];
 export function choiceStats(weeks, rows, depth = 3, broad = false) {
   const x = replay(weeks, rows, depth, broad);
@@ -48,7 +46,7 @@ function shortlist(x, rank, depth, broad) {
   <p>같이타에 있는 공원 중 탑승 후보가 가장 많은 곳을 찾아요. 각 AI 답변을 선택한 순서까지만 읽고, 그 안에서 가장 많이 탈 수 있는 공원과 비교해요. 같은 공원은 첫 등장만 세요.</p>
   <ul>${x.gaps.map(([gap, n]) => `<li>${gap ? '후보 ' + gap + '개 감소' : '후보 수 동일'} · 답변 ${n}개</li>`).join('')}${x.unmatched ? `<li>비교할 공원이 없어 제외 · 답변 ${x.unmatched}개</li>` : ''}</ul>
   <p>${broad ? '지역이 없는 레고랜드도 춘천으로 봤어요.' : '지역이 없는 레고랜드는 제외했어요.'} 실제 운행과 대기시간은 반영하지 않은 탑승 조건 비교예요.</p></details>
-  </details><div class="choice-source">${question(rank)}</div></div>`;
+  </details><div class="choice-source">${historyCredit(rank)}</div></div>`;
 }
 
 export function familyChoice(result, rank, depth = 3, broad = false) {
@@ -68,7 +66,7 @@ export function familyChoice(result, rank, depth = 3, broad = false) {
   return `<div class="best-park">${stamp(first.id)}<div>
     <small>탑승 후보가 가장 많은 곳${winners.length > 1 ? ' · 공동 1위' : ''}</small>
     <h2>${names}</h2>
-    ${winners.length === 1 ? `<p>보호자 동반 ${first.fit.withAdult}개 포함 · ${esc(first.park.region)}</p>` : ''}</div>
+    ${winners.length === 1 ? `<p>${first.fit.withAdult ? '보호자 동반 ' + first.fit.withAdult + '개 포함' : '모두 단독 탑승 기준 충족'} · ${esc(first.park.region)}</p>` : ''}</div>
     <strong>${winners.length > 1 ? '<small>각 </small>' : ''}${first.score}<small>개</small></strong></div>
     ${actions}
     ${x ? shortlist(x, rank, depth, broad) : '<p>추천 순서 자료가 없어 가족의 탑승 조건만 비교했어요.</p>'}`;
@@ -78,7 +76,7 @@ export function parkNow(entry, state, live, rank, broad, blocked, loading) {
   const m = live.parks[entry.id];
   const info = replay(rank.weeks, [{ ...entry, score: 1 }], 3, broad);
   const credit = info
-    ? `<div class="now-evidence">${label(entry)} · AI 추천 상위 3곳에 든 답변 <b>${info.found}/${info.total}개</b><div class="choice-source">${question(rank)}</div></div>`
+    ? `<div class="now-evidence">${label(entry)} · AI 추천 상위 3곳에 든 답변 <b>${info.found}/${info.total}개</b><div class="choice-source">${historyCredit(rank)}</div></div>`
     : '';
   const fail = (message, action = '') => `<div class="next-empty"><p>${message}</p>${action}</div>${credit}`;
   const plan = `<button type="button" data-manual="${entry.id}">탑승 후보 보기 →</button>`;

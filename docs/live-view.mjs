@@ -98,7 +98,9 @@ export function contrast(entries, rank, state, feed, broad) {
 }
 export function courseNote(park, state, trip, changes = []) {
   const live = forToday(state);
-  if (!live) return '<a href="#live">오늘 운행 정보로 다시 계산하기 ' + icon('arrow') + '</a>';
+  if (!live && linkOnly(park.id))
+    return `<a href="${sourceLinks[park.id]}" target="_blank" rel="noopener noreferrer">${esc(short(park))} 공식 운휴 안내 ${icon('link')}</a><p>운휴 중인 시설은 ‘오늘 못 타요’를 눌러 빼 주세요.</p>`;
+  if (!live) return '<a href="#live">운행 정보와 지난 기록 보기 ' + icon('arrow') + '</a>';
   const m = live.parks[park.id];
   const swaps = (trip.swaps || [])
     .map(
@@ -261,11 +263,13 @@ export function connectBoard({ get, onChange, manual }) {
       document.getElementById(button.getAttribute('aria-controls')).hidden = button !== choice;
     }
   });
-  function chooseStep(now) {
-    $('#before').hidden = now;
+  function chooseStep(step) {
+    const now = step === 'now';
+    $('#backup').hidden = step !== 'backup';
+    $('#before').hidden = step !== 'plan';
     $('#now').hidden = !now;
     for (const b of document.querySelectorAll('[data-trip]'))
-      b.setAttribute('aria-pressed', String((b.dataset.trip === 'now') === now));
+      b.setAttribute('aria-pressed', String(b.dataset.trip === step));
     if (now) {
       $('#now-park').value = selected;
       render(true);
@@ -275,9 +279,9 @@ export function connectBoard({ get, onChange, manual }) {
   $('#journeys').onclick = (e) => {
     const button = e.target.closest('[data-trip]');
     if (!button) return;
-    const now = button.dataset.trip === 'now';
-    chooseStep(now);
-    history.replaceState(null, '', now ? '#now' : '#family');
+    const step = button.dataset.trip;
+    chooseStep(step);
+    history.replaceState(null, '', step === 'plan' ? '#family' : '#' + step);
     if ($('#family').getBoundingClientRect().bottom > innerHeight)
       $('#family').scrollIntoView({ block: 'start' });
   };
@@ -353,8 +357,8 @@ export function connectBoard({ get, onChange, manual }) {
   setInterval(tick, 15000);
   render(true);
   function openJourneyHash() {
-    if (location.hash === '#now' || location.hash === '#family') {
-      chooseStep(location.hash === '#now');
+    if (['#now', '#family', '#backup'].includes(location.hash)) {
+      chooseStep(location.hash === '#family' ? 'plan' : location.hash.slice(1));
       $('#family').scrollIntoView({ block: 'start' });
     }
   }

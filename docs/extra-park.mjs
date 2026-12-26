@@ -1,14 +1,12 @@
 // Which ONE park, added to the shortlists, recovers the most feasible pairs?
 // Each (original API response, unordered pair) can contribute at most once.
 import { matchWishes, wishes, wishCoverage } from './wishes.mjs';
-import { brand, category, esc, icon, stamp } from './ui.mjs';
+import { brand, category, esc, icon, stamp, historyCredit } from './ui.mjs';
 import { forToday, queueCredit } from './live.mjs';
 
 const name = (p) => p.park.shortName || p.park.name.replace('레고랜드 코리아', '레고랜드');
 const linked = (p) => brand(p.rows[0], name(p));
 const pairs = wishes.flatMap((a, i) => wishes.slice(i + 1).map((b) => [a, b]));
-const link = (rank) =>
-  `<a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com ${icon('link')}</a> · ${rank.weeks.at(-1).week}~${rank.week.slice(0, 4) === rank.weeks.at(-1).week.slice(0, 4) ? rank.week.slice(5) : rank.week} 측정 주`;
 
 export function extraPark(entries, state, rank, broad = false, depth = 3) {
   if (!rank.weeks?.length || !entries.length) return null;
@@ -110,7 +108,7 @@ export function extraPanel(x, rank, state, selection) {
     <div class="pair-kicker">${icon('ticket')} 놀이기구 6종 중 두 가지 고르기 <a href="#family">가족 조건 바꾸기 ${icon('arrow')}</a></div>
     <h2 id="extra-title">${title}</h2>
     <p class="pair-story">${lead}</p>
-    <div class="choice-source">${link(rank)}</div>
+    <div class="choice-source">${historyCredit(rank)}</div>
     <div class="pair-tabs" role="group" aria-label="공원을 하나 더 비교하면 찾는 경우">${tabs}</div>
     <label class="pair-select">${esc(name(row.entry))}에서 가능한 조합 · ${row.options.length === x.size ? x.size + '가지 모두' : x.size + '가지 중 ' + row.options.length + '가지'}
       <select id="pair-select">${row.options.map((o) => `<option value="${o.key}" ${o === option ? 'selected' : ''}>${esc(pairName(o.pair))}${o.gap ? '  (+' + o.gap + '건)' : ''}</option>`).join('')}</select>
@@ -121,7 +119,7 @@ export function extraPanel(x, rank, state, selection) {
       <p>${x.possible}가지 × 답변 ${x.total}개 = ${total}건이에요. 답변 하나에서 여러 곳이 조건에 맞아도 한 조합은 한 번만 세요. ${scope}에서 찾지 못한 ${x.missed}건을 각 공원이 얼마나 채우는지 따로 계산해요. 여러 공원이 같은 조합을 채울 수 있어요. 실제 방문객 수나 확률을 뜻하지 않아요.</p>
       <table><thead><tr><th>두 가지 조합</th><th>${scope}</th><th>${esc(name(row.entry))} 추가</th></tr></thead><tbody>${x.examples.map((o) => `<tr><td>${pairName(o.pair)}</td><td>${o.base}</td><td>${row.options.some((p) => p.key === o.key) ? x.total : o.base}</td></tr>`).join('')}</tbody></table>
       <p>단위는 답변 수예요. ‘${esc(rank.question)}’의 원래 순서를 유지하고 같은 공원은 한 번만 세요. 지역이 없는 레고랜드는 ${x.broad ? '춘천으로 봤어요' : '제외했어요'}. <a href="#family">추천 범위 바꾸기</a></p>
-      <div class="choice-source">${link(rank)} · ${category}</div>
+      <div class="choice-source">${historyCredit(rank)} · ${category}</div>
     </details></div>
     <div class="pair-right">${exampleTicket(option, x)}</div>`;
 }

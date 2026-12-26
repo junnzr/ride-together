@@ -4,7 +4,25 @@
 
 [같이타 열기](https://junnzr.github.io/ride-together/) · [아이가 직접 고르기](https://junnzr.github.io/ride-together/#wishes) · [70초 시연과 설명](https://junnzr.github.io/ride-together/demo/) · [시연 영상 파일](docs/demo/ride-together.mp4)
 
-## [어디로 갈까?](https://junnzr.github.io/ride-together/#family)
+## [운휴 대비](https://junnzr.github.io/ride-together/#backup)
+
+첫 화면에서 **하늘 비행 + 자동차**를 선택하고 한 시설 옆의 **쉬면?**을 누르세요. 다른 한 시설은 그대로 두고, 쉬는 시설과 같은 종류를 골라 남은 시간에 다시 배치합니다. **되돌리기**로 원래 코스를 볼 수 있습니다. **바꾼 코스 열기**를 눌러야 선택한 대안이 일정에 반영됩니다. 공식 운휴 안내나 운행 정보를 확인하고 해당 공원 사이트에서 예매할 수 있습니다.
+
+예를 들어 만 5세, 키 105cm인 아이와 보호자 한 명이 10시부터 17시 30분까지 놀고 한 시설에 35분씩 잡았다고 합시다. 서울랜드에서 10시 카트라이더범퍼와 10시 35분 깜부비행기를 고를 수 있습니다. 자동차가 쉬면 터닝메카드 레이싱으로, 비행기가 쉬면 구역을 옮겨 10시 50분 출동! 슈퍼윙스로 바꿀 수 있습니다.
+
+| 측정 주 시작일 | 성공 답변 | 처음 세 곳에 두 가지가 가능한 공원 있음 | 두 시설 각각에 대안이 있는 공원도 있음 |
+| --- | ---: | ---: | ---: |
+| 2026-11-29 | 8 | 7 | 2 |
+| 2026-12-06 | 6 | 6 | 1 |
+| 2026-12-13 | 6 | 6 | 1 |
+| 2026-12-20 | 6 | 6 | 1 |
+| 합계 | 26 | 25 | 5 |
+
+[GenRank.com의 질문](https://www.genrank.com/ko-kr/q/entertainment-best-general-10)에 대한 각 답변의 원래 첫 세 자리만 봅니다. 두 가지를 탈 수 있는 서울랜드·경주월드·롯데월드가 한 답변에 함께 나와도 한 번만 셉니다. 이 조건에서 어느 쪽이 쉬어도 대안이 있는 곳은 수록한 시설 기준 서울랜드 한 곳입니다. 두 시설이 동시에 쉬는 상황은 다루지 않습니다. 이 값으로 실제 운휴 확률을 추정할 수 없습니다.
+
+[계산 과정](docs/backup.mjs)에서는 키, 나이, 동반 인원, 계절 설정, 이동, 휴식과 대기시간을 반영합니다. 가능한 조합 중 대안이 있는 시설이 가장 많은 조합을 먼저 보여 주고, 동점이면 대안까지 요구할 때 답변 수가 가장 많이 줄어드는 조합을 고릅니다. **다른 공원**이나 상단의 조합을 바꾸면 결과와 [주별 근거](examples/backup-proof-390.png)를 살펴볼 수 있습니다.
+
+## [공원 비교](https://junnzr.github.io/ride-together/#family)
 
 만 5세, 105cm인 아이와 보호자 한 명이 함께 탈 수 있는 후보는 레고랜드가 18개로 가장 많습니다. [GenRank의 4주간 AI 추천 답변 26개](https://www.genrank.com/ko-kr/q/entertainment-best-general-10)를 하나씩 읽었을 때, 추천을 몇 번째까지 보느냐에 따라 어떤 차이가 생길까요?
 
@@ -27,7 +45,7 @@
 
 **물놀이 + 기차**를 고르면 경주월드의 급류타기와 가족열차가 나옵니다. **이 코스 열기**로 전체 일정을 확인하거나 **티켓 저장**으로 두 시설의 예상 탑승 시각과 동반 조건을 저장하세요. 같은 기기에서 다시 열면 선택한 공원의 **찜한 코스 이어보기**가 첫 화면에 나타납니다.
 
-## [지금 뭐 탈까?](https://junnzr.github.io/ride-together/#now)
+## [지금 타기](https://junnzr.github.io/ride-together/#now)
 
 지금 있는 공원과 퇴장 시각을 고르면 [다음 놀이기구, 구역, 대기시간](examples/now-390.png)을 확인하고 남은 코스를 열 수 있습니다. **공원별 운행 정보와 대기시간**에서는 다른 공원과 비교합니다. 운행 정보를 받지 못하면 일반 일정과 지난 기록을 볼 수 있습니다. 가족 정보는 이 기기에만 남고, 중계 서버에는 공원 정보만 요청합니다.
 
@@ -78,13 +96,13 @@
 | 109cm | 레고랜드 18개 | 3 | 12 | 16 | 21 |
 | 110cm | 에버랜드·롯데월드·레고랜드 각 18개 | 26 | 26 | 26 | 26 |
 
-- [첫 화면](https://junnzr.github.io/ride-together/#family)에서 **AI 추천 첫 3곳에 든 답변**을 펼쳐 **4곳까지**를 누르면 9개 답변에서 레고랜드를 더 찾습니다. 처음 세 곳 중 탑승 후보가 가장 많은 공원은 7개 답변에서는 롯데월드(16개), 2개에서는 에버랜드(14개)였습니다. 네 번째까지 보면 레고랜드에서 18개를 고를 수 있습니다.
+- [공원 비교](https://junnzr.github.io/ride-together/#family)에서 **AI 추천 첫 3곳에 든 답변**을 펼쳐 **4곳까지**를 누르면 9개 답변에서 레고랜드를 더 찾습니다. 처음 세 곳 중 탑승 후보가 가장 많은 공원은 7개 답변에서는 롯데월드(16개), 2개에서는 에버랜드(14개)였습니다. 네 번째까지 보면 레고랜드에서 18개를 고를 수 있습니다.
 - [109cm와 110cm](https://junnzr.github.io/ride-together/turn/#one-cm)를 번갈아 눌러 보세요. 에버랜드에서 콜럼버스대탐험·슈팅고스트·스페이스투어·레니의마법학교가 새로 후보에 들어 공동 1위가 됩니다. 롯데월드에서도 후룸라이드와 파라오의 분노가 추가됩니다. 에버랜드는 26개 답변 모두에서 처음 세 곳 안에 등장했습니다.
 - [우리 가족의 조건](https://junnzr.github.io/ride-together/#family)을 넣고 **일정 비교**를 선택하면 실제로 일정에 가장 많이 담기는 공원을 같은 방식으로 찾습니다. 아래의 추천 순서 비교에서 주별 결과를 펼치고 공원별 일정으로 바로 이동할 수 있습니다.
 
 | 처음 3곳 | 네 번째까지 읽기 | 아이 키 1cm 차이 |
 | --- | --- | --- |
-| ![105cm일 때 26개 중 3개](docs/demo/start-390.png) | ![네 곳으로 넓히면 12개](examples/fourth-390.png) | ![109cm와 110cm에서 달라지는 답변 수](examples/centimeter-390.png) |
+| ![105cm일 때 26개 중 3개](examples/start-390.png) | ![네 곳으로 넓히면 12개](examples/fourth-390.png) | ![109cm와 110cm에서 달라지는 답변 수](examples/centimeter-390.png) |
 
 ## 2분 더 놀면 하나 더 탈 수 있을까?
 
@@ -164,7 +182,7 @@
 
 1. Node.js 20 이상이 있는 환경에서 프로젝트 루트로 이동합니다. 실행과 기본 테스트에는 npm 패키지 설치가 필요 없습니다.
 2. 아래 명령을 실행한 뒤 [로컬 사이트](http://127.0.0.1:8000)를 엽니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
-3. 첫 화면에서 **AI 추천 첫 3곳에 든 답변**을 펼쳐 **4곳까지**를 선택해 결과가 바뀌는지 확인한 뒤 **5곳 비교하기**를 누릅니다. **AI 답변 6개 모두에 대표 이름이 나온 공원만 보기**를 켰다가 끄고 후보 수를 비교합니다.
+3. **공원 비교**에서 **AI 추천 첫 3곳에 든 답변**을 펼쳐 **4곳까지**를 선택해 결과가 바뀌는지 확인한 뒤 **5곳 비교하기**를 누릅니다. **AI 답변 6개 모두에 대표 이름이 나온 공원만 보기**를 켰다가 끄고 후보 수를 비교합니다.
 4. **일정 비교**에서 퇴장 시각을 바꿉니다. **후보 많은 순**으로 돌아가 키 변화 미리보기에서 아이 한 명을 선택합니다. 미리 본 키는 가족 정보나 일정에 저장되지 않습니다.
 5. **코스 짜기**로 이동해 별을 누르고 시간을 바꿉니다. 레고랜드에서는 겨울 목록과 기온 조건을 직접 선택할 수 있습니다. **오늘 못 타요**와 **탔어요**로 남은 일정을 바꿉니다.
 
@@ -211,9 +229,9 @@ bash scripts/refresh-local.sh
 [현재 첫 화면을 담은 70초 시연](https://junnzr.github.io/ride-together/demo/)에서 두 가지 사용 흐름을 확인할 수 있습니다. [기존 공개 시연](https://www.youtube.com/watch?v=SI9btzGe2Zo)은 첫 화면 개편 전 녹화본으로 아이의 선택, GenRank 추천 순서와 대기시간 계산을 보여 줍니다.
 
 - `src/home.html`과 `scripts/build-pages.mjs`가 홈, 키별 비교, 질문 설명, 공원 5곳과 시연 페이지의 HTML을 만듭니다. 공원 정보는 `scripts/seed-data.mjs`와 `scripts/parks-2026.mjs`에서 관리합니다.
-- `docs/app.mjs`, `choice.mjs`, `extra-park.mjs`, `wishes.mjs`, `film.mjs`, `answer.mjs`, `read.mjs`, `positions.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
+- `docs/app.mjs`, `backup.mjs`, `load-release.mjs`, `choice.mjs`, `extra-park.mjs`, `wishes.mjs`, `film.mjs`, `answer.mjs`, `read.mjs`, `positions.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
 - `npm test`는 계산·데이터·키 비노출·메타데이터 테스트를 실행합니다. 오류 복구 테스트는 모의 응답을 사용합니다.
-- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`를 실행합니다. Chromium 320·390·768·1360px과 WebKit 390px을 검사합니다. 공유 미리보기 이미지는 `python3 scripts/social-covers.py`로 다시 생성할 수 있습니다.
+- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`를 실행합니다. 운휴 대비 화면은 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 공유 미리보기 이미지는 `python3 scripts/social-covers.py`로 다시 생성할 수 있습니다.
 
 `python3 tests/overnight.py`는 자정 이후 운행 신호를 탑승 추천에 쓰지 않는지, 일반 일정·과거 기록을 열 수 있는지, 오전에 새 정보로 추천을 재개하는지 확인합니다.
 

@@ -1,10 +1,9 @@
 import { coveredSlots, entities, firstAt, replay } from './positions.mjs';
-import { brand, category, esc, icon } from './ui.mjs';
+import { brand, category, esc, icon, historyCredit } from './ui.mjs';
 
 const title = (p) => p.park.shortName || p.park.name.replace('레고랜드 코리아', '레고랜드');
 const name = (p) => brand(p.rows[0], title(p));
 const shortDate = (s) => s.slice(5).replace('-', '.');
-const range = (rank) => shortDate(rank.weeks.at(-1).week) + '~' + shortDate(rank.week);
 const question = (rank) =>
   `<a target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}">출처: GenRank.com${icon('link')}</a>`;
 const depthLabel = (d) => (d === Infinity ? '끝까지' : d + '곳까지');
@@ -31,7 +30,7 @@ export function previewRead(rank, rows, depth, height) {
  ${strip(x)}${tally(x)}</div>
  ${cuts(x, depth)}
  <div class="read-reason">${reveal?.before ? `${reveal.next}번째에 <b>${esc(title(reveal.after))}</b>가 나온 답변이 ${x.nextCount}개 더 있어요.` : x.found === x.total ? '모든 답변에서 후보가 가장 많은 공원을 찾았어요.' : `공원 이름을 확인한 답변은 ${x.found + x.later}개예요.`}</div>
- <div class="read-source">${question(rank)} · ${range(rank)} · ${rank.weeks.length}주 <a href="questions/domestic-parks/" class="read-method">집계 보기 ${icon('arrow')}</a></div></div>`;
+ <div class="read-source">${historyCredit(rank)} <a href="questions/domestic-parks/" class="read-method">집계 보기 ${icon('arrow')}</a></div></div>`;
 }
 
 export function routeRead(rank, rows, depth, broad, timed) {
@@ -46,7 +45,7 @@ export function routeRead(rank, rows, depth, broad, timed) {
  <div class="replay-result" role="status">${depth === Infinity ? '끝까지 읽으면' : '처음 ' + depth + '곳만 보면'} AI 답변 ${x.total}개 중 <b>${x.found}개</b>에서 ${x.best.length > 1 ? '공동 1위 중 한 곳 이상을' : '이 공원을'} 찾을 수 있어요.</div>
  ${cuts(x, depth)}
  ${strip(x)}${tally(x)}
- <p class="fine">${question(rank)} · ${range(rank)} · ${rank.weeks.length}주 집계</p></div>
+ <p class="fine">${historyCredit(rank)}</p></div>
  <div class="discovery-slip">
  ${
    reveal

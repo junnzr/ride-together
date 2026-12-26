@@ -20,6 +20,7 @@ def exercise(b, width, destination):
     fit()
     assert q('.park-row').count()==5,errors
     assert q('#credit').inner_text().find('GenRank.com')>=0
+    q('[data-trip=plan]').click()
     q('#add').click()
     q('#add').click()
     q('#add').click()

@@ -65,6 +65,16 @@ export function stamp(id) {
     '</svg>'
   );
 }
+// API weeks are start dates, in newest-first order. December and January
+// can both appear in the same release.
+export function measurementRange(rank) {
+  const start = rank.weeks?.at(-1)?.week || rank.week;
+  const end = rank.week;
+  if (start === end) return start;
+  return start + '~' + (start.slice(0, 4) === end.slice(0, 4) ? end.slice(5) : end);
+}
+export const historyCredit = (rank) =>
+  `<a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com ${icon('link')}</a> · ${esc(measurementRange(rank))} 측정 주`;
 export const credit = (rank) =>
   '<a class="credit" href="' +
   esc(rank.source) +
