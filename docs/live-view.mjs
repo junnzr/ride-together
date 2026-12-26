@@ -1,3 +1,4 @@
+import { practiceRound, stopDraft } from './on-site.mjs';
 import { parkNow } from './choice.mjs';
 import {
   currentFeed,
@@ -119,7 +120,7 @@ export function liveLine(item, live, d) {
 }
 
 // Only the relay sees provider traffic. Never send a draft, visit or family to it.
-export function connectBoard({ get, onChange, manual }) {
+export function connectBoard({ get, onChange, manual, applyStop }) {
   const $ = (s) => document.querySelector(s);
   let data,
     selected = 'everland',
@@ -128,6 +129,37 @@ export function connectBoard({ get, onChange, manual }) {
     lastFetch = 0,
     lastCheck = '',
     visible = false;
+  const stored = JSON.parse($('#practice-data').textContent);
+  let exercise = {},
+    lastMove,
+    beforeStep = 'backup',
+    round;
+  function paintPractice() {
+    const { parks, state, comparison, snapshot, broad } = get();
+    if (!$('#family-form').checkValidity()) {
+      $('#practice-body').textContent = '먼저 아이 키를 확인해 주세요.';
+      round = null;
+      return;
+    }
+    round = practiceRound(parks, comparison, snapshot, state, stored, exercise, broad);
+    $('#practice-body').innerHTML = round.html;
+  }
+  $('#practice').ontoggle = () => {
+    if ($('#practice').open) paintPractice();
+  };
+  $('#practice-body').onclick = (e) => {
+    const b = e.target.closest('[data-practice]');
+    if (!b || !round) return;
+    if (b.dataset.practice === 'reset') exercise = {};
+    else {
+      const d = stopDraft(round.entry, round.session, round.live, b.dataset.item, b.dataset.practice, true);
+      if (d) exercise = { [round.entry.id]: d };
+    }
+    paintPractice();
+    ($('#practice [data-practice="' + b.dataset.practice + '"]') || $('#practice .practice-reset'))?.focus({
+      preventScroll: true,
+    });
+  };
   const onSite = () => !$('#now').hidden;
   const confirmed = () => currentFeed(data, get().parks, Date.now(), true);
   const feedNow = () => currentFeed(data, get().parks, Date.now(), !$('#include-unknown').checked);
@@ -142,7 +174,7 @@ export function connectBoard({ get, onChange, manual }) {
     const blocked = trying
       ? '예시에서는 운행 정보를 조회만 할 수 있어요. 내 플래너에서 적용해 주세요.'
       : other
-        ? '오늘 운행 정보는 다른 날짜에 적용하지 않아요. 방문일을 오늘로 바꿔 주세요.'
+        ? '오늘 운행 정보는 다른 날짜에 적용하지 않아요.'
         : !valid
           ? '가족 정보를 먼저 확인해 주세요.'
           : '';
@@ -152,6 +184,19 @@ export function connectBoard({ get, onChange, manual }) {
       $('#now-end').closest('label').hidden = feed.night;
       const entry = comparison.byFamily.find((e) => e.id === selected);
       $('#next-ride').innerHTML = parkNow(entry, state, confirmed(), snapshot, broad, blocked, busy);
+      if (
+        lastMove &&
+        (lastMove.date !== feed.date ||
+          lastMove.stored !== state.drafts[lastMove.park] ||
+          !lastMove.stored[lastMove.kind].includes(lastMove.id))
+      )
+        lastMove = null;
+      const show = lastMove && lastMove.park === selected && ready;
+      $('#last-move').hidden = !show;
+      $('#last-move').innerHTML = show
+        ? '<span>' + esc(lastMove.label) + '</span><button type="button">되돌리기</button>'
+        : '';
+      if ($('#practice').open) paintPractice();
     }
     $('#live').classList.toggle('night', feed.night);
     $('#live-heading').textContent = feed.night ? '방문 전에 확인하세요' : '지금 뭐 탈 수 있어요?';
@@ -264,26 +309,80 @@ export function connectBoard({ get, onChange, manual }) {
     }
   });
   function chooseStep(step) {
-    const now = step === 'now';
+    const now = step === 'now',
+      next = step === 'next',
+      before = !now && !next;
+    if (before) beforeStep = step;
+    $('#goals').hidden = !before;
     $('#backup').hidden = step !== 'backup';
     $('#before').hidden = step !== 'plan';
+    $('#day').hidden = step !== 'day';
     $('#now').hidden = !now;
-    for (const b of document.querySelectorAll('[data-trip]'))
+    $('#next').hidden = !next;
+    $('[data-stage=before]').setAttribute('aria-pressed', String(before));
+    for (const b of document.querySelectorAll('#family [data-trip]'))
       b.setAttribute('aria-pressed', String(b.dataset.trip === step));
+    const copy = now
+      ? ['지금 여기서', '다음엔 뭘 탈까?', '남은 시간과 대기시간에 맞춰 다음 놀이기구를 찾아요.']
+      : next
+        ? ['키가 더 크면', '뭘 새로 탈까?', '지난번과 비교하고 몇 cm 더 크면 뭘 탈 수 있는지 확인해요.']
+        : step === 'backup'
+          ? [
+              '놀이기구가 쉬어도',
+              '둘 다 탈 수 있을까?',
+              '아이 키와 나이에 맞는 놀이공원 5곳과 하루 코스를 비교해요.',
+            ]
+          : step === 'day'
+            ? [
+                '문 닫기 전까지',
+                '몇 개나 탈 수 있을까?',
+                '구역 이동과 휴식까지 넣어 다섯 공원의 일정을 비교해요.',
+              ]
+            : [
+                '우리 아이, 어디서',
+                '가장 많이 탈 수 있을까?',
+                '키와 나이, 보호자 수에 맞는 놀이기구를 세어 봐요.',
+              ];
+    $('.family-hero h1').innerHTML = copy[0] + '<br><em>' + copy[1] + '</em>';
+    $('.family-hero .copy p').textContent = copy[2];
     if (now) {
+      const s = get().state;
+      if (s.drafts[s.park]?.priority?.length && !lastMove) selected = s.park;
       $('#now-park').value = selected;
       render(true);
       tick();
     }
   }
-  $('#journeys').onclick = (e) => {
-    const button = e.target.closest('[data-trip]');
+  $('#journeys').onclick = $('#goals').onclick = (e) => {
+    const button = e.target.closest('[data-trip],[data-stage]');
     if (!button) return;
-    const step = button.dataset.trip;
+    const step = button.dataset.trip || beforeStep;
     chooseStep(step);
     history.replaceState(null, '', step === 'plan' ? '#family' : '#' + step);
     if ($('#family').getBoundingClientRect().bottom > innerHeight)
       $('#family').scrollIntoView({ block: 'start' });
+  };
+  $('#last-move').onclick = (e) => {
+    if (!e.target.closest('button') || !lastMove) return;
+    const live = confirmed(),
+      { state } = get();
+    const move = lastMove;
+    if (
+      move.park !== selected ||
+      move.stored !== state.drafts[selected] ||
+      move.date !== live.date ||
+      live.night ||
+      state.date !== live.date
+    )
+      return render();
+    lastMove = null;
+    const d = state.drafts[selected];
+    const restored = { ...d, [move.kind]: d[move.kind].filter((id) => id !== move.id) };
+    if (move.kind === 'done') {
+      restored.progress = { ...d.progress };
+      delete restored.progress[move.id];
+    } else if (move.checked && !d.checked.includes(move.id)) restored.checked = [...d.checked, move.id];
+    applyStop(selected, restored, live);
   };
   $('#now-park').onchange = (e) => {
     selected = e.target.value;
@@ -298,7 +397,40 @@ export function connectBoard({ get, onChange, manual }) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-reload')) return load();
+    if (b.hasAttribute('data-today')) {
+      const live = confirmed(),
+        { state, trying } = get();
+      if (trying || live.night || !state.date || state.date >= live.date) return;
+      $('#date').value = live.date;
+      $('#date').dispatchEvent(new Event('change'));
+      render(true);
+      tick();
+      return;
+    }
     if (b.dataset.manual) return manual(b.dataset.manual);
+    if (b.dataset.stop) {
+      const live = confirmed();
+      const { state, comparison, trying } = get();
+      if (trying || !$('#family-form').checkValidity()) return;
+      const entry = comparison.byFamily.find((e) => e.id === selected);
+      const id = b.dataset.item;
+      const result = stopDraft(entry, state, live, id, b.dataset.stop);
+      if (!result) return synchronize(true);
+      const done = b.dataset.stop === 'done';
+      const name = entry.park.rides.find((r) => r.id === id).name;
+      lastMove = {
+        id,
+        date: live.date,
+        park: selected,
+        kind: done ? 'done' : 'closed',
+        checked: state.drafts[selected]?.checked?.includes(id),
+        stored: result,
+        label: name + (done ? ' 탑승 완료' : ' 오늘 제외'),
+      };
+      applyStop(selected, result, live);
+      $('#last-move button')?.focus({ preventScroll: true });
+      return;
+    }
     if (b.dataset.next) {
       const live = confirmed();
       if (live.parks[selected]?.open && live.clock < get().state.end) {
@@ -357,12 +489,22 @@ export function connectBoard({ get, onChange, manual }) {
   setInterval(tick, 15000);
   render(true);
   function openJourneyHash() {
-    if (['#now', '#family', '#backup'].includes(location.hash)) {
+    if (['#now', '#family', '#backup', '#day', '#next'].includes(location.hash)) {
       chooseStep(location.hash === '#family' ? 'plan' : location.hash.slice(1));
       $('#family').scrollIntoView({ block: 'start' });
     }
   }
   window.addEventListener('hashchange', openJourneyHash);
   openJourneyHash();
-  return { render, load };
+  return {
+    render,
+    load,
+    reset() {
+      exercise = {};
+      lastMove = null;
+      selected = 'everland';
+      $('#now-park').value = selected;
+      $('#practice').open = false;
+    },
+  };
 }

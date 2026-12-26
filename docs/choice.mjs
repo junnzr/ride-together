@@ -1,3 +1,4 @@
+import { stopButtons } from './on-site.mjs';
 // Compare the full family choice set with the best matching park visible in
 // each original answer. A missing comparable park is never a zero-ride park.
 import { firstAt, replay } from './positions.mjs';
@@ -87,6 +88,14 @@ export function parkNow(entry, state, live, rank, broad, blocked, loading) {
       '실시간 추천은 오전 9시부터 밤 11시까지 이용할 수 있어요. 지금은 탑승 조건이나 지난 운행 기록을 확인해 보세요.',
       `<div class="next-options">${plan}${record}<a href="${esc(entry.park.calendar || entry.park.official)}" target="_blank" rel="noopener noreferrer">공식 운영시간 확인 ${icon('link')}</a></div>`,
     );
+  if (blocked && state.date && state.date < live.date && !live.night && blocked.startsWith('오늘 운행')) {
+    return fail(
+      '지난 방문일은 ' +
+        esc(state.date) +
+        '이에요. 오늘로 바꾸면 찜한 시설은 남고 탑승 완료와 당일 운휴 표시는 지워져요.',
+      '<button type="button" data-today>오늘 날짜로 다시 시작 →</button>',
+    );
+  }
   if (blocked) return fail(esc(blocked), '<a href="#course">일정 설정 보기 →</a> · ' + record);
   if (linkOnly(entry.id))
     return fail(
@@ -117,9 +126,13 @@ export function parkNow(entry, state, live, rank, broad, blocked, loading) {
       '<a href="#live">다른 공원과 비교 →</a>',
     );
   const row = live.rides[first.ride.id];
+  const swap = trip.swaps?.find((s) => s.to?.id === first.ride.id);
   const wait = first.wait ? '대기 ' + first.wait + '분' : '대기 미확인 · 설정한 ' + state.slot + '분 적용';
   return `<div class="next-ride"><small>${first.from}부터 · ${row ? localTime(row.at) + ' 갱신' : '직접 운행 확인'}</small>
+  ${swap ? '<p class="swap-reason">찜한 ' + esc(swap.from.name) + ' 대신' + (swap.same ? ' 같은 종류로 추천' : ' 추천') + '</p>' : ''}
   <h2>${esc(first.title)}</h2><p>${esc(first.ride.zone)} · ${wait}</p>
+  <p class="arrival">${trip.items.slice(0, trip.items.indexOf(first)).some((i) => i.type === 'walk') ? '구역 이동 15분 포함 · ' : ''}${first.to} 종료 예상${first.ride.state === 'guardian' ? ' · 보호자 동반' : ''}</p>
+  ${stopButtons(first.ride)}
   <button type="button" class="primary" data-next="${entry.id}">${esc(state.end)}까지 ${trip.rideCount}개 코스 열기 ${icon('arrow')}</button>
   <a class="queue-source" href="https://queue-times.com/" target="_blank" rel="noopener noreferrer">${queueCredit} ${icon('link')}</a></div>${credit}`;
 }

@@ -204,6 +204,9 @@ export function tripFor(entry, state) {
     end: state.end,
     slot: Number(state.slot),
     boarding,
+    completed: d.done.length,
+    lastFinish: d.progress?.[d.done.at(-1)],
+    startZone: live && d.done.length ? entry.park.rides.find((r) => r.id === d.done.at(-1))?.zone : null,
     waits: live
       ? Object.fromEntries(
           chosen.filter((r) => live.rides[r.id]?.wait).map((r) => [r.id, live.rides[r.id].wait]),

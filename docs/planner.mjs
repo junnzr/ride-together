@@ -69,6 +69,9 @@ export function plan({
   waits = {},
   boarding = 10,
   shortest = false,
+  startZone = null,
+  completed = 0,
+  lastFinish,
   transfer = 15,
   breakTime = 45,
   pace = 8,
@@ -102,7 +105,7 @@ export function plan({
       Number(x.state === 'guardian') - Number(y.state === 'guardian'),
   );
   let t = a,
-    zone = null,
+    zone = startZone,
     lunched = false,
     items = [],
     unscheduled = [];
@@ -112,6 +115,11 @@ export function plan({
     t += duration;
     return true;
   };
+  // Replanning between rides must not restart the three-ride break counter.
+  const last = timeToMin(lastFinish);
+  if (pace > 0 && completed > 0 && completed % 3 === 0 && Number.isFinite(last) && a < last + pace) {
+    add('물 마시기 · 잠깐 쉬기', Math.min(b - a, last + pace - a), 'break');
+  }
   for (const ride of unique) {
     const minutes = duration(ride.id);
     let move = zone !== null && zone !== ride.zone ? transfer : 0;
@@ -128,7 +136,7 @@ export function plan({
     if (move) add(ride.zone + ' 이동', move, 'walk');
     zone = ride.zone;
     add(ride.name, minutes, 'ride', { ride, ...(waits[ride.id] ? { wait: waits[ride.id] } : {}) });
-    if (pace > 0 && items.filter((x) => x.type === 'ride').length % 3 === 0 && t + pace <= b)
+    if (pace > 0 && (completed + items.filter((x) => x.type === 'ride').length) % 3 === 0 && t + pace <= b)
       add('물 마시기 · 잠깐 쉬기', pace, 'break');
   }
   for (const r of fits.filter(

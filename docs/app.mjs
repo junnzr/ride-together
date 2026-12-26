@@ -1,3 +1,4 @@
+import { dayDecision, dayPanel, nextVisit, nextPanel, newTrip } from './outings.mjs';
 import { refreshRelease } from './load-release.mjs';
 import { backupOptions, backupSelection, backupPanel, ticketLink } from './backup.mjs';
 import { chooseExample, extraPark, extraPanel, extraLink } from './extra-park.mjs';
@@ -331,6 +332,7 @@ function renderExtra() {
   backups = backupOptions(extra, state, snapshot);
   rehearsal = -1;
   paintBackup();
+  renderOutings();
   const d = state.drafts[state.park];
   const last = parks.find((p) => p.id === state.park);
   const resume = $('#continue-park');
@@ -368,6 +370,48 @@ $('#one-more').onclick = async (e) => {
       status.textContent = '티켓을 저장하지 못했어요. 다시 시도해 주세요.';
     }
   }
+};
+let visitIndex = 0,
+  nextView,
+  dayView,
+  visitStored = true;
+function renderOutings() {
+  if (!comparison || !$('#family-form').checkValidity()) return;
+  const dayOpen = $('#day details')?.open;
+  dayView = dayDecision(comparison.byFamily, state, snapshot, broad);
+  $('#day').innerHTML = dayPanel(dayView, state, snapshot, broad);
+  if (dayOpen && $('#day details')) $('#day details').open = true;
+  const later = $('#next .later')?.open;
+  if (visitIndex >= state.children.length) visitIndex = 0;
+  nextView = nextVisit(comparison, snapshot, state, previous, visitIndex, broad);
+  $('#next').innerHTML = nextPanel(nextView, state, snapshot, previous, visitIndex, broad, trying);
+  if (later && $('#next .later')) $('#next .later').open = true;
+  if (!visitStored && $('#next .memory-hint'))
+    $('#next .memory-hint').textContent =
+      '기기에 저장하지 못했어요. 저장 목록 관리에서 비교 파일을 받아 주세요.';
+}
+$('#next').onchange = (e) => {
+  if (e.target.id === 'next-child') {
+    visitIndex = Number(e.target.value);
+    renderOutings();
+    $('#next-child')?.focus({ preventScroll: true });
+  }
+};
+$('#next').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || !$('#family-form').reportValidity()) return;
+  if (b.id === 'keep-list' && !trying) {
+    remember(recordVisit(comparison, koreaDate()));
+    $('#next .memory-actions a')?.focus({ preventScroll: true });
+  }
+  if (b.dataset.fresh) {
+    const row = nextView?.recorded?.delta.find((d) => d.entry.id === b.dataset.fresh);
+    const pick = row && newTrip(row, state);
+    if (pick) openPick(pick);
+  }
+};
+$('#day').onclick = (e) => {
+  if (e.target.closest('#day-open') && dayView?.first) openJourney(dayView.first.id, 'course');
 };
 function renderHome() {
   renderExtra();
@@ -785,6 +829,8 @@ function familyChange() {
   if (invalid) {
     $('#continue-park').hidden = true;
     $('#backup').innerHTML = '<p class="backup-empty">아이 키를 확인하면 코스를 다시 찾아 드려요.</p>';
+    $('#next').innerHTML = $('#day').innerHTML = $('#backup').innerHTML;
+    nextView = dayView = null;
     routeChoice = {};
     board?.render();
     $('.wish-link').href = '#family';
@@ -867,6 +913,8 @@ $('#family-choice').onclick = (e) => {
 $('#family-form').onsubmit = (e) => {
   e.preventDefault();
   if (!comparison) return;
+  if (!$('#next').hidden) return;
+  if (!$('#day').hidden) return $('#day-open')?.focus();
   if (!$('#backup').hidden) return $('#backup-open')?.focus();
   if (!$('#now').hidden) return $('#next-ride [data-next]')?.click();
   openJourney(requestPark || comparison.byFamily[0].id, 'comparison');
@@ -878,6 +926,8 @@ $('#reset').onclick = () => {
   chosenPark = null;
   if (!trying) remember(null);
   $('#visit-state').textContent = '';
+  visitIndex = 0;
+  board?.reset();
   state = defaults();
   $('#include-unknown').checked = false;
   preview = true;
@@ -1077,6 +1127,14 @@ function loadVisit() {
     previous = null;
   }
 }
+$('#family').addEventListener('click', (e) => {
+  if (e.target.closest('a[href="#family-editor"]')) {
+    e.preventDefault();
+    $('#family-editor').scrollIntoView({ block: 'center' });
+    $('#h0').focus({ preventScroll: true });
+    $('#h0').select();
+  }
+});
 function renderVisit() {
   $('#memory h3 + p').hidden = !!previous;
   $('#last-link').hidden = $('#export-visit').hidden = $('#forget').hidden = !previous;
@@ -1124,10 +1182,13 @@ function remember(data) {
   try {
     if (!data) localStorage.removeItem(historyKey);
     else localStorage.setItem(historyKey, JSON.stringify(data));
+    visitStored = true;
     $('#visit-state').textContent = data ? '' : '비교 기록을 지웠어요.';
   } catch {
+    visitStored = false;
     $('#visit-state').textContent = '이 기기에 저장할 수 없어요. 비교 파일을 받아 주세요.';
   }
+  renderOutings();
 }
 function downloadFile(body, type, name) {
   const a = document.createElement('a');
@@ -1322,6 +1383,16 @@ useRelease(JSON.parse($('#release').textContent));
 board = connectBoard({
   get: () => ({ parks, snapshot, state, comparison, broad, trying }),
   manual: (id) => openJourney(id, 'planning'),
+  applyStop: (id, draft, feed) => {
+    if (!$('#family-form').checkValidity() || trying) return;
+    if (!state.date) $('#date').value = state.date = feed.date;
+    state.drafts[id] = draft;
+    if (feed.parks[id]?.open) state.live = feed;
+    else delete state.live;
+    $('#include-unknown').checked = false;
+    $('#unanimous').checked = false;
+    recalculate(id);
+  },
   onChange: (feed, park, action) => {
     if (feed && (trying || (state.date && state.date !== feed.date))) return;
     if (feed) {

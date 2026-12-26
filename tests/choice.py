@@ -28,7 +28,7 @@ def exercise(browser, width):
             t.screenshot(path=Path(os.environ['CAPTURE']) / (name + '-390.png'))
     fits()
     q('[data-trip=plan]').click()
-    assert '레고랜드' in q('.best-park').inner_text()
+    assert '레고랜드' in q('#family-choice .best-park').inner_text()
     if baseline:
         assert q('.answer-dots .found').count() == 3
     q('.rank-fold > summary').click()
@@ -45,7 +45,7 @@ def exercise(browser, width):
     if baseline:
         assert q('#our-read tbody tr').count() == 4
     q('#h0').fill('110')
-    assert '공동 1위' in q('.best-park').inner_text()
+    assert '공동 1위' in q('#family-choice .best-park').inner_text()
     fits()
     q('#open-best').click()
     assert t.url.endswith('#comparison') and q('#time-panel').is_visible()
@@ -79,8 +79,9 @@ def exercise(browser, width):
     t.reload(wait_until='networkidle')
     q('[data-reload]').wait_for()
     assert q('[data-next]').count() == 0 and q('#now').is_visible()
+    q('[data-stage=before]').click()
     q('[data-trip=plan]').click()
-    assert q('.best-park').is_visible()
+    assert q('#family-choice .best-park').is_visible()
     assert not errors, errors
     t.close()
     print('PASS choice', browser.browser_type.name, width, flush=True)

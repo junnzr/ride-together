@@ -7,19 +7,24 @@
         <div class="copy">
           <div class="eyebrow">{{ticket}} 가족 놀이공원 플래너 <a href="demo/">{{play}} 70초 시연</a></div>
           <h1>놀이기구가 쉬어도<br><em>둘 다 탈 수 있을까?</em></h1>
-          <p>아이 키와 나이에 맞춰 놀이공원 {{parkCount}}곳에서 대체 코스를 찾아요.</p>
-          <a class="return-link" href="#memory" hidden id="last-link"></a>
+          <p>아이 키와 나이에 맞는 놀이공원 {{parkCount}}곳과 하루 코스를 비교해요.</p>
+          <a class="return-link" href="#next" hidden id="last-link"></a>
         </div>
         <img src="assets/together.webp" width="1536" height="1024" fetchpriority="high" class="art" alt="아빠와 아이가 빨간 롤러코스터를 타며 웃고 있어요">
         <a class="wish-link" href="#wishes">{{ticket}} 아이가 직접 고르기 {{arrow}}</a>
       </div>
       <section class="entry" id="family" aria-label="가족 정보 입력">
         <div id="journeys" role="group" aria-label="놀이공원 방문 단계">
-          <button type="button" data-trip="backup" aria-controls="backup" aria-pressed="true">{{ticket}} 운휴 대비</button>
-          <button type="button" data-trip="plan" aria-controls="before" aria-pressed="false">{{pin}} 공원 비교</button>
+          <button type="button" data-stage="before" aria-controls="goals" aria-pressed="true">{{pin}} 공원 고르기</button>
           <button type="button" data-trip="now" aria-controls="now" aria-pressed="false">{{clock}} 지금 타기</button>
+          <button type="button" data-trip="next" aria-controls="next" aria-pressed="false">{{ruler}} 다음 방문</button>
         </div>
         <div id="continue-park" hidden></div>
+        <div id="goals" role="group" aria-label="공원 선택 기준">
+          <button type="button" data-trip="backup" aria-controls="backup" aria-pressed="true">운휴 대비</button>
+          <button type="button" data-trip="plan" aria-controls="before" aria-pressed="false">후보 많은 곳</button>
+          <button type="button" data-trip="day" aria-controls="day" aria-pressed="false">하루 탑승 수</button>
+        </div>
         <section id="backup" aria-label="두 가지를 모두 타는 대체 코스">{{backup}}</section>
         <form id="family-form">
           <div class="form-head" id="family-editor"><h2>우리 가족</h2><button id="add" type="button" class="add">{{plus}} 아이 추가</button><span class="grow"></span><button id="reset" type="button" class="plain">{{reset}} 초기화</button></div>
@@ -33,9 +38,15 @@
             <div id="extra-link">{{extraLink}}</div>
           </section>
         </form>
+        <section id="day" aria-label="예상 일정으로 고르기" hidden>{{day}}</section>
+        <section id="next" aria-label="다음 방문과 지난 기록" hidden>{{next}}</section>
         <section id="now" hidden aria-label="현재 공원에서 다음 놀이기구 찾기">
           <div class="now-fields"><label>지금 있는 공원<select id="now-park">{{nowOptions}}</select></label><label>퇴장 예정<input id="now-end" type="time" value="17:30"></label></div>
           <div id="next-ride" aria-live="polite"></div>
+          <div id="last-move" role="status" hidden></div>
+          <details id="practice"><summary>지난 운행 기록으로 연습하기 {{down}}</summary>
+            <div id="practice-body" aria-live="polite"></div>
+          </details>
           <a href="#live" class="live-link"><i></i> 공원별 운행 정보와 대기시간 {{arrow}}</a>
         </section>
       </section>
@@ -120,7 +131,7 @@
       <div class="visit-files"><button class="plain" id="export-visit" hidden>비교 파일 받기</button>
         <button class="plain" id="import-visit">비교 파일 열기</button><input id="visit-file" type="file" accept=".json,application/json" hidden>
         <button class="plain" id="forget" hidden>기록 지우기</button></div>
-      <p class="fine">다른 기기에서 이어 보려면 비교 파일을 옮겨 주세요. 날짜와 놀이기구 번호만 담겨요.</p>
+      <p class="fine">다른 기기에서 이어 보려면 비교 파일을 옮겨 주세요. 날짜와 공원·놀이기구 번호만 담겨요.</p>
       <p role="status" id="visit-state"></p>
     </section>
     <details class="growth" id="growth">

@@ -4968,3 +4968,80 @@ body:has(#example-note:not([hidden])) :is(#planning, #course, #comparison) {
  .standby-metric b{font-size:14px}
  .standby-head p{font-size:11px}
 }
+
+/* Choose a park, ride on site, return after a growth spurt. */
+#family :is(#goals,#last-move)[hidden] {display:none}
+#goals {margin:10px 20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:12px;background:#eef3ee}
+#goals button {color:#36574b;border-radius:9px;font-size:15px;font-weight:660;min-height:38px;padding:4px;letter-spacing:-.045em}
+#goals button[aria-pressed=true] {background:white;color:var(--ink);box-shadow:0 1px 4px #12382927;font-weight:820}
+#goals button:hover {color:var(--jade);text-decoration:underline;text-underline-offset:3px}
+#family:has(#goals:not([hidden])) #backup {padding-top:9px}
+#day,#next {padding:14px 22px 18px;font-size:14px;line-height:1.48}
+#day p,#next p {margin:7px 0;word-break:keep-all;overflow-wrap:anywhere}
+#day .day-route {font-weight:700;font-variant-numeric:tabular-nums}
+.day-note,.arrival,.memory-hint,#next .growth-mark small,.practice-card p {font-size:13px;color:var(--muted)}
+.day-scope {display:flex;justify-content:flex-end;margin:0 0 7px;font-size:14px}
+.day-scope a {text-decoration:none}
+.day-scope u,.memory-actions a {color:var(--jade);font-weight:740;text-underline-offset:3px}
+#day-open,#keep-list {border-radius:12px;min-height:45px;height:auto;margin:0;flex:1;padding:9px;font-size:16px}
+#next summary,#day summary,#practice summary {display:flex;justify-content:space-between;gap:5px;align-items:center;min-height:42px;cursor:pointer;line-height:1.35;font-weight:720;letter-spacing:-.04em;font-size:14px}
+#next summary .ic,#day summary .ic,#practice summary .ic {width:18px;height:18px;flex-shrink:0}
+:is(.journey-proof,.fresh-list,.later,#practice)[open]>summary .ic {transform:rotate(180deg)}
+.journey-proof {border-top:1px dashed #aac2b3;margin-top:10px}
+.journey-proof table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:13px}
+.journey-proof th,.journey-proof td {text-align:center;padding:6px 1px;border-bottom:1px solid #dce6de}
+.journey-proof thead {background:var(--mint)}
+#next .growth-mark {display:flex;align-items:center;justify-content:space-between;gap:3px;border-radius:15px;padding:20px 14px 10px;background:#ffefbd;position:relative;overflow:hidden}
+.growth-mark:before {content:'';position:absolute;inset:0 0 auto;height:8px;background:repeating-linear-gradient(90deg,#8a6719 0 1px,transparent 1px 12px)}
+.growth-mark h2 {font-size:23px;font-weight:800;line-height:1.24;margin-top:3px;letter-spacing:-.055em}
+.growth-mark strong {font-size:32px;color:#a1370f;white-space:nowrap;letter-spacing:-.06em}
+#next .growth-mark strong small {color:inherit;font-size:16px}
+.fresh-list {border-bottom:1px solid #d7e3dc}
+#next .fresh-list summary {justify-content:flex-end;font-weight:630;color:#016752}
+.fresh-list summary span {margin-right:auto;color:var(--ink);font-size:16px;font-weight:760}
+#next .fresh-list p {margin-top:0}
+.fresh-list button {margin-bottom:12px}
+.answer-shift {display:flex;align-items:center;justify-content:space-evenly;background:var(--mint);padding:8px;margin-top:12px;border-radius:12px;color:#235d46}
+.answer-shift span {text-align:center;font-size:13px;font-weight:600}
+.answer-shift b {display:block;font-size:20px;color:var(--ink);line-height:1.2;letter-spacing:-.045em}
+#next .answer-shift + details {margin-top:0;border:0}
+#next .child-switch {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#next-child {width:auto;flex:1}
+.memory-actions {display:flex;gap:18px;align-items:center;justify-content:space-between;margin-top:14px}
+.memory-actions a {text-decoration:underline}
+#next .later {margin-top:10px;border-top:1px solid #bcd0c5}
+#practice {margin-top:12px;padding:0 12px;border-radius:13px;border:1px solid #cbdcd3}
+.practice-card {padding-bottom:12px}
+.practice-card h3 {font-size:20px;margin:8px 0 4px}
+#now .practice-card p {margin:6px 0;line-height:1.5}
+.practice-reset,#last-move button {color:var(--jade);text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:14px;min-height:38px}
+#last-move {display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff2ce;padding:4px 12px;font-size:14px;font-weight:680;border-radius:10px;margin-top:9px}
+#last-move button {flex-shrink:0}
+.stop-buttons {margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stop-buttons button {display:flex;justify-content:center;align-items:center;gap:4px;min-height:43px;border-radius:11px;border:1.5px solid var(--ink);background:white;padding:5px;font-size:15px;font-weight:740;color:var(--ink)}
+.stop-buttons button:first-child {background:var(--gold)}
+#family #now .next-ride p {margin:4px 0}
+@media(max-width:780px){
+  #goals {margin:9px 13px 0}
+  #goals button {font-size:14px}
+  #day,#next {padding:12px 15px 16px}
+  #journeys button .ic {display:none}
+  #journeys button {padding:3px;white-space:nowrap;font-size:16px}
+  #day-open,#keep-list {font-size:15px}
+  .growth-mark h2 {font-size:21px}
+}
+@media(max-width:370px){
+  #day,#next {padding-inline:10px}
+  #goals {margin:8px 8px 0}
+  #goals button,#next summary,#day summary,#practice summary {font-size:13px}
+  #journeys button {font-size:14px}
+  #day-open,#keep-list,.stop-buttons button {font-size:13px}
+  #next .growth-mark {padding-inline:9px}
+  .growth-mark h2 {font-size:18px}
+  .growth-mark strong {font-size:25px}
+  #next .growth-mark small {font-size:12px}
+  .memory-actions {gap:10px}
+}
+#day .brand-source,#next .brand-source,#practice .brand-source {white-space:nowrap}
+#now .swap-reason {font-weight:730;color:#803011}
+#family :is(.journey-proof,.fresh-list,.later,#practice) summary::marker {content:''}
