@@ -24,6 +24,7 @@ def exercise(b, width, tmp):
             dest=Path(os.environ['CAPTURE'])
             dest.mkdir(parents=True,exist_ok=True)
             t.screenshot(path=dest/f'{name}-{width}.png')
+    q('[data-stage=before]').click()
     q('[data-trip=plan]').click()
     assert q('#open-best').is_visible() and q('#open-best').bounding_box()['y'] < 720
     assert q('.rank-fold').get_attribute('open') is None
@@ -55,6 +56,7 @@ def exercise(b, width, tmp):
     t.goto(url)
     t.reload(wait_until='networkidle')
     q('#continue-park a').wait_for()
+    q('[data-stage=before]').click()
     q('[data-trip=plan]').click()
     assert '경주월드' in q('#continue-park').inner_text()
     capture('resume','#family')

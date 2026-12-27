@@ -26,6 +26,7 @@ def run(browser, width):
             dest=Path(os.environ['CAPTURE'])
             dest.mkdir(parents=True,exist_ok=True)
             t.screenshot(path=dest/f'{name}-{width}.png')
+    q('[data-stage=before]').click()
     assert q('[data-trip=backup]').get_attribute('aria-pressed')=='true'
     assert q('#backup-open').bounding_box()['y'] < 700
     assert q('#backup .choice-source a').get_attribute('href')=='https://www.genrank.com/ko-kr/q/entertainment-best-general-10'
@@ -62,6 +63,7 @@ def run(browser, width):
     t.goto(url)
     t.reload(wait_until='networkidle')
     assert '서울랜드' in q('#continue-park').inner_text()
+    q('[data-stage=before]').click()
     assert q('#backup-pair').input_value()=='sky-car'
     assert q('#backup-park').input_value()=='seoulland'
     q('#continue-park a').click()

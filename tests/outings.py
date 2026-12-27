@@ -29,6 +29,7 @@ def exercise(browser,width):
             dest.mkdir(parents=True,exist_ok=True)
             t.screenshot(path=dest/f'{tag}-{width}.png')
     snap('first',None)
+    q('[data-stage=before]').click()
     q('[data-trip=day]').click()
     assert t.url.endswith('#day') and q('#day-open').is_visible()
     q('#day summary').click()

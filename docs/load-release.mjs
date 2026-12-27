@@ -30,6 +30,7 @@ export async function refreshRelease({
       }),
     );
     if (!pd?.parks?.length || !gr?.parks?.length) throw new Error('empty');
+    if (snapshot.weeks?.length && !gr.weeks?.length) throw Error('empty');
     validateSnapshot(gr);
     if (gr.week < snapshot.week) throw new Error('stale');
     // A changed ride list may be from a different release. Never mix formats.
@@ -38,14 +39,14 @@ export async function refreshRelease({
     notice('');
   } catch (error) {
     const why = abort.signal.aborted
-      ? '15초 동안 응답이 없었어요.'
+      ? '자료 요청 시간이 지났어요.'
       : error.message === 'empty'
         ? '공원 정보나 AI 답변 목록이 비어 있어요.'
         : error.message === 'stale'
           ? '이전 주 자료가 도착했어요.'
           : error.message === 'mismatch'
             ? '시설 자료가 바뀌었어요. 페이지를 새로 열어 주세요.'
-            : error.message.startsWith('HTTP ')
+            : String(error?.message).startsWith('HTTP ')
               ? '자료를 불러오지 못했어요(' + error.message + ').'
               : '자료를 읽지 못했어요. 잠시 후 다시 시도해 주세요.';
     notice(why + ' ' + cached(), true);

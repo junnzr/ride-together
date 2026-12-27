@@ -73,7 +73,7 @@ export function familyChoice(result, rank, depth = 3, broad = false) {
     ${x ? shortlist(x, rank, depth, broad) : '<p>추천 순서 자료가 없어 가족의 탑승 조건만 비교했어요.</p>'}`;
 }
 
-export function parkNow(entry, state, live, rank, broad, blocked, loading) {
+export function parkNow(entry, state, live, rank, broad, blocked, loading, issue = '') {
   const m = live.parks[entry.id];
   const info = replay(rank.weeks, [{ ...entry, score: 1 }], 3, broad);
   const credit = info
@@ -102,6 +102,9 @@ export function parkNow(entry, state, live, rank, broad, blocked, loading) {
       '이 공원은 공식 안내에서 운휴 시설을 확인해 주세요.',
       `<a href="${sourceLinks[entry.id]}" target="_blank" rel="noopener noreferrer">공식 안내 ${icon('link')}</a> <button type="button" data-manual="${entry.id}">탑승 후보 보기 →</button>`,
     );
+  if (issue && (m.kind !== 'queue' || !m.open))
+    return `<div class="next-empty" id="queue-alert"><p>${esc(issue)}</p>
+      <div class="next-options">${!loading ? '<button type="button" data-reload>다시 조회</button>' : ''}${plan}${record}</div></div>${credit}`;
   if (m.kind !== 'queue' || !m.open)
     return fail(
       loading

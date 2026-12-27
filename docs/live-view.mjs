@@ -125,7 +125,8 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
   let data,
     selected = 'everland',
     busy = false,
-    failed = false,
+    failed = '',
+    slow = false,
     lastFetch = 0,
     lastCheck = '',
     visible = false;
@@ -183,7 +184,19 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
       $('#now-end').disabled = !ready;
       $('#now-end').closest('label').hidden = feed.night;
       const entry = comparison.byFamily.find((e) => e.id === selected);
-      $('#next-ride').innerHTML = parkNow(entry, state, confirmed(), snapshot, broad, blocked, busy);
+      // Keep the reason and retry next to the family's current action.
+      const issue =
+        ready &&
+        !linkOnly(selected) &&
+        (busy
+          ? slow
+            ? '운행 정보가 늦어지고 있어요. 기다리는 동안 지난 기록으로 연습할 수 있어요.'
+            : ''
+          : failed ||
+            (data && feed.parks[selected].kind !== 'queue'
+              ? '이 공원에서 최근 15분 안에 확인한 시설이 없어요.'
+              : ''));
+      $('#next-ride').innerHTML = parkNow(entry, state, confirmed(), snapshot, broad, blocked, busy, issue);
       if (
         lastMove &&
         (lastMove.date !== feed.date ||
@@ -213,9 +226,11 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
         ? '공원을 고르면 공식 안내를 볼 수 있어요. 지난 운행 기록으로 퇴장 시각에 따른 차이도 비교해 보세요.'
         : blocked) ||
       (busy
-        ? '운행 정보를 확인하고 있어요.'
+        ? slow
+          ? '운행 정보 연결이 느려요. 일반 코스는 계속 쓸 수 있어요.'
+          : '운행 정보를 확인하고 있어요.'
         : failed || !some
-          ? '최근 운행 정보를 받지 못했어요. 일반 코스는 설정한 시간으로 계산해요.'
+          ? (failed || '최근 운행 정보를 받지 못했어요.') + ' 일반 코스는 설정한 시간으로 계산해요.'
           : !open && feed.only
             ? '지금 운행 중으로 확인된 시설이 없어요. 일반 코스를 계획하거나 아래에서 지난 운행 기록을 살펴보세요.'
             : active
@@ -271,6 +286,10 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
     render();
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), 10000);
+    const delayed = setTimeout(() => {
+      slow = true;
+      render();
+    }, 2500);
     try {
       const url = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
         ? './api/live'
@@ -281,17 +300,28 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
         referrerPolicy: 'no-referrer',
         signal: abort.signal,
       });
-      if (!res.ok) throw Error('HTTP');
-      const value = await res.json();
+      if (!res.ok) throw Error('HTTP ' + res.status);
+      const body = await res.text();
+      if (!body.trim()) throw Error('empty');
+      const value = JSON.parse(body);
       if (value?.version !== 1 || !value.parks) throw Error('format');
+      if (!Object.keys(value.parks).length) throw Error('empty');
       data = value;
-      failed = false;
-    } catch {
+      failed = '';
+    } catch (error) {
       data = null;
-      failed = true;
+      failed = abort.signal.aborted
+        ? '운행 정보를 10초 안에 받지 못했어요.'
+        : error.message === 'empty'
+          ? '운행 목록이 비어 있어요.'
+          : /^HTTP [0-9]{3}$/.test(error.message)
+            ? '운행 정보를 받지 못했어요(' + error.message + ').'
+            : '운행 정보를 받지 못했어요. 연결을 확인해 주세요.';
     } finally {
       busy = false;
       clearTimeout(timeout);
+      clearTimeout(delayed);
+      slow = false;
       synchronize(true);
     }
   }
@@ -311,7 +341,16 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
   function chooseStep(step) {
     const now = step === 'now',
       next = step === 'next',
-      before = !now && !next;
+      height = step === 'height',
+      before = !now && !next && !height;
+    $('#family').dataset.step = step;
+    $('#height').hidden = !height;
+    $('#to-height').hidden = height;
+    $('[data-stage=before] span').textContent = height ? '운휴 대비' : '공원 고르기';
+    if (height) {
+      beforeStep = 'backup';
+      $('#family-form').after($('#journeys'));
+    } else $('#to-height').after($('#journeys'));
     if (before) beforeStep = step;
     $('#goals').hidden = !before;
     $('#backup').hidden = step !== 'backup';
@@ -322,27 +361,33 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
     $('[data-stage=before]').setAttribute('aria-pressed', String(before));
     for (const b of document.querySelectorAll('#family [data-trip]'))
       b.setAttribute('aria-pressed', String(b.dataset.trip === step));
-    const copy = now
-      ? ['지금 여기서', '다음엔 뭘 탈까?', '남은 시간과 대기시간에 맞춰 다음 놀이기구를 찾아요.']
-      : next
-        ? ['키가 더 크면', '뭘 새로 탈까?', '지난번과 비교하고 몇 cm 더 크면 뭘 탈 수 있는지 확인해요.']
-        : step === 'backup'
-          ? [
-              '놀이기구가 쉬어도',
-              '둘 다 탈 수 있을까?',
-              '아이 키와 나이에 맞는 놀이공원 5곳과 하루 코스를 비교해요.',
-            ]
-          : step === 'day'
+    const copy = height
+      ? [
+          '우리 아이, 어디서',
+          '가장 많이 탈 수 있을까?',
+          '키와 나이로 놀이공원 5곳을 비교하고 하루 코스를 짜요.',
+        ]
+      : now
+        ? ['지금 여기서', '다음엔 뭘 탈까?', '남은 시간과 대기시간에 맞춰 다음 놀이기구를 찾아요.']
+        : next
+          ? ['키가 더 크면', '뭘 새로 탈까?', '지난번과 비교하고 몇 cm 더 크면 뭘 탈 수 있는지 확인해요.']
+          : step === 'backup'
             ? [
-                '문 닫기 전까지',
-                '몇 개나 탈 수 있을까?',
-                '구역 이동과 휴식까지 넣어 다섯 공원의 일정을 비교해요.',
+                '놀이기구가 쉬어도',
+                '둘 다 탈 수 있을까?',
+                '아이 키와 나이에 맞는 놀이공원 5곳과 하루 코스를 비교해요.',
               ]
-            : [
-                '우리 아이, 어디서',
-                '가장 많이 탈 수 있을까?',
-                '키와 나이, 보호자 수에 맞는 놀이기구를 세어 봐요.',
-              ];
+            : step === 'day'
+              ? [
+                  '문 닫기 전까지',
+                  '몇 개나 탈 수 있을까?',
+                  '구역 이동과 휴식까지 넣어 다섯 공원의 일정을 비교해요.',
+                ]
+              : [
+                  '우리 아이, 어디서',
+                  '가장 많이 탈 수 있을까?',
+                  '키와 나이, 보호자 수에 맞는 놀이기구를 세어 봐요.',
+                ];
     $('.family-hero h1').innerHTML = copy[0] + '<br><em>' + copy[1] + '</em>';
     $('.family-hero .copy p').textContent = copy[2];
     if (now) {
@@ -440,6 +485,9 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
     }
   };
   $('#live-retry').onclick = load;
+  window.addEventListener('online', () => {
+    if (failed && (visible || onSite() || get().state.live)) load();
+  });
   $('#live-parks').onclick = (e) => {
     const b = e.target.closest('[data-board]');
     if (!b) return;
@@ -489,7 +537,11 @@ export function connectBoard({ get, onChange, manual, applyStop }) {
   setInterval(tick, 15000);
   render(true);
   function openJourneyHash() {
-    if (['#now', '#family', '#backup', '#day', '#next'].includes(location.hash)) {
+    if (!location.hash) {
+      chooseStep('height');
+      return;
+    }
+    if (['#height', '#now', '#family', '#backup', '#day', '#next'].includes(location.hash)) {
       chooseStep(location.hash === '#family' ? 'plan' : location.hash.slice(1));
       $('#family').scrollIntoView({ block: 'start' });
     }

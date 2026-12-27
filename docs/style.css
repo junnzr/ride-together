@@ -5045,3 +5045,181 @@ body:has(#example-note:not([hidden])) :is(#planning, #course, #comparison) {
 #day .brand-source,#next .brand-source,#practice .brand-source {white-space:nowrap}
 #now .swap-reason {font-weight:730;color:#803011}
 #family :is(.journey-proof,.fresh-list,.later,#practice) summary::marker {content:''}
+
+/* The entry ticket and its detachable, true-size wall scale */
+#family[data-step=height] {display:flex;flex-direction:column;align-self:start}
+#family[data-step=height] #journeys {order:10;border-radius:0;margin-top:6px;gap:1px;padding:5px}
+#family[data-step=height] #journeys button {min-height:43px;font-size:15px;border-radius:9px}
+#family[data-step=height] .form-head {margin-bottom:9px}
+#family[data-step=height] #privacy {margin:7px 0 14px}
+#to-height:not([hidden]) {display:block;font-size:14px;padding:8px 19px;background:var(--ink);color:#fcf9e7;text-decoration:none;border-radius:16px 16px 0 0}
+#to-height:not([hidden])+#journeys {border-radius:0;padding-top:0}
+#height {scroll-margin-top:140px}
+.admit {border:1px solid #f1cf8e;border-radius:18px 18px 0 0;background:#fff2c9;padding:17px 20px}
+.admit-top {display:flex;align-items:center;gap:13px;line-height:1.16}
+.admit-top .stamp {width:59px;height:59px;flex:none}
+.admit-top small {font-weight:700;font-size:14px}
+.admit-top h2 {font-size:30px;font-weight:850;letter-spacing:-.045em;margin:3px 0 0}
+.admit-top strong {margin-left:auto;white-space:nowrap;font-size:45px;font-weight:850;color:#ad3609;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.admit-top strong small {font-size:20px;padding-left:3px}
+.admit p {font-size:16px;line-height:1.5;margin:9px 0 13px}
+.admit p b {color:#a7340b}
+.admit button {width:100%;min-height:49px;font-size:18px}
+.first-info {position:relative;border:1px solid #f1cf8e;border-top:1px dashed #c39543;background:#fffaed;margin-top:-1px;border-radius:0 0 18px 18px;padding:8px 20px 13px}
+.first-info:before,.first-info:after {content:'';position:absolute;width:17px;height:17px;top:-9px;border-radius:50%;background:white;border:1px solid #e5be79}
+.first-info:before {left:-10px;clip-path:inset(0 0 0 50%)}
+.first-info:after {right:-10px;clip-path:inset(0 50% 0 0)}
+.first-proof summary {display:flex;min-height:35px;align-items:center;gap:6px;font-size:15px;font-weight:670;cursor:pointer}
+.first-proof summary b {font-size:17px;color:#9f3715}
+.first-proof summary svg {margin-left:auto;width:17px}
+.first-proof[open] summary svg {transform:rotate(180deg)}
+.first-proof p,.first-proof>a {font-size:14px;line-height:1.6;margin:9px 0}
+.first-proof[open] {padding-bottom:10px}
+.first-proof table,.bands table {width:100%;font-size:14px;text-align:center;border-collapse:collapse;margin:12px 0}
+.first-proof :is(th,td),.bands :is(th,td) {padding:6px 2px;border-bottom:1px solid #d3d8cb}
+.first-info .choice-source {margin:0}
+#unfold {background:#e3f3e8;display:flex;align-items:center;gap:14px;border-radius:15px;width:100%;padding:12px 18px 11px;text-align:left;margin-top:14px;position:relative;overflow:hidden}
+#unfold:before {content:'';position:absolute;inset:0 0 auto;height:5px;background:repeating-linear-gradient(to right, transparent 0 11px,#75a88e 11px 12px)}
+#unfold:hover {background:#d0eedd}
+#unfold .ic:first-child {width:32px;height:32px;stroke-width:1.6}
+#unfold .ic:last-child {margin-left:auto}
+#unfold b,#unfold small {display:block}
+#unfold b {font-size:18px}
+#unfold small {font-size:14px;color:#245446}
+.keep-mark {display:flex;gap:5px;justify-content:space-between;align-items:center;font-size:14px;font-weight:660;min-height:46px}
+.keep-mark :is(a,button) {color:#145947;display:flex;align-items:center;gap:4px;padding:8px 1px}
+.keep-mark :last-child {flex-shrink:0}
+.keep-mark .ic {width:16px}
+.no-rides {padding:18px;background:#fff2c9;border-radius:16px}
+body:has(#wall[open]) {overflow:hidden}
+#wall {color:var(--ink);border:2px solid var(--ink);border-radius:22px;width:min(590px,96vw);max-width:none;max-height:94dvh;padding:0;background:var(--paper);overscroll-behavior:contain}
+#wall::backdrop {background:#0f302bb0}
+.wall-buttons,.wall-bar {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 18px;font-weight:660;font-size:15px}
+.wall-bar {position:sticky;z-index:3;top:0;color:white;background:var(--ink)}
+.wall-buttons {border-top:1px dashed #ae9265;background:white}
+.wall-buttons button,.wall-bar button {display:flex;gap:5px;border-radius:10px;align-items:center;padding:9px 11px;white-space:nowrap;color:inherit;font-weight:720}
+.wall-buttons button,.wall-bar button:first-child {color:var(--ink);background:var(--gold)}
+#wall-sheet {padding:17px 23px}
+#wall-sheet header {display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:22px;font-weight:820}
+#wall-sheet header span {display:flex;align-items:center;gap:6px}
+#wall-sheet header .ic {width:29px;height:29px;fill:var(--gold);transform:rotate(-10deg)}
+#wall-sheet p {margin:6px 0;font-size:14px}
+.wall-track {height:456px;position:relative;margin:57px 0}
+.wall-track>svg {position:absolute;top:0;left:0;width:43px;height:100%;overflow:visible}
+.wall-captions {position:absolute;inset:0 0 0 46px;display:flex;flex-direction:column;justify-content:space-between}
+.wall-mark {display:flex;align-items:center;gap:14px;height:0}
+.wall-mark>b {font-size:24px;letter-spacing:-.05em;min-width:62px}
+.wall-mark>b small {font-size:13px;margin-left:2px}
+.wall-mark div {background:#fff;border:1px solid #e5d9bd;border-radius:15px;width:100%;padding:8px 14px}
+.wall-mark:nth-child(odd) div {background:#fff0c1}
+.wall-mark :is(span,strong,div>small) {display:block;line-height:1.46}
+.wall-mark span {font-size:14px;font-weight:670}
+.wall-mark strong {font-size:18px}
+.wall-mark div>small {font-size:14px;color:#355d52}
+.cut-note i {display:block;width:50mm;border:1px solid; border-top:0;height:2mm;margin:4px 0 7px}
+#wall-sheet .cut-note {color:#485f57;border-top:1px dashed;padding-top:6px}
+.bands details {background:white;padding:14px;border-bottom:1px solid #dfdfd8}
+.bands summary {cursor:pointer;font-weight:730}
+.bands table {background:white;font-size:16px}
+.bands th {white-space:nowrap}
+.bands :is(td,th) {padding:10px 5px}
+.bands td:nth-child(2) {text-align:left}
+.bands td:first-child,.bands td:last-child {font-weight:760}
+.bands td .brand-source {display:inline-block}
+@media screen and (max-width:760px) {
+  #family[data-step=height] #journeys button {font-size:14px;gap:2px}
+  #family[data-step=height] #journeys button .ic {display:none}
+  #family[data-step=height] #privacy {margin-bottom:11px}
+  .admit {padding:13px 15px}
+  .admit-top {gap:9px}
+  .admit-top h2 {font-size:25px}
+  .admit-top .stamp {width:47px;height:47px}
+  .admit-top strong {font-size:38px}
+  .admit p {font-size:14px;margin:7px 0 10px}
+  .admit button {font-size:17px;min-height:45px}
+  .first-info {padding:6px 15px 11px}
+  #unfold {padding:12px 14px 9px;gap:10px;margin-top:11px}
+  #unfold b {font-size:16px}
+  #unfold small {font-size:13px}
+  .keep-mark {min-height:41px;font-size:13px}
+  .bands table {font-size:14px}
+  #to-height:not([hidden]) {padding:6px 12px;font-size:13px}
+}
+@media screen and (max-width:510px){
+  #wall-sheet {padding:12px}
+  #wall-sheet header {font-size:17px}
+  #wall-sheet p {font-size:13px}
+  .wall-track {height:465px;margin:61px 0}
+  .wall-captions {left:25px}
+  .wall-track>svg {width:23px}
+  .wall-mark {gap:5px}
+  .wall-mark>b {font-size:18px;min-width:40px}
+  .wall-mark>b small {display:block;font-size:12px;text-align:center;line-height:1}
+  .wall-mark div {padding:8px;border-radius:12px}
+  .wall-mark strong {font-size:15px}
+  .wall-mark span,.wall-mark div>small {font-size:12px}
+  .wall-buttons,.wall-bar {padding:7px 10px;font-size:13px}
+  .wall-buttons button,.wall-bar button {padding:9px 7px}
+}
+@media screen and (max-width:365px) {
+  .admit,.first-info {padding-inline:11px}
+  .admit-top h2 {font-size:21px}
+  .admit-top strong {font-size:32px}
+  .admit-top .stamp {width:38px;height:38px}
+  .admit-top small,.admit p,.keep-mark {font-size:12px}
+  .first-proof summary,.first-proof summary b {font-size:14px}
+  .wall-track {height:535px;margin:69px 0}
+}
+@media print {
+  @page wall {size:A4 portrait;margin:10mm}
+  body:has(#wall[open]) {page:wall;margin:0;overflow:visible;background:white}
+  body:has(#wall[open]) > :not(#wall) {display:none!important}
+  #wall[open] {position:static;display:block;width:180mm;height:auto;max-height:none;margin:0 auto;padding:0;overflow:visible;border:none;border-radius:0;background:white;print-color-adjust:exact}
+  #wall[open]::backdrop,.wall-buttons,.wall-bar {display:none!important}
+  #wall-sheet {padding:0}
+  #wall-sheet header {font-size:16pt}
+  #wall-sheet p,#wall-sheet .choice-source {font-size:9pt;line-height:1.23;margin:2mm 0}
+  .wall-track {height:200mm;margin:14mm 0}
+  .wall-mark div {border:1px solid}
+  .wall-mark strong {font-size:14pt}
+  .wall-mark span,.wall-mark div>small {font-size:11pt}
+  .wall-track>svg {height:200mm;width:15mm}
+  .wall-captions {left:17mm}
+  .cut-note i {display:inline-block;margin:0 2mm;vertical-align:middle}
+}
+
+#family[data-step=height] #journeys {border-radius:0 0 20px 20px;margin-top:0}
+.first-proof summary span {display:flex;align-items:center;gap:6px}
+.first-proof .to-mark b {color:#075646}
+.first-proof[open] .to-mark svg {transform:none}
+.first-proof summary .to-mark svg {margin:0}
+@media screen and (max-width:520px) {
+  .first-proof summary {font-size:13px;gap:4px}
+  .first-proof summary b {font-size:15px}
+  .first-proof summary span {gap:3px}
+  .first-proof summary .ic {width:14px}
+}
+@media screen and (max-width:365px) {
+  .first-proof summary {font-size:12px;letter-spacing:-.05em}
+  .first-proof summary b {font-size:13px}
+  #unfold {padding-inline:10px;gap:6px}
+  #unfold .ic:first-child {width:24px;height:24px}
+  #unfold small {font-size:12px}
+  .first-info .choice-source {font-size:11px}
+}
+
+.pivot {background:#fff3cd;border-radius:19px;padding:20px 24px;margin:29px 0;border:1px solid #efcc80}
+.pivot h2 {margin-top:0}
+.pivot-view {padding-top:14px}
+.pivot-view>b {font-size:23px;color:#983610}
+.pivot-view p {margin:0}
+#family[data-step=height] {border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+#family[data-step=height] #journeys {border-radius:0 0 18px 18px}
+@media screen and (max-width:520px){
+  .pivot {padding:15px}
+  .pivot .primary {font-size:15px}
+  .first-proof summary {flex-wrap:wrap}
+  .admit p {text-wrap:pretty}
+}
+#queue-alert p {color:#80330f}
+#queue-alert [data-reload] {background:white;border:1px solid;padding:7px 12px;border-radius:10px}

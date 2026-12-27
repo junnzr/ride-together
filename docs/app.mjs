@@ -1,3 +1,4 @@
+import { heightTicket, wallChart, wallStops } from './height.mjs';
 import { dayDecision, dayPanel, nextVisit, nextPanel, newTrip } from './outings.mjs';
 import { refreshRelease } from './load-release.mjs';
 import { backupOptions, backupSelection, backupPanel, ticketLink } from './backup.mjs';
@@ -382,14 +383,41 @@ function renderOutings() {
   $('#day').innerHTML = dayPanel(dayView, state, snapshot, broad);
   if (dayOpen && $('#day details')) $('#day details').open = true;
   const later = $('#next .later')?.open;
+  const evidence = $('.first-proof')?.open;
   if (visitIndex >= state.children.length) visitIndex = 0;
   nextView = nextVisit(comparison, snapshot, state, previous, visitIndex, broad);
+  $('#height').innerHTML = heightTicket(comparison, snapshot, nextView, previous, broad, trying, visitStored);
+  if (evidence && $('.first-proof')) $('.first-proof').open = true;
   $('#next').innerHTML = nextPanel(nextView, state, snapshot, previous, visitIndex, broad, trying);
   if (later && $('#next .later')) $('#next .later').open = true;
   if (!visitStored && $('#next .memory-hint'))
     $('#next .memory-hint').textContent =
       '기기에 저장하지 못했어요. 저장 목록 관리에서 비교 파일을 받아 주세요.';
 }
+$('#height').onclick = (e) => {
+  const target = e.target.closest('button');
+  if (!target || !$('#family-form').reportValidity()) return;
+  if (target.id === 'ride-here') openJourney(target.dataset.destination, 'course');
+  if (target.id === 'mark-height' && !trying && !previous) {
+    remember(recordVisit(comparison, koreaDate()));
+    $('.revisit')?.focus({ preventScroll: true });
+  }
+  if (target.id === 'unfold') {
+    const view = wallStops(parks, snapshot, state, visitIndex, broad);
+    $('#wall-sheet').innerHTML = wallChart(view, snapshot, visitIndex, state.children.length > 1);
+    $('#wall').showModal();
+    $('#wall').scrollTop = 0;
+  }
+};
+$('#print-wall').onclick = () => window.print();
+$('#close-wall').onclick = () => $('#wall').close();
+$('#go-next').onclick = () => {
+  $('#wall').close();
+  location.hash = 'next';
+};
+$('#wall').onclose = () => {
+  $('#wall-sheet').replaceChildren();
+};
 $('#next').onchange = (e) => {
   if (e.target.id === 'next-child') {
     visitIndex = Number(e.target.value);
@@ -829,7 +857,7 @@ function familyChange() {
   if (invalid) {
     $('#continue-park').hidden = true;
     $('#backup').innerHTML = '<p class="backup-empty">아이 키를 확인하면 코스를 다시 찾아 드려요.</p>';
-    $('#next').innerHTML = $('#day').innerHTML = $('#backup').innerHTML;
+    $('#height').innerHTML = $('#next').innerHTML = $('#day').innerHTML = $('#backup').innerHTML;
     nextView = dayView = null;
     routeChoice = {};
     board?.render();
@@ -913,6 +941,7 @@ $('#family-choice').onclick = (e) => {
 $('#family-form').onsubmit = (e) => {
   e.preventDefault();
   if (!comparison) return;
+  if (!$('#height').hidden) return $('#ride-here')?.focus();
   if (!$('#next').hidden) return;
   if (!$('#day').hidden) return $('#day-open')?.focus();
   if (!$('#backup').hidden) return $('#backup-open')?.focus();
@@ -1416,4 +1445,7 @@ board = connectBoard({
   },
 });
 $('#retry').onclick = $('#refresh').onclick = loadData;
+window.addEventListener('online', () => {
+  if (!$('#retry').hidden) loadData();
+});
 loadData();
