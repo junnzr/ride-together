@@ -103,10 +103,17 @@ export function joinBallots(weeks, singles, joint, depth = 3) {
   return { tally, selected, example, rows, total, together, split, later, fourth, missing, untallied, depth };
 }
 
-export function joinTickets(parks, rank, family, choices) {
+export function joinTickets(parks, rank, family, choices, closedRide = '') {
   if (!validFamily(family) || !Array.isArray(choices) || choices.length !== 2 || !choices.every(wishFor))
     return null;
   const state = familyState(family);
+  // Close only the selected facility, not every ride of the same type. This
+  // must affect the actual itinerary too, including an alternative in this park.
+  if (closedRide) {
+    const park = parks.find((p) => p.rides.some((r) => r.id === closedRide));
+    if (!park) return null;
+    state.drafts[park.id] = { closed: [closedRide] };
+  }
   const entries = compare(parks, rank, state.children, 1).byFamily;
   const find = (ids) => matchWishes(entries, state, ids, rank.weeks, false, true);
   const joint = find([...new Set(choices)].sort());
@@ -129,7 +136,18 @@ export function joinTickets(parks, rank, family, choices) {
         fixes.push({ side, id, pick: vote.selected.pick });
       }
     }
-  return { state, choices, entries, items, pick, same: choices[0] === choices[1], votes, fixes, singles };
+  return {
+    state,
+    choices,
+    entries,
+    items,
+    pick,
+    same: choices[0] === choices[1],
+    votes,
+    fixes,
+    singles,
+    joint,
+  };
 }
 
 // No height, age, votes or progress in invite links. In-browser records use

@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 import { compare, timedRows } from './compare.mjs';
 import { splitVote, nextGain, exampleState } from './turn.mjs';
 import { previewRead } from './read.mjs';
@@ -48,7 +49,7 @@ export function proof(result, rank, example = false) {
       .reduce((n, p) => n + p.count, 0);
     return `<h3>${icon('ticket')} 레고랜드, 다른 이름까지 합치면 몇 번 나왔을까요?</h3>
     <div class="alias-names">${names.map((r) => `<span>${brand(r)} ${citation(rank, r.mentions + '회')}</span>`).join('')}</div>
-    <p>${names.length > 2 ? '여러 이름이 함께 나온 답변 ' + both + '개도 한 번씩 셌어요.' : both ? '두 이름이 함께 나온 답변 ' + both + '개는 한 번만 셌어요.' : '답변별로 확인해 보니 두 이름이 함께 나온 답변은 없었어요.'} 레고랜드는 답변 ${result.trials}개 중 <b>${found}개</b>에 나왔고, 처음 세 곳 안에 나온 건 <b>${early}개</b>예요.</p>
+    <p>${names.length > 2 ? '여러 이름이 함께 나온 답변 ' + citation(rank, both + '개') + '도 한 번씩 셌어요.' : both ? '두 이름이 함께 나온 답변 ' + citation(rank, both + '개') + '는 한 번만 셌어요.' : '답변별로 확인해 보니 두 이름이 함께 나온 답변은 없었어요.'} 레고랜드는 답변 ${citation(rank, result.trials + '개')} 중 <b>${citation(rank, found + '개')}</b>에 나왔고, 처음 세 곳 안에 나온 건 <b>${citation(rank, early + '개')}</b>예요.</p>
     <p class="fine">‘AI 언급’은 대표 이름 하나로 센 횟수예요. 추천 순서를 볼 때는 한국이나 춘천이 표시된 이름을 한 공원으로 묶어요. ${credit(rank)}</p>`;
   }
   const x = overlap(result);
@@ -62,10 +63,10 @@ export function proof(result, rank, example = false) {
       .map(short)
       .join('·');
   return `<h3>${icon('ticket')} 레고랜드는 ${low}번일까, ${high}번일까?</h3>
-  <p>AI 답변 ${result.trials}개에 레고랜드가 두 가지 이름으로 등장해요.</p>
+  <p>AI 답변 ${citation(rank, result.trials + '개')}에 레고랜드가 두 가지 이름으로 등장해요.</p>
   <div class="alias-names">
-    <span>${esc(primary.name)} ${citation(rank, primary.mentions + '회')}</span>
-    <span>${esc(alias.name)} ${citation(rank, alias.mentions + '회')}</span>
+    <span>${brand(primary)} ${citation(rank, primary.mentions + '회')}</span>
+    <span>${brand(alias)} ${citation(rank, alias.mentions + '회')}</span>
   </div>
   <p>두 이름이 같은 답변에 나왔는지는 알 수 없어요. ${example ? '만 5세 105cm 아이와 보호자 한 명을 기준으로, ' : '우리 가족 조건으로 '}모든 답변에 나온 공원 중 탑승 후보가 가장 많은 곳을 찾아봤어요.</p>
   <div class="alias-grid">
@@ -108,7 +109,7 @@ export function opening(parks, rank, extended = false, depth = 3, height = 105) 
     })
     .join('')}</tbody></table>
   <div class="sample-verdict" role="status">${subtitle}</div>
-  ${routes ? `<p class="timed-coverage">일정에 가장 많이 담기는 곳이 ${depth === Infinity ? '전체 목록에' : '처음 ' + depth + '곳에'} 나온 답변은 <b>${routes.found}/${routes.total}개</b>예요.</p>` : ''}
+  ${routes ? `<p class="timed-coverage">일정에 가장 많이 담기는 곳이 ${depth === Infinity ? '전체 목록에' : '처음 ' + depth + '곳에'} 나온 답변은 <b>${metric(rank, routes.found + '/' + routes.total + '개')}</b>예요.</p>` : ''}
   <div class="sample-steps">
    ${shift && height === 105 ? `<button id="quick-time" type="button" aria-pressed="${extended}">${icon(extended ? 'reset' : 'clock')} ${extended ? '처음 시간으로' : shift.minutes + '분 더 놀기'}</button>` : ''}
    <a class="sample-open" href="?sample=${height === 110 ? 'tall' : extended ? 'long' : 'base'}#course">${short(first)} 코스 보기 ${icon('arrow')}</a>

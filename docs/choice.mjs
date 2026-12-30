@@ -33,20 +33,21 @@ function shortlist(x, rank, depth, broad) {
   const diff = misses.length ? misses[0][0] + (misses.length > 1 ? '~' + misses.at(-1)[0] : '') : '';
   const choice = depth === Infinity ? '끝까지 봐도' : '처음 ' + depth + '곳만 보면';
   const summary = amount
-    ? `${choice} 답변 ${x.total}개 중 <b>${amount}개</b>에서 탑승 후보가 <b>${diff}개</b> 줄어요.`
+    ? `${choice} 답변 ${metric(rank, x.total + '개')} 중 <b>${metric(rank, amount + '개')}</b>에서 탑승 후보가 <b>${diff}개</b> 줄어요.`
     : x.found === x.total
       ? '모든 답변에서 탑승 후보가 가장 많은 공원을 찾을 수 있어요.'
-      : `답변 ${x.total}개 중 ${x.found}개에서 후보가 가장 많은 공원을 찾았어요.`;
+      : `답변 ${metric(rank, x.total + '개')} 중 ${metric(rank, x.found + '개')}에서 후보가 가장 많은 공원을 찾았어요.`;
   const scope = depth === Infinity ? '전체 목록' : '첫 ' + depth + '곳';
   return `<div class="choice-proof">
-  <details class="rank-fold"><summary><span>AI 추천 ${scope}에 ${x.best.length > 1 ? '공동 1위가 나온' : '든'} 답변</span><strong>${x.found} / ${x.total}개</strong>${icon('down')}</summary>
+  <div class="score-links family-agreement"><span>AI 추천 ${scope}에 ${x.best.length > 1 ? '공동 1위가 나온' : '든'} 답변</span><strong>${metric(rank, x.found + ' / ' + x.total + '개')}</strong></div>
+  <details class="rank-fold"><summary>추천 범위 바꾸기${icon('down')}</summary>
   <div class="proof-label"><b>AI 추천을 어디까지 볼까요?</b><a href="#our-read">GenRank 주별 보기 ${icon('arrow')}</a></div>
   <div class="depth-keys" role="group" aria-label="AI 추천을 읽을 범위">${depths.map((d) => `<button type="button" data-limit="${d}" aria-pressed="${d === depth}">${d === Infinity ? '끝까지' : d + '곳까지'}</button>`).join('')}</div>
   <div class="answer-dots" aria-hidden="true" style="--n:${Math.min(50, x.total)}">${Array.from({ length: Math.min(50, x.total) }, (_, i) => `<i class="${i < Math.round((x.found * Math.min(50, x.total)) / x.total) ? 'found' : ''}"></i>`).join('')}</div>
   <p>${summary}</p>
   <details><summary>어떻게 계산했나요? ${icon('down')}</summary>
   <p>같이타에 있는 공원 중 탑승 후보가 가장 많은 곳을 찾아요. 각 AI 답변을 선택한 순서까지만 읽고, 그 안에서 가장 많이 탈 수 있는 공원과 비교해요. 같은 공원은 첫 등장만 세요.</p>
-  <ul>${x.gaps.map(([gap, n]) => `<li>${gap ? '후보 ' + gap + '개 감소' : '후보 수 동일'} · 답변 ${n}개</li>`).join('')}${x.unmatched ? `<li>비교할 공원이 없어 제외 · 답변 ${x.unmatched}개</li>` : ''}</ul>
+  <ul>${x.gaps.map(([gap, n]) => `<li>${gap ? '후보 ' + gap + '개 감소' : '후보 수 동일'} · 답변 ${metric(rank, n + '개')}</li>`).join('')}${x.unmatched ? `<li>비교할 공원이 없어 제외 · 답변 ${metric(rank, x.unmatched + '개')}</li>` : ''}</ul>
   <p>${broad ? '지역이 없는 레고랜드도 춘천으로 봤어요.' : '지역이 없는 레고랜드는 제외했어요.'} 실제 운행과 대기시간은 반영하지 않은 탑승 조건 비교예요.</p></details>
   </details><div class="choice-source">${historyCredit(rank)}</div></div>`;
 }

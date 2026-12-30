@@ -1,3 +1,7 @@
+import { planSpares, spareMarkup, useSpare } from './spares.mjs';
+import { transferCourse } from './booking.mjs';
+import { closurePreview, recordMeasurement, savedTicket, storage } from './crossing.mjs';
+import { alternative, revisit } from './rehearsal.mjs';
 import { depths, punchStrip, answerDeck } from './punches.mjs';
 import {
   cover,
@@ -20,7 +24,6 @@ import {
   parkLabel,
   wishFor,
   packTicket,
-  unpackTicket,
   validFamily,
   ticketKey,
 } from './halves.mjs';
@@ -30,7 +33,8 @@ import { icon } from './ui.mjs';
 import { refreshRelease } from './load-release.mjs';
 
 const $ = (s) => document.querySelector(s);
-const storage = 'gachi-stubs-v1';
+let simulation = null,
+  choiceFromCm = false;
 let { parks, rank } = JSON.parse($('#release').textContent);
 let family = { ...sampleFamily },
   example = true,
@@ -58,15 +62,16 @@ function top() {
   focus($('#intro h1'));
 }
 function refreshSaved() {
-  try {
-    stored = unpackTicket(localStorage.getItem(storage), parks, rank);
-  } catch {
-    stored = null;
-  }
+  stored = savedTicket(parks, rank);
   const key = $('#my-ticket');
   key.hidden = !stored;
   key.textContent = stored
-    ? '내 표 · ' + (stored.changed ? '다시 계산' : stored.done.length + '/' + stored.pair.pick.items.length)
+    ? '내 표 · ' +
+      (stored.change
+        ? '새 소식'
+        : stored.changed
+          ? '다시 계산'
+          : stored.done.length + '/' + stored.pair.pick.items.length)
     : '';
 }
 function currentSaved() {
@@ -74,7 +79,10 @@ function currentSaved() {
 }
 function save() {
   try {
-    localStorage.setItem(storage, JSON.stringify(packTicket(pair, done)));
+    localStorage.setItem(
+      storage,
+      JSON.stringify({ ...packTicket(pair, done), measurement: recordMeasurement(pair, rank.week) }),
+    );
     refreshSaved();
     return currentSaved();
   } catch {
@@ -99,6 +107,9 @@ function resetHash() {
 }
 function loadBoard(preselect = [null, null]) {
   pair = null;
+  simulation = null;
+  $('#new-week').hidden = true;
+  $('#cm-teaser').hidden = !!preselect.some(Boolean);
   done = [];
   choices = preselect;
   face = false;
@@ -120,6 +131,7 @@ function loadBoard(preselect = [null, null]) {
   }
 }
 function foldHalf(side) {
+  $('#cm-teaser').hidden = true;
   $('.stub-' + side).innerHTML = half(side, choices[side]);
   $('.stub-' + side).classList.add('shut');
   $('#example').hidden = true;
@@ -154,6 +166,9 @@ function setDepth(value) {
 }
 function reveal(jump = true) {
   cardIndex = 0;
+  simulation = null;
+  $('#cm-teaser').hidden = true;
+  $('#new-week').hidden = true;
   depth = 3;
   const before = pair?.pick && ticketKey(pair);
   pair = joinTickets(parks, rank, family, choices);
@@ -172,7 +187,15 @@ function reveal(jump = true) {
   if (slot)
     requestAnimationFrame(() =>
       setTimeout(() => {
-        if (slot.isConnected) slot.innerHTML = nextSheet(pair, parks, rank);
+        if (!slot.isConnected) return;
+        slot.innerHTML = nextSheet(pair, parks, rank);
+        const spare = planSpares(pair, rank);
+        const area = $('#spare-slot');
+        if (spare?.chosen && area)
+          area.innerHTML =
+            '<details class="spare-toggle"><summary>한 공원에서 두 기구 모두 바꿔 탈 곳 찾기</summary>' +
+            spareMarkup(spare) +
+            '</details>';
       }, 0),
     );
   tell();
@@ -237,12 +260,7 @@ async function invite() {
 }
 function openCourse() {
   // The ticket planner has its own draft and never overwrites a family's existing plan.
-  const { pick, state } = pair;
-  const draft = { ...state, park: pick.id, drafts: { [pick.id]: { ...pick.draft, done } } };
-  try {
-    sessionStorage.setItem('ride-together-promise', JSON.stringify(draft));
-    location.href = 'plan.html?ticket=1#course';
-  } catch {
+  if (!transferCourse(pair, done, 'plan.html')) {
     tell('이 브라우저에서는 표를 넘길 수 없어요. ');
     const a = document.createElement('a');
     a.href = 'plan.html#family';
@@ -349,6 +367,31 @@ $('#story').addEventListener('input', (e) => {
 $('#story').onclick = (e) => {
   const target = e.target.closest('button');
   const id = target?.id;
+  if (target?.hasAttribute('data-spare')) return useSpare(target, planSpares(pair, rank), 'plan.html');
+  if (target?.dataset.drop != null) {
+    const where = $('#re-route');
+    const active = target.getAttribute('aria-pressed') !== 'true';
+    for (const b of document.querySelectorAll('[data-drop]'))
+      b.setAttribute('aria-pressed', String(b === target && active));
+    const item = pair.pick.items[Number(target.dataset.drop)];
+    simulation = active ? closurePreview(parks, rank, pair, item.ride.id) : null;
+    where.hidden = !simulation;
+    where.innerHTML = simulation ? alternative(simulation, pair, rank, item) : '';
+    if (simulation) where.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  if (target?.hasAttribute('data-reset-pair')) return restart();
+  if (target?.hasAttribute('data-alt-course') && simulation?.pick) {
+    if (!transferCourse(simulation, [], 'plan.html')) {
+      const route = $('#re-route');
+      if (!route.querySelector('.fallback-course'))
+        route.insertAdjacentHTML(
+          'beforeend',
+          '<p class="fallback-course">코스를 옮기지 못했어요. <a href="plan.html#family">가족 조건 직접 입력하기</a></p>',
+        );
+    }
+    return;
+  }
   if (target?.dataset.reach != null) {
     setDepth(depths[Number(target.dataset.reach)]);
     reviewCard(cardIndex);
@@ -385,13 +428,26 @@ $('#family-key').onclick = () => {
   form.elements.height.select();
 };
 $('#dismiss').onclick = () => $('#settings').close();
+$('#settings').addEventListener('close', () => {
+  choiceFromCm = false;
+  $('#pair-label').hidden = true;
+  if (location.hash === '#my-pair') history.replaceState(null, '', location.pathname + location.search);
+});
 form.onsubmit = (e) => {
   e.preventDefault();
   const value = { height: form.elements.height.valueAsNumber, age: form.elements.age.valueAsNumber };
   if (!validFamily(value)) return;
   family = value;
   example = false;
+  const acceptPair = choiceFromCm;
   $('#settings').close();
+  if (acceptPair) {
+    choices = ['coaster', 'car'];
+    face = false;
+    resetHash();
+    reveal();
+    return;
+  }
   $('#family-key').innerHTML = familyText(family, false);
   if (pair) reveal();
 };
@@ -412,6 +468,10 @@ $('#my-ticket').onclick = () => {
   face = false;
   resetHash();
   reveal();
+  if (s.change) {
+    $('#new-week').innerHTML = revisit(s.change, pair, rank);
+    $('#new-week').hidden = false;
+  }
   if (s.changed) tell('공원이나 코스가 바뀌어 다시 계산했어요. 이전 도장은 새 시설로 옮기지 않았어요.');
 };
 function notice(message, retry = false) {
@@ -435,6 +495,7 @@ async function reload() {
         // A release can arrive during selection. Rebuild the dated example too.
         const template = document.createElement('template');
         template.innerHTML = cover(rank, parks);
+        $('#cm-teaser').innerHTML = template.content.querySelector('#cm-teaser').innerHTML;
         $('#example-proof').innerHTML = template.content.querySelector('#example-proof').innerHTML;
         refreshSaved();
         if (pair) {
@@ -451,7 +512,22 @@ $('#retry').onclick = reload;
 addEventListener('online', () => {
   if (!$('#retry').hidden) reload();
 });
+function openPair() {
+  if (location.hash === '#my-saved') {
+    history.replaceState(null, '', location.pathname + location.search);
+    refreshSaved();
+    if (stored) $('#my-ticket').click();
+    else tell('이 기기에 저장한 표가 없어요. 그림 두 개를 골라 새 표를 만들어 보세요.');
+    return;
+  }
+  if (location.hash !== '#my-pair' || $('#settings').open) return;
+  choiceFromCm = true;
+  $('#pair-label').hidden = false;
+  $('#family-key').click();
+}
+openPair();
 addEventListener('hashchange', () => {
+  openPair();
   if (location.hash.startsWith('#half=')) loadBoard(readHalf(location.hash));
 });
 addEventListener('pageshow', () => {

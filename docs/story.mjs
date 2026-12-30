@@ -64,17 +64,17 @@ export function heightDiscovery(points, selected, rank, parks, state) {
       const gained = extra.fit.fits.filter((r, i) => eligible(r) && !eligible(old.fit.fits[i]));
       const count = replay(rank.weeks, [extra]).found;
       if (gained.length && old.score + gained.length === extra.score)
-        reason = `<p class="cause">${b.height}cm부터 ${brand(extra.rows[0], short(extra))}에서 ${gained.map((r) => esc(r.name)).join('·')}까지 후보에 들어요. 후보가 ${old.score}개에서 ${extra.score}개로 늘어 ${next.winners.length > 1 ? '공동 ' : ''}1위가 돼요. 처음 세 곳 안에 이 공원이 나온 답변은 ${count}개예요.${additions.length > 1 ? ' ' + namesOf(additions.slice(1)) + '도 공동 1위에 올라요.' : ''}</p>`;
+        reason = `<p class="cause">${b.height}cm부터 ${brand(extra.rows[0], short(extra))}에서 ${gained.map((r) => esc(r.name)).join('·')}까지 후보에 들어요. 후보가 ${old.score}개에서 ${extra.score}개로 늘어 ${next.winners.length > 1 ? '공동 ' : ''}1위가 돼요. 처음 세 곳 안에 이 공원이 나온 답변은 ${metric(rank, count + '개')}예요.${additions.length > 1 ? ' ' + namesOf(additions.slice(1)) + '도 공동 1위에 올라요.' : ''}</p>`;
     }
   }
   return `<section class="height-discovery" id="one-cm">
  <h2>${delta ? `${a.height}cm와 ${b.height}cm, 왜 결과가 다를까요?` : '키가 달라도 결과가 같아요'}</h2>
- <p>AI 답변 ${a.total}개는 그대로 두고 아이 키만 바꿨어요. 처음 세 곳 안에 탑승 후보가 가장 많은 공원이 나온 답변을 셌어요. 공동 1위도 포함해요.</p>
- ${delta ? `<div class="height-flip">${[a, b].map((p) => `<button type="button" data-cm="${p.height}" aria-pressed="${p.height === pick}"><span>${p.height}cm</span><b>${p.found} / ${p.total}개</b><small>${esc(p.best)} · ${p.max}개</small></button>`).join(icon('arrow'))}</div>` : ''}
+ <p>AI 답변 ${metric(rank, a.total + '개')}는 그대로 두고 아이 키만 바꿨어요. 처음 세 곳 안에 탑승 후보가 가장 많은 공원이 나온 답변을 셌어요. 공동 1위도 포함해요.</p>
+ ${delta ? `<div class="height-flip">${[a, b].map((p) => `<div class="flip-choice"><button type="button" data-cm="${p.height}" aria-pressed="${p.height === pick}"><span>${p.height}cm</span><small>${esc(p.best)} · ${p.max}개</small></button><b>${metric(rank, p.found + ' / ' + p.total + '개')}</b></div>`).join(icon('arrow'))}</div>` : ''}
  <div class="height-band" aria-hidden="true">${points.map((p) => `<i class="${p.height === pick ? 'selected' : ''}" style="height:${Math.max(2, (100 * p.found) / p.total)}%"></i>`).join('')}</div>
  <div class="scale-axis"><span>80cm</span><span>115cm</span><span>150cm</span></div>
  <p class="height-label" role="status"><b>${pick}cm · ${metric(rank, selected.found + '/' + a.total + '개')}</b> · ${esc(selected.best)} ${selected.max}개</p>
- <p>${where}에서 ${low}개${delta ? '로 가장 적어요. 위의 두 키를 번갈아 눌러 보세요.' : '로 같아요.'}</p>
+ <p>${where}에서 ${metric(rank, low + '개')}${delta ? '로 가장 적어요. 위의 두 키를 번갈아 눌러 보세요.' : '로 같아요.'}</p>
  ${reason}
  <p class="fine"><a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com ${icon('link')}</a> · <span style="white-space:nowrap">${rank.weeks.at(-1).week} ~ ${rank.week}</span> · <a href="../questions/domestic-parks/">공원별 집계</a></p></section>`;
 }

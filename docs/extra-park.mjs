@@ -79,7 +79,7 @@ function exampleTicket(option, x, rank) {
     <div class="pair-face">
       <h3>${linked(pick)} <span>하루 코스 · 총 ${pick.trip.rideCount}개</span></h3>
       <ol>${pick.items.map((i) => `<li><time>${i.from}</time><div><b><a href="${esc(i.ride.source || pick.park.source)}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ${icon('link')}</a></b><small>${esc(i.ride.zone)} · ${i.ride.state === 'guardian' ? (i.ride.adultAge ? '만 ' + i.ride.adultAge + '세 이상 ' : '') + '보호자 동반' : i.ride.note === '어린이 전용' ? '어린이 전용' : '키 충족'}${i.wait ? ' · 대기 ' + i.wait + '분' : ''}</small></div></li>`).join('')}</ol>
-      <p>${range(x.depth)}에 이 조합이 가능한 공원이 나온 답변은 <b>${metric(rank, base + '/' + x.total + '개')}</b>예요.${gap && x.depth === 3 && hits.count > base ? ' 네 곳까지 보면 <b>' + hits.count + '개</b>예요.' : ''}</p>
+      <p>${range(x.depth)}에 이 조합이 가능한 공원이 나온 답변은 <b>${metric(rank, base + '/' + x.total + '개')}</b>예요.${gap && x.depth === 3 && hits.count > base ? ' 네 곳까지 보면 <b>' + metric(rank, hits.count + '개') + '</b>예요.' : ''}</p>
       <div class="pair-cta"><button type="button" class="primary" id="pair-open">이 코스 열기 ${icon('arrow')}</button><button class="small" id="pair-save" type="button">${icon('ticket')} 티켓 저장</button></div>
       <div id="pair-status" role="status"></div>
       <small>${live ? live.clock + ' 운행 반영 · <a href="https://queue-times.com/" target="_blank" rel="noopener noreferrer">' + queueCredit + '</a>' : '예상 일정이에요. 당일 운행과 탑승 조건은 현장에서 확인하세요.'}</small>
@@ -96,7 +96,7 @@ export function extraPanel(x, rank, state, selection) {
   const total = x.possible * x.total;
   const title = x.missed ? 'AI 추천에 한 곳만 더한다면?' : '두 가지를 한 공원에서 탈 수 있을까요?';
   const lead = x.missed
-    ? `${x.possible}가지 조합과 AI 답변 ${x.total}개를 짝지어 봤어요. ${scope}만 보면 <b>${total}건 중 ${x.missed}건</b>은 두 가지를 한 공원에서 탈 수 없어요. ${x.best.map((r) => linked(r.entry)).join(' · ')}${x.best.length > 1 ? ' 중 한 곳' : ''}까지 살펴보면 ${best.gained === x.missed ? '<b>모두</b>' : '그중 <b>' + best.gained + '건</b>은'} 코스를 짤 수 있어요.`
+    ? `${x.possible}가지 조합과 AI 답변 ${metric(rank, x.total + '개')}를 짝지어 봤어요. ${scope}만 보면 <b>${metric(rank, total + '건')} 중 ${metric(rank, x.missed + '건')}</b>은 두 가지를 한 공원에서 탈 수 없어요. ${x.best.map((r) => linked(r.entry)).join(' · ')}${x.best.length > 1 ? ' 중 한 곳' : ''}까지 살펴보면 ${best.gained === x.missed ? '<b>모두</b>' : '그중 <b>' + metric(rank, best.gained + '건') + '</b>은'} 코스를 짤 수 있어요.`
     : '가능한 모든 조합을 AI 추천 ' + scope + ' 안에서 찾을 수 있어요.';
   const live = forToday(state);
   const tabs = x.scores
@@ -117,7 +117,7 @@ export function extraPanel(x, rank, state, selection) {
     <a class="pair-time" href="#course">${live ? live.clock + ' 현재 운행 반영' : esc(state.start) + '–' + esc(state.end) + ' · 하나에 ' + state.slot + '분씩'} · 시간 바꾸기 ${icon('arrow')}</a>
     <details class="pair-math"><summary>계산 근거와 공원별 차이 ${icon('down')}</summary>
       <p>놀이기구 ${wishes.length}종에서 서로 다른 두 가지를 고르는 방법은 ${x.size}가지예요. 우리 가족의 탑승 조건과 시간, 제외한 시설을 반영해 수록 공원 중 한 곳이라도 두 가지를 일정에 넣을 수 있는 ${x.possible}가지로 비교했어요.</p>
-      <p>${x.possible}가지 × 답변 ${x.total}개 = ${total}건이에요. 답변 하나에서 여러 곳이 조건에 맞아도 한 조합은 한 번만 세요. ${scope}에서 찾지 못한 ${x.missed}건을 각 공원이 얼마나 채우는지 따로 계산해요. 여러 공원이 같은 조합을 채울 수 있어요. 실제 방문객 수나 확률을 뜻하지 않아요.</p>
+      <p>${x.possible}가지 × 답변 ${metric(rank, x.total + '개')} = ${metric(rank, total + '건')}이에요. 답변 하나에서 여러 곳이 조건에 맞아도 한 조합은 한 번만 세요. ${scope}에서 찾지 못한 ${metric(rank, x.missed + '건')}을 각 공원이 얼마나 채우는지 따로 계산해요. 여러 공원이 같은 조합을 채울 수 있어요. 실제 방문객 수나 확률을 뜻하지 않아요.</p>
       <table><thead><tr><th>두 가지 조합</th><th>${scope}</th><th>${esc(name(row.entry))} 추가</th></tr></thead><tbody>${x.examples.map((o) => `<tr><td>${pairName(o.pair)}</td><td>${metric(rank, String(o.base))}</td><td>${metric(rank, String(row.options.some((p) => p.key === o.key) ? x.total : o.base))}</td></tr>`).join('')}</tbody></table>
       <p>단위는 답변 수예요. ‘${esc(rank.question)}’의 원래 순서를 유지하고 같은 공원은 한 번만 세요. 지역이 없는 레고랜드는 ${x.broad ? '춘천으로 봤어요' : '제외했어요'}. <a href="#family">추천 범위 바꾸기</a></p>
       <div class="choice-source">${historyCredit(rank)} · ${category}</div>

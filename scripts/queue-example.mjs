@@ -4,6 +4,7 @@ import { currentFeed, linkOnly } from '../docs/live.mjs';
 import { timedRows } from '../docs/compare.mjs';
 import { replay } from '../docs/positions.mjs';
 import { exampleState } from '../docs/turn.mjs';
+import { metric } from '../docs/sources.mjs';
 import { brand, esc, icon } from '../docs/ui.mjs';
 
 export function queueExample(parks, entries, rank) {
@@ -28,7 +29,7 @@ export function queueExample(parks, entries, rank) {
           .join(' → ');
         const name = e.park.shortName || e.park.name.replace('레고랜드 코리아', '레고랜드');
         return `<li><b>${brand(e.rows[0], name)}</b>
-        <span>AI 추천 ${ai ? ai.found + '/' + ai.total + '회' : '미확인'}</span>
+        <span>AI 추천 ${ai ? metric(rank, ai.found + '/' + ai.total + '회') : '미확인'}</span>
         <strong>예상 ${e.trip.rideCount}개</strong><p>${route || '시간 안에 담을 수 있는 시설이 없어요.'}</p></li>`;
       })
       .join('');

@@ -8,6 +8,7 @@ export async function refreshRelease({
   notice,
   useRelease,
   request = fetch,
+  base = './',
   slowMs = 2500,
   timeoutMs = 15000,
 }) {
@@ -19,7 +20,7 @@ export async function refreshRelease({
   try {
     const [pd, gr] = await Promise.all(
       ['parks', 'genrank'].map(async (name) => {
-        const response = await request('./data/' + name + '.json', {
+        const response = await request(base + 'data/' + name + '.json', {
           cache: 'no-cache',
           signal: abort.signal,
         });

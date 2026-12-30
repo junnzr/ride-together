@@ -1,3 +1,4 @@
+import { boxOffice } from './booking.mjs';
 import { metric } from './sources.mjs';
 // Keep the other promised ride, not just the other category. Replan twice,
 // removing exactly one original ride each time. Neither trial edits the trip.
@@ -6,19 +7,12 @@ import { forToday, queueCredit } from './live.mjs';
 import { replay } from './positions.mjs';
 import { brand, esc, historyCredit, icon, stamp } from './ui.mjs';
 
-const tickets = {
-  everland: 'https://reservation.everland.com/',
-  seoulland: 'https://seoulland.co.kr/promotions?reservationType=ONLINE',
-  gyeongju: 'https://smart.gjw.co.kr/',
-  legoland: 'https://legoland.kr/티켓요금할인/이용요금/1일-이용권/',
-};
 const name = (p) => p.park.shortName || p.park.name.replace('레고랜드 코리아', '레고랜드');
 export function ticketLink(entry) {
-  const url = tickets[entry.id];
-  return `<a class="book-park" href="${esc(url || entry.park.official)}" target="_blank" rel="noopener noreferrer">${esc(name(entry))} ${url ? '공식 예매' : '공식 홈페이지'} ${icon('link')}</a>`;
+  return boxOffice(entry.park);
 }
 
-function replaceOne(pick, item, pair, state) {
+export function replaceOne(pick, item, pair, state) {
   const other = pick.items.find((i) => i !== item);
   const kind = pair.find((w) => w.ids.includes(item.ride.id));
   const d = pick.draft;
@@ -112,7 +106,8 @@ function proof(option, rank, options, broad) {
         `<tr><th scope="row">${metric(rank, s.week, s.week)}</th><td>${metric(rank, String(s.total), s.week)}</td><td>${metric(rank, String(s.found), s.week)}</td><td>${metric(rank, String(safe?.series[i].found || 0), s.week)}</td></tr>`,
     )
     .join('');
-  return `<details class="backup-proof"><summary><span>AI 답변 ${ordinary.total}개에서 처음 세 곳만 보면<span class="standby-metric"><span>둘 다 가능 <b>${ordinary.found}개</b></span>${icon('arrow')}<span>대안까지 있음 <b>${safe?.found || 0}개</b></span></span></span>${icon('down')}</summary>
+  return `<div class="score-links backup-agreement"><span>AI 답변 ${metric(rank, ordinary.total + '개')}에서 처음 세 곳만 보면<span class="standby-metric"><span>둘 다 가능 <b>${metric(rank, ordinary.found + '개')}</b></span>${icon('arrow')}<span>대안까지 있음 <b>${metric(rank, (safe?.found || 0) + '개')}</b></span></span></span></div>
+  <details class="backup-proof"><summary>대체 코스를 찾은 방법${icon('down')}</summary>
   <p>‘${metric(rank, rank.question)}’의 각 답변에서 처음 세 곳만 봤어요. 두 가지를 모두 탈 수 있는 공원이 한 곳이라도 있으면 한 번만 세요. ${broad ? '지역명 없는 레고랜드도 춘천으로 봤어요.' : '지역명 없는 레고랜드는 제외했어요.'}</p>
   <table><thead><tr><th>측정 주</th><th>답변</th><th>둘 다 가능</th><th>대안도 있음</th></tr></thead><tbody>${rows}</tbody></table>
   <p>${label ? '두 시설 중 어느 하나가 쉬어도 둘 다 탈 수 있는 곳은 ' + label + '입니다.' : '수록한 공원에서는 두 시설에 각각 대안이 있는 곳을 찾지 못했어요.'} 한 번에 하나만 빼고, 나머지 하나는 그대로 두고 일정을 두 번 다시 짰어요. 동시에 두 곳이 쉬는 경우는 제외했어요. 실제 운휴 확률을 뜻하지 않아요.</p>

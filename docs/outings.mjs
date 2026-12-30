@@ -41,11 +41,11 @@ export function dayPanel(decision, state, rank, broad) {
     <div class="best-park">${stamp(e.id)}<div><small>예상 탑승 수 ${top.length > 1 ? '공동 1위' : '1위'}</small><h2>${link(e)}</h2><p>${e.trip.end} 종료 예정 · 후보 ${e.score}개</p></div><strong>${e.trip.rideCount}<small>개</small></strong></div>
     <p class="day-route">${start}</p>
     <div class="backup-actions"><button id="day-open" type="button" class="primary">${esc(title(e))} 코스 열기 ${icon('arrow')}</button>${ticketLink(e)}</div>
-    <p class="day-note">이동과 휴식을 포함한 예상 일정이에요. ${top.length > 1 && hits ? top.length + '곳이 동률이라 AI 추천 첫 세 곳에 가장 자주 나온 공원을 골랐어요. ' + esc(title(e)) + '는 ' + short(hits) + '개 답변에 나왔어요.' : ''}</p>
+    <p class="day-note">이동과 휴식을 포함한 예상 일정이에요. ${top.length > 1 && hits ? top.length + '곳이 동률이라 AI 추천 첫 세 곳에 가장 자주 나온 공원을 골랐어요. ' + esc(title(e)) + '는 ' + metric(rank, short(hits) + '개') + ' 답변에 나왔어요.' : ''}</p>
     ${
       slots && candidates
         ? `<details class="journey-proof"><summary>AI 추천 첫 세 곳에 1위 공원이 나온 답변 ${icon('down')}</summary>
-    <div class="answer-shift"><span>탑승 후보 기준<b>${short(candidates)}개</b></span>${icon('arrow')}<span>하루 일정 기준<b>${short(slots)}개</b></span></div>
+    <div class="answer-shift"><span>탑승 후보 기준<b>${metric(rank, short(candidates) + '개')}</b></span>${icon('arrow')}<span>하루 일정 기준<b>${metric(rank, short(slots) + '개')}</b></span></div>
     <p>후보가 가장 많은 곳은 ${candidates.best.map(link).join(' · ')}예요. 시간 안에 가장 많이 탈 수 있는 곳은 ${top.map(link).join(' · ')}예요. 공동 1위가 여럿 나와도 한 답변은 한 번만 세요. ${broad ? '지역명 없는 레고랜드도 포함했어요.' : '지역명 없는 레고랜드는 제외했어요.'}</p></details><div class="choice-source">${historyCredit(rank)}</div>`
         : ''
     }`;

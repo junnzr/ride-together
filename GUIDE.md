@@ -1,6 +1,31 @@
 # 같이타 이용 가이드
 
-[반쪽 티켓](https://junnzr.github.io/ride-together/) · [가족 플래너](https://junnzr.github.io/ride-together/plan.html) · [시연과 자막](https://junnzr.github.io/ride-together/demo/) · [코드와 실행 방법](README.md)
+[1cm 비교](https://junnzr.github.io/ride-together/one-cm/) · [50초 시연](https://junnzr.github.io/ride-together/one-cm/demo/) · [반쪽 티켓](https://junnzr.github.io/ride-together/) · [가족 플래너](https://junnzr.github.io/ride-together/plan.html)
+
+## 예매 전 1cm 비교
+
+만 5세 아이 한 명과 보호자 한 명이 롤러코스터와 자동차를 모두 타는 예시입니다. [후보 목록](https://junnzr.github.io/ride-together/one-cm/#cm-choices)에서 공원별 기구 이름을 누르면 공식 기준이 열립니다. 예시에는 5개 공원의 롤러코스터 13개와 자동차 8개를 넣었습니다. 공원의 전체 시설이나 당일 운행을 보장하는 목록이 아닙니다.
+
+1. [119cm](https://junnzr.github.io/ride-together/one-cm/#before), [120cm](https://junnzr.github.io/ride-together/one-cm/#after), [에버랜드 범퍼카 제외](https://junnzr.github.io/ride-together/one-cm/#closed)를 번갈아 누릅니다. 세 칸 아래 숫자는 항상 첫 공원만 본 결과입니다.
+2. **몇 번째 공원까지 볼까요?**에서 추천 범위를 바꿉니다. 예를 들어 [119cm에 네 번째까지 읽기](https://junnzr.github.io/ride-together/one-cm/#before-4)를 누르면 측정 주별로 해당 구간 안에서 두 기구를 모두 탈 수 있는 답변이 표시됩니다. 체크 표시는 두 가지를 함께 찾았다는 뜻입니다.
+3. 동그라미를 누르면 같은 답변의 원래 순서와 세 가지 결과를 대조할 수 있습니다. 공원명은 GenRank의 브랜드 페이지로, 숫자는 [질문 원문](https://www.genrank.com/ko-kr/q/entertainment-best-general-10)으로 연결됩니다. API에서 집계한 공원별 첫 등장 순번은 [별도 파일](docs/data/genrank.json)로 제공합니다.
+4. **코스와 예매**에서 두 기구의 탑승 조건을 확인합니다. 이곳의 목적지는 추천을 끝까지 읽은 결과입니다. 답변마다 조건이 맞는 첫 공원에 한 표를 주므로, 첫 공원에서는 조건이 맞지 않아도 뒤에 나온 곳이 표를 받을 수 있습니다.
+5. **표를 산 뒤 한 대가 쉰다면?**에서 다른 한 기구는 그대로 둔 대체 코스를 엽니다. 두 가지 중 한 대씩 빠지는 두 상황을 따로 계산합니다. 한꺼번에 두 대가 모두 쉬는 경우는 예측하지 않습니다. 실제 운행과 대기시간은 [오늘 운행](https://junnzr.github.io/ride-together/plan.html#now)에서 확인하세요.
+6. **공유**는 세 가지 공개 예시 중 고른 조건과 추천을 읽을 범위만 보냅니다. 내 가족의 기준은 [우리 아이 키로 보기](https://junnzr.github.io/ride-together/#my-pair)에서 따로 입력합니다. 반쪽 티켓을 저장했다면 다음에 이 기기에서 **저장한 내 표 보기**를 누를 수 있습니다.
+
+## 공식 예매와 운행 확인
+
+결제와 입장권 발급은 각 공원이 담당합니다. 같이타는 예매할 때 가족 정보, 선택한 날짜, 기구명이나 키를 예매처에 전송하지 않습니다. 현장 매진·점검·기상에 따른 변경과 이용 제한은 방문 전에 다시 확인하세요.
+
+| 공원 | 같이타의 수록 시설 | 공식 예매 경로 |
+| --- | --- | --- |
+| [에버랜드](https://junnzr.github.io/ride-together/parks/everland/) | 23개 | [스마트예약](https://reservation.everland.com/web/el.do?method=productMain) |
+| [레고랜드 코리아](https://junnzr.github.io/ride-together/parks/legoland/) | 18개 | [1일 이용권](https://www.legoland.kr/티켓요금할인/이용요금/1일-이용권/) |
+| [서울랜드](https://junnzr.github.io/ride-together/parks/seoulland/) | 22개 | [온라인 예매 혜택](https://seoulland.co.kr/promotions?reservationType=ONLINE) |
+| [롯데월드 어드벤처](https://junnzr.github.io/ride-together/parks/lotte/) | 25개 | [온라인 예매](https://advticket.lotteworld.com/) |
+| [경주월드](https://junnzr.github.io/ride-together/parks/gyeongju/) | 24개 | [스마트 예약](https://smart.gjw.co.kr/) |
+
+12월 31일에 [후렌치레볼루션](https://adventure.lotteworld.com/enjoy/attrctn/detail?shopSysCd=1198), [쁘띠빵빵](https://adventure.lotteworld.com/enjoy/attrctn/detail?shopSysCd=4470), [혜성특급](https://adventure.lotteworld.com/enjoy/attrctn/detail?shopSysCd=1214), [매직붕붕카](https://adventure.lotteworld.com/enjoy/attrctn/detail?shopSysCd=4162)의 공식 기준을 다시 확인했습니다. 혜성특급은 키와 별도로 허리둘레 제한도 확인해야 합니다.
 
 ## 반쪽 티켓
 
@@ -135,17 +160,18 @@ bash scripts/refresh-local.sh
 
 보호자 동반이 필요한 아이당 한 명을 가정합니다. 만 3세 미만, 키 80cm 미만, 동반 인원 부족, 나이 요건을 판정하기 어려운 경우 등은 추가 확인으로 처리합니다. 최소 기준에 미달한다면 후보에서 제외합니다. 건강, 체중, 좌석, 보호 장치, 운영 여부와 당일 현장 판단이 우선합니다. 이동은 다른 구역으로 넘어갈 때 15분, 대기·탑승은 사용자가 고른 20·35·55분으로 가정합니다.
 
-가족 플래너는 가족 조건과 선택 기록을 브라우저의 로컬 저장소에 보관합니다. 초기화로 지울 수 있습니다. 반쪽 티켓은 별도로 **이 기기에 저장**을 선택했을 때 키, 만 나이, 그림 두 개와 이용 기록을 이 기기에 보관합니다. 이 표에서 연 하루 코스는 현재 탭의 세션 저장소에서 관리합니다. 두 화면 모두 이름은 받지 않습니다. 반쪽 보내기 링크는 한쪽 그림과 어느 쪽인지 나타내는 번호만 담습니다. 키재기 표에는 기준 키가 표시됩니다. 인쇄물과 PDF는 공유 전 내용을 확인하세요. 공개 GitHub 이슈에는 개인 정보나 API 키를 적지 마세요.
+가족 플래너는 가족 조건과 선택 기록을 브라우저의 로컬 저장소에 보관합니다. 초기화로 지울 수 있습니다. 반쪽 티켓은 별도로 **이 기기에 저장**을 선택했을 때 키, 만 나이, 그림 두 개, 이용 기록과 당시의 측정 주·추천 공원·첫 추천 답변 수를 이 기기에 보관합니다. 새 측정 주가 배포되면 저장 당시와 지금의 결과를 비교합니다. 이전 버전의 저장 기록에 집계가 없으면 비교값을 만들지 않습니다. 이 표에서 연 하루 코스는 현재 탭의 세션 저장소에서 관리합니다. 두 화면 모두 이름은 받지 않습니다. 반쪽 보내기 링크는 한쪽 그림과 어느 쪽인지 나타내는 번호만 담습니다. 키재기 표에는 기준 키가 표시됩니다. 인쇄물과 PDF는 공유 전 내용을 확인하세요. 공개 GitHub 이슈에는 개인 정보나 API 키를 적지 마세요.
 
 ## 구조와 검증
 
-[현재 첫 화면을 담은 80초 시연](https://junnzr.github.io/ride-together/demo/)에서 그림 선택, 답변 검증, 키가 바뀌는 경우와 운행 기록을 확인할 수 있습니다. [이번 YouTube 시연](https://www.youtube.com/watch?v=aksuql5EZG8)에는 한국어 자막이 있습니다. [이전 공개 시연](https://www.youtube.com/watch?v=SI9btzGe2Zo)은 첫 화면 개편 전 녹화본으로 아이의 선택, GenRank 추천 순서와 대기시간 계산을 보여 줍니다.
+[1cm 비교 50초 시연](https://junnzr.github.io/ride-together/one-cm/demo/)에서 조건 변경, 답변 순서, 대체 일정과 공식 예매 동선을 확인할 수 있습니다. [반쪽 티켓 80초 시연](https://junnzr.github.io/ride-together/demo/)에서 그림 선택, 답변 검증, 키가 바뀌는 경우와 운행 기록을 확인할 수 있습니다. [반쪽 티켓 YouTube 시연](https://www.youtube.com/watch?v=aksuql5EZG8)에는 한국어 자막이 있습니다. [이전 공개 시연](https://www.youtube.com/watch?v=SI9btzGe2Zo)은 첫 화면 개편 전 녹화본으로 아이의 선택, GenRank 추천 순서와 대기시간 계산을 보여 줍니다.
 
+- [1cm 비교](docs/centimetre.mjs)와 [조건별 집계](docs/crossing.mjs)는 동일한 순번 자료를 세 번 읽습니다. [대체 일정](docs/spares.mjs)은 한 번에 한 기구만 제외합니다. `node scripts/trace-cm.mjs --rows`로 각 주의 원래 순번과 가능한 첫 공원을 확인할 수 있습니다.
 - [반쪽 티켓](docs/counter.mjs)의 첫 화면을 HTML로 만듭니다. [두 사람이 고른 그림](docs/booth.mjs), [장소 결정](docs/halves.mjs), [답변별 구멍](docs/punches.mjs), [키 변화](docs/next-ticket.mjs), [원문 링크](docs/sources.mjs), [그림](docs/fair-art.mjs)과 [스타일](docs/booth.css)이 이 화면을 구성합니다.
 - `src/home.html`과 `scripts/build-pages.mjs`가 가족 플래너, 테마파크 카테고리, 키별 비교, 질문 설명, 공원 5곳과 시연 페이지의 HTML을 만듭니다. 공원 정보는 `scripts/seed-data.mjs`와 `scripts/parks-2026.mjs`에서 관리합니다.
 - `docs/app.mjs`, `backup.mjs`, `outings.mjs`, `on-site.mjs`, `load-release.mjs`, `choice.mjs`, `extra-park.mjs`, `wishes.mjs`, `film.mjs`, `answer.mjs`, `read.mjs`, `positions.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
 - `npm test`는 계산·데이터·키 비노출·메타데이터 테스트를 실행합니다. 오류 복구 테스트는 모의 응답을 사용합니다.
-- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
+- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/crossing.py`, `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
 
 `python3 tests/overnight.py`는 자정 이후 운행 신호를 탑승 추천에 쓰지 않는지, 일반 일정·과거 기록을 열 수 있는지, 오전에 새 정보로 추천을 재개하는지 확인합니다.
 

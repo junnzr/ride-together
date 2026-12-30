@@ -17,8 +17,12 @@ export function metric(rank, label, week = measurementRange(rank)) {
     rank.source,
     label,
     'measurement',
-    ` aria-label="${esc(label)} · ${esc(week)} 측정 주 · GenRank.com 질문 원문 새 창"`,
+    ` data-week="${esc(week)}" title="GenRank.com · ${esc(rank.question)} · ${esc(week)} 측정 주" aria-label="${esc(label)} · ${esc(week)} 측정 주 · GenRank.com 질문 원문 새 창"`,
   );
+}
+
+export function attribution(rank, week = measurementRange(rank)) {
+  return `<span class="inline-source" data-edition="${esc(week)}">${sourceLink(rank.source, 'GenRank.com 질문 원문', 'question')} <time>${esc(week)} 측정 주</time></span>`;
 }
 
 const short = {

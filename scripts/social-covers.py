@@ -49,6 +49,29 @@ def tickets(t, targets):
     t.locator('p').evaluate("e=>e.textContent='반쪽 티켓부터 현장 대기시간까지'")
     if 'demo' in targets: t.screenshot(path=root / 'assets/share-demo.png')
 
+
+    if targets.intersection({'one-cm', 'cm-film'}):
+        t.add_style_tag(content='''
+            h1{font:850 75px/1.15 Park;letter-spacing:-.055em;margin:40px 0 22px}
+            h1 em{font-style:normal;color:var(--red)}
+            .left{top:64px}.right{transform:rotate(5deg)}
+            .heads{align-items:center;gap:18px;margin-top:33px}
+            .heads span{font:850 43px Park;background:var(--mint);padding:11px 23px;border-radius:18px;border:3px solid var(--ink)}
+            .heads span+span{background:var(--gold)}.heads strong{font-size:46px}
+            .left p{color:var(--ink);font:700 30px Park;letter-spacing:-.04em}
+            .word b{border:2px solid var(--ink);background:var(--gold);font:780 23px Park;border-radius:30px;margin-left:17px;padding:7px 16px}
+        ''')
+        t.locator('h1').evaluate("e=>e.innerHTML='단 1cm 차이로<br><em>갈 곳이 바뀔까?</em>'")
+        t.locator('p').evaluate("e=>e.textContent='AI가 고른 첫 공원에서 둘 다 탈 수 있을까?'")
+        t.locator('.heads').evaluate("e=>e.innerHTML='<span>119cm</span><strong>→</strong><span>120cm</span>'")
+        t.evaluate('document.fonts.ready')
+        if 'one-cm' in targets: t.screenshot(path=root / 'assets/share-one-cm.png')
+        if 'cm-film' in targets:
+            t.locator('.word').evaluate("e=>e.insertAdjacentHTML('beforeend','<b>▶  시연 영상</b>')")
+            t.locator('h1').evaluate("e=>e.innerHTML='범퍼카가 쉬면<br><em>어디로 갈까?</em>'")
+            t.locator('p').evaluate("e=>e.textContent='1cm 비교부터 대체 코스와 공식 예매까지'")
+            t.screenshot(path=root / 'assets/share-cm-film.png')
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={'width': 1200, 'height': 630})
@@ -69,7 +92,7 @@ with sync_playwright() as pw:
         <div class="cover {name}">{first}<br><em>{second}</em></div><p>{subtitle}</p></body></html>""")
         page.evaluate("document.fonts.ready")
         page.screenshot(path=root / 'assets' / f'share-{name}.png')
-    requested = set(sys.argv[1:]) if len(sys.argv) > 1 else {'tickets', 'demo'}
-    if requested.intersection({'tickets', 'demo'}):
+    requested = set(sys.argv[1:]) if len(sys.argv) > 1 else {'tickets', 'demo', 'one-cm', 'cm-film'}
+    if requested.intersection({'tickets', 'demo', 'one-cm', 'cm-film'}):
         tickets(page, requested)
     browser.close()

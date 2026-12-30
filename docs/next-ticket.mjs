@@ -68,6 +68,7 @@ export function nextSheet(pair, parks, rank) {
       : '';
   return `<details class="next-ticket"><summary>${icon('ruler')} ${next}cm가 되면 두 표는 어디서 만날까요?</summary>
    <h3>목적지가 바뀌는 1cm</h3>
+   ${pair.choices.includes('coaster') && pair.choices.includes('car') && age === 5 && next === 120 ? '<p><a href="one-cm/">119cm와 120cm, 범퍼카가 쉬는 날까지 비교하기 ↗</a></p>' : ''}
    <p>${height}cm부터 키만 1cm씩 높였을 때 처음으로 추천이 달라지는 지점이에요. 만 ${age}세, 보호자 한 명, 두 그림과 AI 답변은 그대로예요.</p>
    <div class="pair-ruler">${section(before)}${section(after)}</div>
    ${gain}${delta}

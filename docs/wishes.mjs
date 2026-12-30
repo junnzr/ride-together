@@ -81,7 +81,7 @@ function bothPanel(matches, rank, broad) {
   if (!x) return '';
   const names = x.complete.map((e) => brand(e.rows[0], short(e))).join('·');
   return `<details class="wish-more"><summary>두 가지 다 되는 공원, AI 추천에 몇 번 나왔을까요?</summary>
- <p><b>${names}</b>에서 두 가지를 모두 즐길 수 있어요. AI 답변 ${x.total}개 중 ${x.complete.length > 1 ? '한 곳이라도' : '이 공원이'} 나온 답변을 셌어요.</p>
+ <p><b>${names}</b>에서 두 가지를 모두 즐길 수 있어요. AI 답변 ${metric(rank, x.total + '개')} 중 ${x.complete.length > 1 ? '한 곳이라도' : '이 공원이'} 나온 답변을 셌어요.</p>
  <div class="order-counts">${x.hits.map((h) => `<span>${h.limit === Infinity ? '끝까지' : h.limit + '곳까지'}<b>${metric(rank, h.count + '개')}</b></span>`).join('')}</div>
  <p>${x.complete.length > 1 ? '여러 공원이 함께 나와도 한 번만 세요. ' : ''}${broad ? '지역 표시가 없는 레고랜드도 포함했어요. ' : ''}<a href="questions/domestic-parks/">${rank.weeks.at(-1).week} ~ ${rank.week} 집계 보기</a></p></details>`;
 }

@@ -1,3 +1,7 @@
+import { teaser } from './centimetre.mjs';
+import { boxOffice } from './booking.mjs';
+import { riskPanel } from './rehearsal.mjs';
+import { attribution } from './sources.mjs';
 import { answerDeck, punchStrip } from './punches.mjs';
 import { brand, esc, icon, stamp, measurementRange } from './ui.mjs';
 import { wishes } from './wishes.mjs';
@@ -44,7 +48,7 @@ export function cover(rank, parks) {
   const example = joinTickets(parks, rank, sampleFamily, ['coaster', 'car']);
   const v = example.votes;
   return `<header class="mast"><a class="word" href="./"><img src="assets/logo.svg" width="46" height="40" alt="">같이타<small>반쪽 티켓</small></a>
-    <nav aria-label="주요 메뉴"><button id="my-ticket" type="button" hidden></button><a href="plan.html#height">키로 찾기</a><a href="plan.html#now">오늘 운행</a></nav></header>
+    <nav aria-label="주요 메뉴"><button id="my-ticket" type="button" hidden></button><a class="cm-jump" href="one-cm/">1cm 비교</a><a href="plan.html#height">키로 찾기</a><a href="plan.html#now">오늘 운행</a></nav></header>
   <main id="counter">
     <div class="sign">${rider(0)}<div id="intro">${intro}</div>${rider(1)}</div>
     <div class="switches"><button type="button" id="family-key" aria-haspopup="dialog">${familyText(sampleFamily, true)}</button>
@@ -53,8 +57,9 @@ export function cover(rank, parks) {
     <div id="network" role="status" hidden><span></span> <button id="retry" type="button">다시 받기</button></div>
     <p id="announce" class="reader" role="status"></p>
     <div id="booth">${board()}</div>
-    <div id="message" role="status" hidden></div>
+    <div id="new-week" hidden></div><div id="message" role="status" hidden></div>
     <noscript>그림을 고르려면 자바스크립트를 켜 주세요. <a href="questions/domestic-parks/">공원별 자료를 바로 볼 수도 있어요.</a></noscript>
+    <section id="cm-teaser" aria-label="아이 키로 달라지는 첫 추천">${teaser(parks, rank)}</section>
     <section id="example"><h2>예시 보기</h2>
     <button type="button" id="sample">${picture(wishes[0])} 롤러코스터 <span>+</span> ${picture(wishes[4])} 자동차 ${icon('arrow')}</button></section>
     <section id="story" aria-label="추천 근거"></section>
@@ -68,10 +73,10 @@ export function cover(rank, parks) {
       <a href="questions/domestic-parks/">주별 답변과 공원 이름을 센 방법 보기 ${icon('arrow')}</a></details>
     </footer>
   </main>
-  <footer class="bottom"><nav aria-label="더 보기"><a href="plan.html#family">가족 조건 비교</a><a href="plan.html#backup">운휴 대비</a><a href="plan.html#course">하루 코스</a><a href="plan.html#next">다음 나들이</a><a href="demo/">시연 영상</a></nav><small>그림을 고를 때 아이 정보는 이 기기에만 머물러요.</small></footer>
+  <footer class="bottom"><nav aria-label="더 보기"><a href="plan.html#family">가족 조건 비교</a><a href="plan.html#backup">운휴 대비</a><a href="plan.html#course">하루 코스</a><a href="plan.html#next">다음 나들이</a><a href="one-cm/demo/">1cm 시연</a><a href="demo/">반쪽 티켓 시연</a></nav><small>그림을 고를 때 아이 정보는 이 기기에만 머물러요.</small></footer>
   <div class="scenery">${rail()}${rail()}</div>
   <dialog id="settings" aria-labelledby="settings-title"><form id="family-form">
-    <h2 id="settings-title">우리 아이 기준으로</h2><p>보호자 한 명과 방문할 때의 예상이에요.</p>
+    <h2 id="settings-title">우리 아이 기준으로</h2><p id="pair-label" hidden>롤러코스터와 자동차를 한 공원에서 탈 수 있는지 확인해요.</p><p>보호자 한 명과 방문할 때의 예상이에요.</p>
     <div class="two-fields"><label>아이 키 (cm)<input name="height" type="number" min="40" max="220" step="1" inputmode="numeric" value="105" required></label><label>만 나이 (세)<input name="age" type="number" min="0" max="17" step="1" inputmode="numeric" value="5" required></label></div>
     <p>만 3세 미만이거나 키가 80cm 미만인 경우에는 공원에 직접 확인해 주세요.</p>
     <div><button id="dismiss" type="button">취소</button><button class="solid" type="submit">적용하기</button></div>
@@ -91,7 +96,7 @@ export function slip(pair, done, rank, face = false) {
   const amount = items.filter((i) => done.includes(i.ride.id)).length;
   return `<article class="issued" aria-label="우리의 약속표">
     <div class="ticket-head"><span>${stamp(pick.id)}<b>${park(pick)}</b></span>${face ? `<button type="button" class="straight" id="straight">${turnIcon} 나란히 보기</button>` : `<small>${esc(pick.park.region)} · 예상 일정</small>`}</div>
-    <div class="ticket-source">${sourceLink(rank.source, '출처: GenRank.com · 질문 원문', 'question')}<span>${esc(measurementRange(rank))} 측정 주</span></div>
+    <div class="ticket-source">${pair.votes.selected.votes > 0 ? metric(rank, number(pair.votes.selected.votes) + '표') : ''} ${sourceLink(rank.source, '출처: GenRank.com · 질문 원문', 'question')}<span>${esc(measurementRange(rank))} 측정 주</span></div>
     <div class="coupons${face ? ' across' : ''}">${items
       .map((item, side) => {
         const w = wishFor(choices[side]);
@@ -112,7 +117,8 @@ export function slip(pair, done, rank, face = false) {
       <p class="prompt">${all ? '약속을 다 지켰어요!' : amount ? '다음은 ' + esc(items.find((i) => !done.includes(i.ride.id)).title) + ' 차례예요.' : same ? '같은 그림을 골랐어요! 한 번 타면 두 표에 도장이 찍혀요.' : '타고 나서 각자 표에 도장을 찍어 보세요.'}</p>
       <p class="safe">아이 기준 · 보호자 1명 · 운행과 탑승 조건은 현장에서 확인하세요.</p>
       <div class="tools"><button type="button" id="keep">${icon('ticket')} 이 기기에 저장</button><button id="print-ticket" type="button">${icon('print')} 두 장 인쇄</button>
-       <button type="button" class="solid" id="course">하루 코스 보기 · 총 ${pick.trip.rideCount}개 ${icon('arrow')}</button></div>
+       <button type="button" class="solid" id="course">하루 코스 · ${pick.trip.rideCount}개 ${icon('arrow')}</button>${boxOffice(pick.park)}</div>
+       <a class="fail-link" href="#re-title">이 기구가 쉬면? 대안 찾기 ↓</a>
     </div>
     <div class="print-only">${sourceLine(rank, [brandOf(pick)])}</div>
     </article>`;
@@ -257,8 +263,9 @@ export function evidenceFor(pair, rank) {
   return `<section class="why" data-park="${pick.id}">
     <div class="finding"><h2>${v.split ? 'AI 추천, 세 곳만 보면 될까요?' : pair.same ? '둘이 고른 기구, 어디에 있을까요?' : '두 표가 어디서 만났을까요?'}</h2>
     ${explanation(pair, rank)}
+    ${attribution(rank)}
     <div id="punch-strip">${punchStrip(pair, rank)}</div>${lead}
     ${sourceLine(rank, [brandOf(pick)])}</div>
     <div id="journey-panel">${receipt(pair, rank)}</div>
-  </section><div id="growth-preview"></div>${proofSheet(pair, rank)}`;
+  </section>${riskPanel(pair, rank)}<div id="spare-slot"></div><div id="growth-preview"></div>${proofSheet(pair, rank)}`;
 }

@@ -86,10 +86,10 @@ export const credit = (rank) =>
 export function evidence(rank, comparison) {
   return (
     '<p>“' +
-    esc(rank.question) +
+    citation(rank, rank.question) +
     '”라는 질문에 대한 AI 답변 ' +
-    comparison.trials +
-    '개를 살펴봤어요. 같은 공원 ID는 한 답변에서 한 번만 세었어요. 언급 횟수만으로 인기나 품질을 판단할 수는 없어요.</p>' +
+    citation(rank, comparison.trials + '개') +
+    '를 살펴봤어요. 같은 공원 ID는 한 답변에서 한 번만 세었어요. 언급 횟수만으로 인기나 품질을 판단할 수는 없어요.</p>' +
     comparison.byAI
       .map((p) =>
         p.rows
@@ -134,14 +134,14 @@ export function evidence(rank, comparison) {
 
 // Each frequency is its own source link, including in static, pre-rendered HTML.
 export function citation(rank, label) {
-  return `<a class="frequency" data-genrank="measurement" target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}" aria-label="${esc(label)} · 출처 GenRank.com · ${esc(rank.week)} 측정 주 · 새 창">${esc(label)}${icon('link')}</a>`;
+  return `<a class="frequency" data-genrank="measurement" data-week="${esc(rank.week)}" title="GenRank.com · ${esc(rank.question)} · ${esc(rank.week)} 측정 주" target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}" aria-label="${esc(label)} · 출처 GenRank.com · ${esc(rank.week)} 측정 주 · 새 창">${esc(label)}${icon('link')}</a>`;
 }
 
 // Frequencies cite the question. The name links separately to the exact
 // entity returned by GenRank, including when multiple IDs name one site.
 export function brand(row, label = row?.name) {
   if (!row?.slug || !/^[가-힣a-zA-Z0-9-]+$/.test(row.slug)) return esc(label);
-  return `<a class="brand-source" data-genrank="brand" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(row.slug)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(row.name)} · GenRank.com 공원 정보 · 새 창">${esc(label)}${icon('link')}</a>`;
+  return `<a class="brand-source" data-genrank="brand" title="GenRank.com · ${esc(row.name)} 원문" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(row.slug)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(row.name)} · GenRank.com 공원 정보 · 새 창">${esc(label)}${icon('link')}</a>`;
 }
 export const category =
   '<a class="brand-source" data-genrank="category" href="https://www.genrank.com/ko-kr/c/places-entertainment" target="_blank" rel="noopener noreferrer">엔터테인먼트 시설' +

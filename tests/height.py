@@ -33,10 +33,12 @@ def exercise(browser,width):
     shot('ticket')
     q('#h0').fill('109')
     if sample:
-        assert q('.first-proof summary b').all_text_contents()==['0/26','26/26']
+        assert q('.height-agreement b').all_text_contents()==['0/26','26/26']
         assert '레고랜드' in q('#ride-here').inner_text()
     q('.first-proof summary').click()
-    assert q('.first-proof tbody tr').count()==4
+    assert q('.first-proof tbody tr').count()==4 and q('.first-proof table').is_visible()
+    assert q('.height-agreement b a[data-genrank=measurement]').count()>0
+    assert q('.first-proof summary a').count()==0
     q('.first-proof summary').click()
     draft=t.evaluate('localStorage.getItem("ride-together-draft")')
     q('#unfold').click()
@@ -64,7 +66,7 @@ def exercise(browser,width):
     if sample:
         assert '새 후보 9개' in q('.revisit').inner_text()
         assert '에버랜드' in q('#ride-here').inner_text()
-        assert q('.first-proof summary b').first.inner_text()=='26/26'
+        assert q('.height-agreement b').first.inner_text()=='26/26'
     shot('revisit')
     q('.revisit').click()
     q('#next').wait_for()

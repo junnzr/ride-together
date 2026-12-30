@@ -63,7 +63,8 @@ function firstEvidence(data, result, rank, next) {
   if (!result.total) return '<p>이번 자료에는 AI 추천 순서가 없어요. 시설별 탑승 조건으로 비교해요.</p>';
   const future = next.future?.shift && matchFirst(data, { winners: next.future.shift.now });
   const change = future && future.hit !== result.hit;
-  return `<details class="first-proof"><summary><span>AI 첫 추천과 일치 <b>${ratio(result)}</b></span>${change ? `<span class="to-mark">${icon('arrow')} ${next.height}cm에선 <b>${ratio(future)}</b></span>` : ''}${icon('down')}</summary>
+  return `<div class="score-links height-agreement"><span>AI 첫 추천과 일치 <b>${metric(rank, ratio(result))}</b></span>${change ? `<span class="to-mark">${icon('arrow')} ${next.height}cm에선 <b>${metric(rank, ratio(future))}</b></span>` : ''}</div>
+  <details class="first-proof"><summary>주별 결과와 계산 방법${icon('down')}</summary>
   ${change ? `<p>같은 AI 답변에서 키만 ${next.height}cm로 바꿔 비교했어요. 탑승 후보 1위는 ${join(future.top)}입니다.</p>` : ''}
   <p>‘${esc(rank.question)}’에 대한 답변마다 첫 번째 공원이 우리 가족의 탑승 후보 1위인지 확인했어요. 공동 1위가 여럿이어도 한 답변은 한 번만 세요.</p>
   ${data.results
@@ -73,7 +74,7 @@ function firstEvidence(data, result, rank, next) {
         `<p>${linked(entry)} · 첫 추천 ${metric(rank, count + '회')} · 후보 ${entry.score}개</p>`,
     )
     .join('')}
-  <p>가족 기준 1위는 ${join(result.top)}입니다. ${result.top.length > 1 ? '동률일 때는 첫 추천이 가장 잦은 곳부터 보여 드려요. ' : ''}${data.broad ? '지역명 없는 레고랜드도 포함했어요.' : '지역명 없는 레고랜드는 제외했어요.'} 첫 추천을 수록 공원과 연결할 수 없는 답변은 ${result.unmatched}개예요.</p>
+  <p>가족 기준 1위는 ${join(result.top)}입니다. ${result.top.length > 1 ? '동률일 때는 첫 추천이 가장 잦은 곳부터 보여 드려요. ' : ''}${data.broad ? '지역명 없는 레고랜드도 포함했어요.' : '지역명 없는 레고랜드는 제외했어요.'} 첫 추천을 수록 공원과 연결할 수 없는 답변은 ${metric(rank, result.unmatched + '개')}예요.</p>
   <table><thead><tr><th>측정 주</th><th>성공 답변</th><th>첫 추천 일치</th></tr></thead><tbody>${result.rows.map((r) => `<tr><th>${metric(rank, r.week, r.week)}</th><td>${metric(rank, String(r.total), r.week)}</td><td>${metric(rank, String(r.hit), r.week)}</td></tr>`).join('')}</tbody></table>
   <a href="categories/theme-parks/">1cm 차이로 결과가 바뀌는 이유</a></details>`;
 }
@@ -132,13 +133,13 @@ export function wallChart(view, rank, index = 0, multiple = false) {
             : `5곳 새 후보 ${s.gained.length}개${s.lost.length ? ' · 제외 ' + s.lost.length + '개' : ''}`;
       return `<div class="wall-mark"><b>${s.cm}<small>cm</small></b><div>
     ${entry ? `<strong>${linked(entry)} · ${entry.score}개${s.top.length > 1 ? ' (공동)' : ''}</strong>` : '<strong>탑승 후보 없음</strong>'}
-    <span>첫 추천 일치 ${ratio(s)} · ${delta}</span>
+    <span>첫 추천 일치 ${metric(rank, ratio(s))} · ${delta}</span>
     ${s.cm > height && entry ? `<small>${additions.length ? '새로 탈 기구 · ' + esc(additions[0].name) + (additions.length > 1 ? ' 외 ' + (additions.length - 1) + '개' : '') : '이 공원에 새 후보는 없어요'}</small>` : ''}
     </div></div>`;
     })
     .join('');
   return `<header><span>${icon('ticket')} 같이타</span><b>${child}놀이공원 키재기 표</b></header>
-   <p>${height}cm 기준 · ${now.first ? '탑승 후보 1위 ' + join(now.top) + ' · 첫 추천 일치 ' + ratio(now) : '확인된 후보 없음'}</p>
+   <p>${height}cm 기준 · ${now.first ? '탑승 후보 1위 ' + join(now.top) + ' · 첫 추천 일치 ' + metric(rank, ratio(now)) : '확인된 후보 없음'}</p>
    <div class="wall-track"><svg viewBox="0 0 24 200" preserveAspectRatio="none" aria-hidden="true" stroke="currentColor">${marks}<path d="M0 ${point}h22" stroke="#d54015" stroke-width="1"/><path fill="#d54015" stroke="none" d="M14 ${point}l8 -3v6Z"/></svg>
    <div class="wall-captions">${faces}</div></div>
    <p>새 후보와 제외 수는 지금과 비교한 다섯 공원의 합계예요. 나이와 다른 가족의 조건은 그대로예요. 공동 1위는 AI가 가장 자주 먼저 추천한 한 곳을 표시해요.</p>
@@ -176,7 +177,7 @@ export function categoryPage(parks, rank) {
     : '';
   const pivot = fall && findPivot(parks, rank, fall.start);
   const cause = pivot
-    ? `<section class="pivot"><h2>한 대가 쉬면 일치하는 답변이 ${pivot.swings}개 늘어요</h2>
+    ? `<section class="pivot"><h2>한 대가 쉬면 일치하는 답변이 ${metric(rank, pivot.swings + '개')} 늘어요</h2>
     <p>${pivot.height}cm부터 ${linked(pivot.park)}에서 <b>${esc(pivot.ride.name)}</b>도 탈 수 있어요. 후보가 ${pivot.park.score}개가 돼 단독 1위에 올라요. 이 기구만 점검 중이라면 어떨까요?</p>
     <button id="toggle-pivot" aria-pressed="false" type="button" class="primary">${esc(pivot.ride.name)} 운휴 가정</button>
     <div aria-live="polite">${[pivot.normal, pivot.excluded].map((x, i) => `<div class="pivot-view" ${i ? 'hidden' : ''}><b>첫 추천 일치 ${metric(rank, ratio(x))}</b><p>탑승 후보 ${x.top.length > 1 ? '공동 ' : ''}1위 · ${join(x.top)} (${x.first.score}개)</p></div>`).join('')}</div>
@@ -190,13 +191,13 @@ export function categoryPage(parks, rank) {
           const c = compare(parks, rank, [{ height: cm, age: 5 }], 1);
           const data = firstChoices(rank, c.byFamily);
           const result = matchFirst(data, c);
-          return `<details><summary>${cm}cm · 첫 추천 일치 ${ratio(result)} · 근거 보기</summary>
+          return `<details><summary>${cm}cm · 첫 추천과 일치한 이유</summary><p>첫 추천 일치 ${metric(rank, ratio(result))}</p>
     <p>${c.byFamily.map((e) => linked(e) + ' ' + e.score + '개').join(' · ')}</p>
     <p>${data.results
       .filter((r) => r.count)
-      .map((r) => linked(r.entry) + ' 첫 추천 ' + r.count + '회')
+      .map((r) => linked(r.entry) + ' 첫 추천 ' + metric(rank, r.count + '회'))
       .join(' · ')}</p>
-    <p>${result.rows.map((r) => r.week + ' 주 ' + r.hit + '/' + r.total + '개').join(' · ')}</p>
+    <p>${result.rows.map((r) => metric(rank, r.week + ' 주 ' + r.hit + '/' + r.total + '개', r.week)).join(' · ')}</p>
     <p>${historyCredit(rank)}</p></details>`;
         })
         .join('')

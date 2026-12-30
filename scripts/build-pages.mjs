@@ -1,3 +1,5 @@
+import { centimetre } from '../docs/centimetre.mjs';
+import { boxOffice } from '../docs/booking.mjs';
 import { cover as ticketCounter } from '../docs/counter.mjs';
 import { metric, sourceLine, verifiedBrands } from '../docs/sources.mjs';
 import { heightTicket, categoryPage } from '../docs/height.mjs';
@@ -26,17 +28,44 @@ const base = process.env.SITE_URL?.replace(/\/+$/, '') ?? 'https://junnzr.github
 if (base && (!/^https:\/\//.test(base) || new URL(base).search || new URL(base).hash))
   throw new Error('Use a public HTTPS SITE_URL without query or fragment');
 const urls = [];
+const pageInfo = [];
 const q = 'questions/domestic-parks/';
 const parkLinks = (prefix) =>
   parks.map((p) => '<a href="' + prefix + 'parks/' + p.id + '/">' + p.name + ' 탑승 기준</a>').join('');
 function page(path, title, description, body, cover = 'home') {
   const isPlanner = path === 'plan.html';
   const isCounter = path === '';
+  const isCm = path === 'one-cm/';
   const prefix = isPlanner ? '' : '../'.repeat(path.split('/').filter(Boolean).length);
   const planPrefix = isPlanner ? '' : prefix + 'plan.html';
   const site = base ? base + '/' : prefix || './';
   const url = base + '/' + path;
   urls.push(url);
+  const image = site + 'assets/share-' + cover + '.png';
+  pageInfo.push({ url, title: title + ' | 같이타', description, image });
+  const movie = cover === 'demo' ? 'ride-together.mp4' : cover === 'cm-film' ? 'one-cm.mp4' : '';
+  const structured = {
+    '@context': 'https://schema.org',
+    '@type': isCm || isCounter || isPlanner ? 'WebApplication' : movie ? 'VideoObject' : 'WebPage',
+    name: title + ' | 같이타',
+    url,
+    description,
+    inLanguage: 'ko-KR',
+    image,
+    ...(isCm || isCounter || isPlanner
+      ? { applicationCategory: 'TravelApplication', operatingSystem: 'Any' }
+      : {}),
+    ...(movie
+      ? {
+          thumbnailUrl: image,
+          contentUrl: url + movie,
+          duration: cover === 'demo' ? 'PT1M20S' : 'PT50S',
+          uploadDate: cover === 'demo' ? '2026-12-30' : '2026-12-31',
+        }
+      : {}),
+    isPartOf: { '@type': 'WebSite', name: '같이타', url: site },
+    citation: [rank.source, 'https://www.genrank.com/ko-kr/c/places-entertainment'],
+  };
   const dest = 'docs/' + (isPlanner ? '' : path);
   fs.mkdirSync(dest, { recursive: true });
   fs.writeFileSync(
@@ -47,13 +76,17 @@ function page(path, title, description, body, cover = 'home') {
 <title>${esc(title)} | 같이타</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#fff9ec">
-<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="${movie ? 'video.other' : 'website'}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(title)} | 같이타"><meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${esc(site)}assets/share-${cover}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:site_name" content="같이타"><meta property="og:image:alt" content="${esc(title)}"><meta property="og:image:type" content="image/png">
+<meta name="twitter:title" content="${esc(title)} | 같이타"><meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(image)}"><meta name="twitter:image:alt" content="${esc(title)}">
+${base ? '<script type="application/ld+json">' + JSON.stringify(structured).replaceAll('<', '\\u003c') + '</script>' : ''}
 <meta name="twitter:card" content="summary_large_image">${
-      cover === 'demo' && base
+      movie && base
         ? `
-<meta property="og:video" content="${esc(url)}ride-together.mp4"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1536"><meta property="og:video:height" content="864">`
+<meta property="og:video" content="${esc(url)}${movie}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1536"><meta property="og:video:height" content="864">`
         : ''
     }
 ${base ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ''}
@@ -75,9 +108,10 @@ window.addEventListener('hashchange',followPlannerLink);
     : ''
 }
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/jua.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/GachiPark.woff2"><link rel="stylesheet" href="${prefix}${isCounter ? 'booth' : 'style'}.css"></head><body>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/GachiPark.woff2"><link rel="stylesheet" href="${prefix}${isCounter || isCm ? 'booth' : 'style'}.css">
+${isCm ? '<link rel="stylesheet" href="../centimetre.css">' : ''}</head><body${isCm ? ' class="cm-page"' : ''}>
 ${
-  isCounter
+  isCounter || isCm
     ? body
     : `
 <header class="top"><div class="wrap"><a class="brand" href="${prefix || './'}"><img src="${prefix}assets/logo.svg" alt="" width="49" height="43">같이타</a>
@@ -85,7 +119,7 @@ ${
 <a class="plain data-link" href="${planPrefix}#sources">${icon('info')} 자료 안내</a>
 </div></header>
 ${body}
-<footer><div class="wrap"><b>같이타</b><a href="${prefix || './'}">반쪽 티켓</a><a href="${prefix}demo/">시연 영상</a><a href="${planPrefix}#family">가족 정보로 돌아가기 ↑</a></div></footer>`
+<footer><div class="wrap"><b>같이타</b><a href="${prefix || './'}">반쪽 티켓</a><a href="${prefix}one-cm/">1cm 비교</a><a href="${prefix}one-cm/demo/">1cm 시연</a><a href="${prefix}demo/">반쪽 티켓 시연</a><a href="${planPrefix}#family">가족 정보로 돌아가기 ↑</a></div></footer>`
 }</body></html>\n`.replace(/[ \t]+$/gm, ''),
   );
 }
@@ -173,9 +207,16 @@ const values = {
 page(
   '',
   '아이와 한 표씩, 둘 다 탈 수 있는 놀이공원은?',
-  '아이와 보호자가 한 화면에서 그림을 하나씩 고르면 두 선택을 한 공원에서 즐길 수 있는 코스를 찾아요. GenRank AI 답변과 국내 5곳의 탑승 조건을 연결한 반쪽 티켓을 나누고 도장을 찍어 보세요.',
+  '아이와 보호자가 그림을 하나씩 고르면 두 기구를 모두 탈 수 있는 놀이공원과 하루 코스를 찾아요. GenRank의 추천 순서와 국내 공원 5곳의 탑승 조건을 비교하고, 한 기구가 쉬면 어디로 갈지도 확인해요.',
   ticketCounter(rank, parks) + release + '<script type="module" src="booth.mjs"></script>',
   'tickets',
+);
+page(
+  'one-cm/',
+  '119cm와 120cm, 첫 추천에서 두 놀이기구를 다 탈 수 있을까?',
+  '아이 키가 1cm 크면 갈 수 있는 공원이 달라질까요? 롤러코스터와 자동차를 한곳에서 타는 조건으로 GenRank 답변을 다시 읽고, 범퍼카 운휴를 가정해 대안 코스와 공식 예매까지 확인해요.',
+  centimetre(parks, rank) + release + '<script type="module" src="../try.mjs"></script>',
+  'one-cm',
 );
 page(
   'plan.html',
@@ -217,7 +258,7 @@ for (const p of parks) {
   <p>건강·연령·좌석·운휴 등 세부 사항은 <a href="${esc(p.source)}">공식 안내</a>와 현장 직원에게 확인하세요. ${p.routeNote}</p>
   <p>${brand(entry.rows[0], p.name)} · ${citation(rank, rank.question)} · ${entry.mentions ? citation(rank, entry.mentions + '/' + example.trials + '회 언급') : '이름 미확인'}</p>
   ${sourceLine(rank, [...entry.rows, verifiedBrands.find((e) => e.park === p.id)], rank.week)}
-  <a href="../../plan.html?park=${p.id}#family" class="primary">우리 가족 키로 계산하기 ${icon('arrow')}</a>
+  <div class="park-tools"><a href="../../plan.html?park=${p.id}#family" class="primary">우리 가족 키로 계산하기 ${icon('arrow')}</a> ${boxOffice(p)}</div>
   ${p.zones
     .map((z) => {
       const list = p.rides.filter((r) => r.zone === z);
@@ -250,7 +291,7 @@ page(
   'GenRank.com의 국내 테마파크 답변에서 처음 3곳, 4곳, 5곳까지 읽을 때마다 다섯 놀이공원이 각각 몇 번 나오는지 비교합니다.',
   `<main class="wrap detail">${back}<h1>AI가 추천한 국내 테마파크</h1>
   ${sourceLine(rank)}
-  <p><a href="../../categories/theme-parks/">키별 첫 추천</a> · <a href="../../turn/#one-cm">아이 키가 1cm 달라지면? →</a> · <a href="../../turn/">${esc(turnTitle)} →</a></p>
+  <p><a href="../../one-cm/">119cm와 120cm, 범퍼카가 쉬는 날 비교</a> · <a href="../../categories/theme-parks/">키별 첫 추천</a> · <a href="../../turn/#one-cm">아이 키가 1cm 달라지면? →</a> · <a href="../../turn/">${esc(turnTitle)} →</a></p>
   ${methods(rank)}
   <h2>최근 한 주의 이름별 집계</h2>
   <div class="alias-proof">${proof(example, rank, true)}</div>
@@ -267,6 +308,51 @@ const filmPark = (id, label) =>
     verifiedBrands.find((row) => row.park === id),
     label,
   );
+// The film is an archival example. Its figures and dates stay together when the app refreshes.
+const comparisonScenes = [
+  [0, '두 가지 약속'],
+  [5, '119cm'],
+  [10, '120cm'],
+  [15, '네 공원의 표'],
+  [20, '범퍼카를 빼면'],
+  [25, '한 답변 따라가기'],
+  [30, '22표가 간 곳'],
+  [35, '예매 전 확인'],
+  [40, '바꿔 타기'],
+  [45, '공식 예매'],
+];
+page(
+  'one-cm/demo/',
+  '범퍼카가 쉬면 어디로 갈까? 1cm 비교와 대체 코스 시연',
+  '아이 키와 놀이기구 운휴에 따라 AI 추천에서 갈 곳이 달라지는 과정을 50초 영상으로 확인하세요. 답변의 실제 순번부터 같은 공원에서 바꿔 타는 방법과 공식 예매까지 보여 줍니다.',
+  `<main class="wrap detail film">
+  <h1>범퍼카가 쉬면 어디로 갈까?</h1>
+  <p>50초 · 한국어 자막 · 무음 · <a href="../">1cm 비교 직접 해 보기</a> · <a href="../../#my-pair">우리 아이 키로 찾기</a></p>
+  <video controls playsinline preload="metadata" poster="../../assets/share-cm-film.png" aria-label="키와 운휴 조건을 바꿔 놀이공원을 고르고 대체 일정과 공식 예매 화면을 확인하는 방법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
+    <source src="one-cm.mp4" type="video/mp4">
+    <track kind="captions" srclang="ko" label="한국어" src="ko.vtt">
+    <a href="one-cm.mp4">MP4 시연 영상 열기</a>
+  </video>
+  <nav class="film-steps" aria-label="시연 구간">${comparisonScenes.map(([sec, label]) => `<a href="#t=${sec}" data-sec="${sec}">0:${String(sec).padStart(2, '0')} ${label}</a>`).join('')}</nav>
+  <p id="movie-note" role="status"></p>
+  <script type="module" src="../../film.mjs"></script>
+  <section id="scenes">
+  <h2>같은 답변에 키만 바꿔 보면</h2>
+  <p>만 5세 아이와 보호자 한 명이 롤러코스터와 자동차를 모두 타고 싶어요. 다섯 공원에 수록한 두 종류의 기구 21개를 비교해요. 영상은 GenRank.com 공식 API에서 받은 ‘${filmValue(rank.question)}’의 한국어 전국 성공 답변 ${filmValue('24개')}를 사용했어요.</p>
+  ${sourceLine(rank, verifiedBrands, demoPeriod)}
+  <p><a href="../#before">119cm</a>에서는 첫 공원에 두 기구가 모두 있는 답변이 ${filmValue('0개')}예요. 네 번째까지 읽으면 ${filmValue('16개')}예요. <a href="../#after">120cm</a>부터 ${filmPark('everland', '에버랜드')} 범퍼카와 ${filmPark('lotte', '롯데월드')} 후렌치레볼루션이 후보에 들어와 첫 공원에서도 ${filmValue('24개')} 모두 가능해요.</p>
+  <h2>네 곳의 예상 탑승 수가 같다면</h2>
+  <p>예상 일정은 10시부터 17시 30분까지, 기구당 35분에 이동과 휴식을 더해요. 네 곳에서 하루 10개씩 가능해요. 각 답변에서 두 종류를 모두 탈 수 있는 첫 공원에 한 표를 주면 ${filmPark('everland', '에버랜드')}가 ${filmValue('22표')}, ${filmPark('lotte', '롯데월드')}가 ${filmValue('2표')}를 받아요.</p>
+  <p><a href="../#closed">에버랜드 범퍼카 하나만 쉰다고 가정하면</a> 첫 공원에서 가능한 답변은 ${filmValue('2개')}, 두 번째까지는 ${filmValue('23개')}예요. ${metric(rank, '12월 27일 주의 한 답변', '2026-12-27')}에서 세 조건에 맞는 첫 공원은 차례로 ${metric(rank, '4번째', '2026-12-27')} ${filmPark('gyeongju', '경주월드')}, ${metric(rank, '1번째', '2026-12-27')} ${filmPark('everland', '에버랜드')}, ${metric(rank, '2번째', '2026-12-27')} ${filmPark('lotte', '롯데월드')}예요.</p>
+  <p>${filmPark('everland', '에버랜드')}로 간 ${filmValue('22표')} 중 ${filmValue('20표')}는 ${filmPark('lotte', '롯데월드')}로, 나머지는 ${filmPark('gyeongju', '경주월드')}와 ${filmPark('seoulland', '서울랜드')}로 ${filmValue('한 표씩')} 옮겨요. 롯데월드가 원래 받은 ${filmValue('2표')}를 더하면 ${filmValue('22표')}예요.</p>
+  <h2>입장한 뒤 한 기구가 쉬면</h2>
+  <p>다시 120cm에서 출발해요. 두 기구를 하나씩 빼고도 같은 공원에서 바꿔 탈 대안이 있는 첫 추천은 ${filmValue('2개')}예요. <a href="../#cm-spares">대체 코스를 열면</a> ${filmPark('lotte', '롯데월드')} 쁘띠빵빵은 10시 그대로, 후렌치레볼루션 대신 10시 35분에 혜성특급을 타요.</p>
+  <p>영상의 운휴는 가정이고 기구별 대기시간은 넣지 않았어요. 방문 전 <a href="../../plan.html#now">오늘 운행</a>과 공원의 탑승 조건을 확인하세요. 구매는 공원의 공식 예매 페이지에서 진행해요.</p>
+  </section>
+  <p><a href="one-cm.mp4">동영상 직접 열기</a> · <a href="ko.vtt" download>한국어 자막 받기</a> · <a href="../../demo/">반쪽 티켓 시연 보기</a> · <a href="../../questions/domestic-parks/">집계 방법과 출처</a></p>
+  <a href="../" class="primary">세 가지 조건 직접 비교하기 ${icon('arrow')}</a></main>`,
+  'cm-film',
+);
 const scenes = [
   [0, '마주 앉기'],
   [8, '두 표가 만난 곳'],
@@ -285,6 +371,7 @@ page(
   '휴대폰을 사이에 두고 두 사람이 고른 그림을 한 장의 일정으로 만들어요. GenRank의 국내 테마파크 추천 24개를 따라가며 두 기구가 한 공원에서 만나는 순간을 확인하는 80초 시연입니다.',
   `<main class="wrap detail film">
   <h1>아이와 한 표씩, 어디로 갈까?</h1>
+  <p><a href="../one-cm/demo/">새 시연 · 1cm 차이부터 대체 코스와 공식 예매까지 (50초) ${icon('arrow')}</a></p>
   <p>80초 · 한국어 자막 · 무음 · <a href="../">직접 해 보기</a> · <a href="../#half=0-coaster">아이 표를 받아 나머지 고르기</a></p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 반쪽 티켓으로 공원을 고르고 두 기구를 일정에 넣는 방법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
@@ -337,4 +424,17 @@ if (base)
       '</urlset>\n',
   );
 else if (fs.existsSync('docs/sitemap.xml')) fs.unlinkSync('docs/sitemap.xml');
+for (const { image } of pageInfo) {
+  const file = 'docs/assets/' + image.split('/').at(-1);
+  const bytes = fs.readFileSync(file);
+  if (
+    bytes.readUInt32BE(0) !== 0x89504e47 ||
+    bytes.readUInt32BE(16) !== 1200 ||
+    bytes.readUInt32BE(20) !== 630
+  )
+    throw Error('Invalid share image: ' + file);
+}
+for (const key of ['url', 'title', 'description', 'image']) {
+  if (new Set(pageInfo.map((p) => p[key])).size !== pageInfo.length) throw new Error('Duplicate ' + key);
+}
 console.log('Built ' + urls.length + ' pages from ' + rank.week + ' API data');

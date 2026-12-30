@@ -1,4 +1,5 @@
 const movie = document.querySelector('video');
+const movieURL = movie.querySelector('source').src;
 const status = document.querySelector('#movie-note');
 const chapters = [...document.querySelectorAll('[data-sec]')];
 let buffer,
@@ -7,7 +8,7 @@ let buffer,
 // Local static servers can return the whole MP4 even for a byte-range request.
 // Only buffer a copy if the requested chapter is outside the seekable range.
 async function bufferMovie() {
-  const response = await fetch('ride-together.mp4');
+  const response = await fetch(movieURL);
   if (!response.ok) throw Error('movie');
   const file = await response.blob();
   movie.src = URL.createObjectURL(file);

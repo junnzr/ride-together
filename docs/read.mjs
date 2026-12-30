@@ -8,8 +8,8 @@ const shortDate = (s) => s.slice(5).replace('-', '.');
 const question = (rank) =>
   `<a target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}">출처: GenRank.com${icon('link')}</a>`;
 const depthLabel = (d) => (d === Infinity ? '끝까지' : d + '곳까지');
-const cuts = (data, depth) =>
-  `<div class="cuts" role="group" aria-label="AI 답변에서 몇 번째까지 볼까요?">${data.hits.map((h) => `<button type="button" data-depth="${h.limit}" aria-pressed="${depth === h.limit}">${depthLabel(h.limit)}<strong>${h.count}개</strong></button>`).join('')}</div>`;
+const cuts = (data, depth, rank) =>
+  `<div class="cuts" role="group" aria-label="AI 답변에서 몇 번째까지 볼까요?">${data.hits.map((h) => `<div class="cut"><button type="button" data-depth="${h.limit}" aria-pressed="${depth === h.limit}">${depthLabel(h.limit)}</button><strong>${metric(rank, h.count + '개')}</strong></div>`).join('')}</div>`;
 function strip(x) {
   // Visual units are counts, never the original order or an AI identity.
   if (x.total > 50) return '';
@@ -27,9 +27,9 @@ export function previewRead(rank, rows, depth, height) {
  <div class="read-title"><h3>AI 추천, 몇 곳까지 볼까요?</h3><button type="button" id="quick-grow">${icon('ruler')}${label}</button></div>
  <p class="read-target">탑승 후보 ${x.max}개로 ${x.best.length > 1 ? '공동 1위' : '1위'} · ${list(x.best)}</p>
  <div class="read-out" role="status">
- <div><b>${x.found}<small> / ${x.total}개</small></b><span>${depth === Infinity ? '끝까지 읽었을 때' : '처음 ' + depth + '곳 안에'}<br>${x.best.length > 1 ? '공동 1위 중 한 곳 이상이' : '이 공원이'} 나온 답변</span></div>
+ <div><b>${metric(rank, x.found + ' / ' + x.total + '개')}</b><span>${depth === Infinity ? '끝까지 읽었을 때' : '처음 ' + depth + '곳 안에'}<br>${x.best.length > 1 ? '공동 1위 중 한 곳 이상이' : '이 공원이'} 나온 답변</span></div>
  ${strip(x)}${tally(x, rank)}</div>
- ${cuts(x, depth)}
+ ${cuts(x, depth, rank)}
  <div class="read-reason">${reveal?.before ? `${reveal.next}번째에 <b>${name(reveal.after)}</b>가 나온 답변이 ${metric(rank, x.nextCount + '개')} 더 있어요.` : x.found === x.total ? '모든 답변에서 후보가 가장 많은 공원을 찾았어요.' : `공원 이름을 확인한 답변은 ${metric(rank, x.found + x.later + '개')}예요.`}</div>
  <div class="read-source">${historyCredit(rank)} <a href="questions/domestic-parks/" class="read-method">집계 보기 ${icon('arrow')}</a></div></div>`;
 }
@@ -43,14 +43,14 @@ export function routeRead(rank, rows, depth, broad, timed) {
   return `<div class="personal-replay">
  <div><h3>${icon('ticket')} 우리 가족에게 맞는 공원은 몇 번째에 나올까요?</h3>
  <p>${list(x.best)}에서 ${field}가 ${x.best.length > 1 ? '각각 ' : ''}${x.max}개로 가장 많아요.</p>
- <div class="replay-result" role="status">${depth === Infinity ? '끝까지 읽으면' : '처음 ' + depth + '곳만 보면'} AI 답변 ${x.total}개 중 <b>${metric(rank, x.found + '개')}</b>에서 ${x.best.length > 1 ? '공동 1위 중 한 곳 이상을' : '이 공원을'} 찾을 수 있어요.</div>
- ${cuts(x, depth)}
+ <div class="replay-result" role="status">${depth === Infinity ? '끝까지 읽으면' : '처음 ' + depth + '곳만 보면'} AI 답변 ${metric(rank, x.total + '개')} 중 <b>${metric(rank, x.found + '개')}</b>에서 ${x.best.length > 1 ? '공동 1위 중 한 곳 이상을' : '이 공원을'} 찾을 수 있어요.</div>
+ ${cuts(x, depth, rank)}
  ${strip(x)}${tally(x, rank)}
  <p class="fine">${historyCredit(rank)}</p></div>
  <div class="discovery-slip">
  ${
    reveal
-     ? `<strong>${reveal.next}번째까지 봤을 때 · 답변 ${reveal.count}개</strong>
+     ? `<strong>${reveal.next}번째까지 봤을 때 · 답변 ${metric(rank, reveal.count + '개')}</strong>
  <div class="ride-swap">${reveal.before ? `<span>${name(reveal.before)} <b>${x.max - reveal.gain}개</b></span>${icon('arrow')}` : '<span>비교할 공원 없음</span>' + icon('arrow')}<span>${name(target)} <b>${x.max}개</b></span></div>
  <p>${reveal.before ? `${field}가 ${reveal.gain}개 늘어요.${x.nextCount > reveal.count ? ' ' + reveal.next + '번째에 ' + esc(title(reveal.after)) + '가 나온 ' + x.nextCount + '개 중 가장 흔한 경우예요.' : ''}` : '비교할 수 있는 공원이 처음 나와요.'}</p>`
      : `<strong>${x.missing ? '끝까지 읽어도 찾기 어려웠던 곳' : '이미 찾았어요!'}</strong><p>${x.missing ? `${x.missing}개 답변에서는 ${list(x.best)} 이름을 확인하지 못했어요.` : '모든 답변에서 우리 가족의 조건에 맞는 공원을 찾았어요.'}</p>`
@@ -88,7 +88,7 @@ export function methods(rank) {
   );
   const recent = rank.weeks.slice(0, 3);
   const n = recent.flatMap((w) => w.patterns).reduce((s, p) => s + p.count, 0);
-  return `<h2>몇 번째에 등장했나요?</h2><p>${rank.weeks.at(-1).week}부터 ${rank.week}까지 ${rank.weeks.length}개 측정 주에 걸쳐 “${esc(rank.question)}”에 대한 AI 답변 ${total}개를 확인했어요.</p>
+  return `<h2>몇 번째에 등장했나요?</h2><p>${rank.weeks.at(-1).week}부터 ${rank.week}까지 ${rank.weeks.length}개 측정 주에 걸쳐 “${metric(rank, rank.question)}”에 대한 AI 답변 ${metric(rank, total + '개')}를 확인했어요.</p>
  <div class="breakdown"><table><thead><tr><th>공원</th><th>3곳</th><th>4곳</th><th>5곳</th><th>전체</th></tr></thead><tbody>${entities
    .filter((e, i) => e.park !== 'unknown' && entities.findIndex((x) => x.park === e.park) === i)
    .map(
