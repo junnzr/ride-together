@@ -17,7 +17,7 @@ def exercise(browser,width):
     t.on('request',lambda r:errors.append('external request') if r.url.startswith('http') and not r.url.startswith(url) else None)
     t.clock.set_fixed_time(datetime.fromtimestamp(feed['asOf']/1000,timezone.utc))
     t.route('**/api/live',lambda r:r.fulfill(json=feed))
-    t.goto(url,wait_until='networkidle')
+    t.goto(url+'plan.html',wait_until='networkidle')
     q=t.locator
     chromium=browser.browser_type.name=='chromium'
     def shot(name):

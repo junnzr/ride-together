@@ -5223,3 +5223,20 @@ body:has(#wall[open]) {overflow:hidden}
 }
 #queue-alert p {color:#80330f}
 #queue-alert [data-reload] {background:white;border:1px solid;padding:7px 12px;border-radius:10px}
+
+/* GenRank links are part of each source note, even without JavaScript. */
+.origins{display:flex;flex-direction:column;gap:3px;line-height:1.55;margin:16px 0 24px;color:#375c52;font-size:14px}
+.origins>span{display:flex;gap:4px 13px;flex-wrap:wrap;align-items:center}
+.origins a,[data-genrank="question"]{color:#055f4d;text-decoration:underline;text-underline-offset:3px;font-weight:690}
+.origins a .ic,[data-genrank="measurement"] .ic,[data-genrank="question"] .ic{width:.82em;height:.82em;vertical-align:.02em;margin-left:3px}
+.origins time{font-size:inherit;color:inherit}
+a[data-genrank="measurement"]{font-weight:710;text-decoration:underline;text-underline-offset:3px}
+a[data-genrank="brand"] .ic{vertical-align:baseline}
+.choice-source a[data-genrank="question"]{margin-left:4px;white-space:nowrap}
+.breakdown td [data-genrank="measurement"] .ic{display:none}
+@media(max-width:600px){.origins{font-size:13px}.origins>span{gap:4px 10px}.origins a{padding:2px 0}.choice-source a[data-genrank="question"]{font-size:12px}}
+table a[data-genrank="measurement"] .ic,.answer-shift a[data-genrank="measurement"] .ic{display:none}
+table a[data-genrank="measurement"],.answer-shift a[data-genrank="measurement"]{font:inherit;color:inherit;text-decoration-style:dotted}
+table td [data-genrank=measurement] .ic,.keyline [data-genrank=measurement] .ic{display:none}
+table td [data-genrank=measurement]{display:inline-block;min-width:1.4em;color:inherit;text-underline-offset:3px;text-decoration-style:dotted}
+.keyline [data-genrank=measurement]{color:inherit}

@@ -15,7 +15,7 @@ def exercise(b, width, tmp):
     t.on('pageerror',lambda e:errors.append(str(e)))
     t.on('request',lambda r:errors.append('external request') if r.url.startswith('http') and not r.url.startswith(url) else None)
     t.route('**/api/live',lambda r:r.abort())
-    t.goto(url,wait_until='networkidle')
+    t.goto(url+'plan.html',wait_until='networkidle')
     def capture(name, section):
         t.evaluate('document.fonts.ready')
         q(section).evaluate('e=>e.scrollIntoView({behavior:"instant",block:"start"})')
@@ -29,7 +29,7 @@ def exercise(b, width, tmp):
     assert q('#open-best').is_visible() and q('#open-best').bounding_box()['y'] < 720
     assert q('.rank-fold').get_attribute('open') is None
     q('.extra-link').click()
-    t.wait_for_url(url+'#one-more')
+    t.wait_for_url(url+'plan.html#one-more')
     capture('pair','#one-more')
     if baseline:
         assert '390건 중 57건' in q('.pair-story').inner_text()
@@ -53,7 +53,7 @@ def exercise(b, width, tmp):
     q('#pair-open').click()
     assert q('#timeline .ride b').all_text_contents()[:2]==['급류타기','가족열차']
     assert t.url.endswith('#course')
-    t.goto(url)
+    t.goto(url+'plan.html')
     t.reload(wait_until='networkidle')
     q('#continue-park a').wait_for()
     q('[data-stage=before]').click()

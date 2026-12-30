@@ -22,7 +22,7 @@ const a = family(105),
   saved = recordVisit(a, '2026-12-25');
 const fixture = { skip: rank.week !== '2026-12-20' };
 test('initial HTML contains personal day and growth decisions with question credit and measured weeks', () => {
-  const html = readFileSync('docs/index.html', 'utf8');
+  const html = readFileSync('docs/plan.html', 'utf8');
   for (const panel of [
     dayPanel(dayDecision(a.byFamily, base, rank), base, rank, false),
     nextPanel(nextVisit(a, rank, base), base, rank, null, 0, false),

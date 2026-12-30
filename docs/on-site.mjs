@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 // A checked-off ride moves the start to its zone. An exclusion doesn't move
 // the family. A historical playback never shares its draft with the real visit.
 import { tripFor } from './compare.mjs';
@@ -52,7 +53,7 @@ export function practiceRound(parks, comparison, rank, state, data, drafts, broa
     <p>${first ? (first.wait ? '대기 ' + first.wait + '분' : '대기 미확인 · 총 35분 적용') + ' · ' + first.to + ' 종료 예상<br>' : ''}탄 기구 ${done}개 · 남은 기구 ${trip.rideCount}개</p>
     ${first ? stopButtons(first.ride, true) : ''}
     <button type="button" class="practice-reset" data-practice="reset">${icon('reset')} 처음부터 연습</button>
-    ${hit ? `<p>AI 추천 첫 세 곳에 레고랜드가 나온 답변 ${hit.found}/${hit.total}개</p><div class="choice-source">${historyCredit(rank)}</div>` : ''}
+    ${hit ? `<p>AI 추천 첫 세 곳에 레고랜드가 나온 답변 ${metric(rank, hit.found + '/' + hit.total + '개')}</p><div class="choice-source">${historyCredit(rank)}</div>` : ''}
     <a class="queue-source" href="https://queue-times.com/" target="_blank" rel="noopener noreferrer">${queueCredit} ${icon('link')}</a></div>`;
   return { entry, session, live, first, trip, html };
 }

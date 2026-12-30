@@ -67,7 +67,7 @@ test('public Apps Script and Node adapters agree on the data and only request fi
 });
 
 test('live release uses a public endpoint with a separate dated, offline comparison', () => {
-  const html = readFileSync('docs/index.html', 'utf8');
+  const html = readFileSync('docs/plan.html', 'utf8');
   assert.match(
     html,
     /id="live" data-url="(?:https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec|(?:\.|https:\/\/[^/?#@]+)\/api\/live)"/,

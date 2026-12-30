@@ -16,7 +16,7 @@ def exercise(browser,width):
     t.on('request',lambda r:errors.append('external request') if r.url.startswith('http') and not r.url.startswith(url) else None)
     t.set_default_timeout(4800)
     t.route('**/api/live',lambda route:route.fulfill(json=feed))
-    t.goto(url,wait_until='networkidle')
+    t.goto(url+'plan.html',wait_until='networkidle')
     q=t.locator
     def snap(tag,section='#family'):
         t.evaluate('document.fonts.ready')

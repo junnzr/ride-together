@@ -17,7 +17,7 @@ def exercise(browser, width):
     t.on('pageerror', lambda e: errors.append(str(e)))
     t.clock.set_fixed_time(recorded)
     t.route('**/api/live', lambda r: r.fulfill(json=feed))
-    t.goto(url, wait_until='networkidle')
+    t.goto(url+'plan.html', wait_until='networkidle')
     q = t.locator
     def fits():
         assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')

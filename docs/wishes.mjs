@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 import { available, tripFor } from './compare.mjs';
 import { replay } from './positions.mjs';
 import { esc, icon, brand, historyCredit } from './ui.mjs';
@@ -78,10 +79,10 @@ function bothPanel(matches, rank, broad) {
   if (!matches.some((m) => m.items.length === 2)) return '';
   const x = wishCoverage(matches, rank.weeks, broad);
   if (!x) return '';
-  const names = x.complete.map((e) => esc(short(e))).join('·');
+  const names = x.complete.map((e) => brand(e.rows[0], short(e))).join('·');
   return `<details class="wish-more"><summary>두 가지 다 되는 공원, AI 추천에 몇 번 나왔을까요?</summary>
  <p><b>${names}</b>에서 두 가지를 모두 즐길 수 있어요. AI 답변 ${x.total}개 중 ${x.complete.length > 1 ? '한 곳이라도' : '이 공원이'} 나온 답변을 셌어요.</p>
- <div class="order-counts">${x.hits.map((h) => `<span>${h.limit === Infinity ? '끝까지' : h.limit + '곳까지'}<b>${h.count}개</b></span>`).join('')}</div>
+ <div class="order-counts">${x.hits.map((h) => `<span>${h.limit === Infinity ? '끝까지' : h.limit + '곳까지'}<b>${metric(rank, h.count + '개')}</b></span>`).join('')}</div>
  <p>${x.complete.length > 1 ? '여러 공원이 함께 나와도 한 번만 세요. ' : ''}${broad ? '지역 표시가 없는 레고랜드도 포함했어요. ' : ''}<a href="questions/domestic-parks/">${rank.weeks.at(-1).week} ~ ${rank.week} 집계 보기</a></p></details>`;
 }
 export function wishResult(matches, pick, rank, broad) {
@@ -96,7 +97,7 @@ export function wishResult(matches, pick, rank, broad) {
  <h3>${brand(pick.rows[0], short(pick))} · ${pick.missing.length ? '한 가지만 담았어요' : pick.items.length === 2 ? '둘 다 담았어요!' : '이건 어때요?'}</h3>
  ${pick.items.map((i) => `<div class="wish-ride"><time>${i.from}</time><b>${esc(i.title)}${i.wait ? ' · 대기 ' + i.wait + '분' : ''}</b><small>${i.ride.state === 'guardian' ? '보호자 동반' : i.wish}</small></div>`).join('')}
  ${pick.missing.length ? `<p>${pick.missing[0]}까지 넣을 수 있는 일정은 이 공원에서 찾지 못했어요.</p>` : ''}
- ${x ? `<p class="wish-data">${historyCredit(rank)} · 처음 세 곳에 이 공원이 나온 답변 <b>${x.found}/${x.total}개</b>${more}${broad && pick.id === 'legoland' ? ' (지역 미표기 포함)' : ''}</p>` : ''}
+ ${x ? `<p class="wish-data">${historyCredit(rank)} · 처음 세 곳에 이 공원이 나온 답변 <b>${metric(rank, x.found + '/' + x.total + '개')}</b>${more}${broad && pick.id === 'legoland' ? ' (지역 미표기 포함)' : ''}</p>` : ''}
  ${bothPanel(matches, rank, broad)}
  <div class="wish-actions"><button type="button" class="small" id="wish-add">이 코스 열기 · 총 ${pick.trip.rideCount}개 ${icon('arrow')}</button><button type="button" class="plain" id="wish-save">${icon('ticket')} 티켓 저장</button></div>
  <span id="wish-status" role="status"></span>`;

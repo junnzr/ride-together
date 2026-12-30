@@ -1,4 +1,5 @@
-import { compare, eligible } from './compare.mjs';
+import { sourceLine, metric } from './sources.mjs';
+import { compare, eligible, timedRows } from './compare.mjs';
 import { replay } from './positions.mjs';
 import { brand, esc, icon, stamp, credit, citation } from './ui.mjs';
 import { splitVote, sweep, intervals, atExit, nextGain, exampleState } from './turn.mjs';
@@ -72,7 +73,7 @@ export function heightDiscovery(points, selected, rank, parks, state) {
  ${delta ? `<div class="height-flip">${[a, b].map((p) => `<button type="button" data-cm="${p.height}" aria-pressed="${p.height === pick}"><span>${p.height}cm</span><b>${p.found} / ${p.total}개</b><small>${esc(p.best)} · ${p.max}개</small></button>`).join(icon('arrow'))}</div>` : ''}
  <div class="height-band" aria-hidden="true">${points.map((p) => `<i class="${p.height === pick ? 'selected' : ''}" style="height:${Math.max(2, (100 * p.found) / p.total)}%"></i>`).join('')}</div>
  <div class="scale-axis"><span>80cm</span><span>115cm</span><span>150cm</span></div>
- <p class="height-label" role="status"><b>${pick}cm · ${selected.found}/${a.total}개</b> · ${esc(selected.best)} ${selected.max}개</p>
+ <p class="height-label" role="status"><b>${pick}cm · ${metric(rank, selected.found + '/' + a.total + '개')}</b> · ${esc(selected.best)} ${selected.max}개</p>
  <p>${where}에서 ${low}개${delta ? '로 가장 적어요. 위의 두 키를 번갈아 눌러 보세요.' : '로 같아요.'}</p>
  ${reason}
  <p class="fine"><a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com ${icon('link')}</a> · <span style="white-space:nowrap">${rank.weeks.at(-1).week} ~ ${rank.week}</span> · <a href="../questions/domestic-parks/">공원별 집계</a></p></section>`;
@@ -114,14 +115,23 @@ export function heightReport(parks, rank, state) {
     <div class="scale-axis"><span>80cm</span><span>115cm</span><span>150cm</span></div>
     <p class="readout">${result}</p>
     <details><summary>80~150cm 전체 비교표 ${icon('down')}</summary><table><thead><tr><th>키</th><th>탑승 후보 차이</th><th>일정 차이</th>${point.total ? '<th>첫 3곳에 등장</th>' : ''}</tr></thead><tbody>
-    ${s.points.map((p) => '<tr><th scope="row">' + p.height + 'cm</th><td>' + label(p.choices) + '</td><td>' + label(p.rides) + '</td>' + (p.total ? '<td>' + p.found + ' / ' + p.total + '</td>' : '') + '</tr>').join('')}</tbody></table></details>`;
+    ${s.points.map((p) => '<tr><th scope="row">' + p.height + 'cm</th><td>' + label(p.choices) + '</td><td>' + label(p.rides) + '</td>' + (p.total ? '<td>' + metric(rank, p.found + ' / ' + p.total) + '</td>' : '') + '</tr>').join('')}</tbody></table></details>`;
 }
 
 export function scoreboard(parks, rank, state) {
   const result = compare(parks, rank, state.children, state.guardians);
   const groups = splitVote(result);
   const now = atExit(groups, state);
-  if (!now) return '<p>이번 주에는 AI 답변에 나온 횟수가 한 번 차이 나는 비교 대상이 없어요.</p>';
+  if (!now) {
+    const rows = timedRows(result.byFamily, state);
+    if (!rows.length) return '<p>퇴장 시간을 입장 시간보다 늦게 설정하세요.</p>';
+    const winners = rows.filter((e) => e.trip.rideCount === rows[0].trip.rideCount);
+    const score = replay(rank.weeks, rows, 3, false, true);
+    return `<div class="scoreboard"><div class="match-label"><span>공원 · AI 언급</span><span>탑승 후보</span><span>${esc(state.end)}까지</span></div>
+    ${rows.map((e) => `<div class="match-row"><div>${stamp(e.id)}<span>${brand(e.rows[0], short(e))}<small>${e.mentions ? citation(rank, e.mentions + '/' + result.trials + '회') : '미확인'}</small></span></div><b>${e.score}</b><b>${e.trip.rideCount}</b></div>`).join('')}</div>
+    <p class="verdict">${score ? `${namesOf(winners)} · 최대 ${score.max}개. AI 답변 ${metric(rank, score.total + '개')} 중 ${metric(rank, score.found + '개')}는 첫 세 곳에 이 일정이 가능한 공원이 있어요.` : '현재 시간 안에 탈 수 있는 기구를 찾지 못했어요.'}</p>
+    <p class="story-credit">${credit(rank)} · AI 언급은 한 주 기준이에요.</p>${sourceLine(rank)}`;
+  }
   const next = nextGain(groups, state);
   const best = now.near[0];
   const last = best.trip.items.filter((i) => i.ride).at(-1);
@@ -172,7 +182,11 @@ export function discovery(parks, rank) {
   const example = compare(parks, rank, exampleState(105, 2, 1).children, 1);
   const pair = splitVote(example);
   const names = result.byAI
-    .map((e) => (e.rows[0] ? `${esc(e.rows[0].name)} ${e.mentions}/${n}회` : esc(e.park.name) + ' 미확인'))
+    .map((e) =>
+      e.rows[0]
+        ? `${brand(e.rows[0])} ${citation(rank, e.mentions + '/' + n + '회')}`
+        : esc(e.park.name) + ' 미확인',
+    )
     .join(' · ');
   return `<main class="lab wrap">
     <div class="lab-top"><a class="plain" href="../">← 우리 가족 플래너</a><button id="send-story" class="plain">${icon('share')} 예시 공유</button></div>
@@ -216,5 +230,5 @@ export function discovery(parks, rank) {
     ${group ? `<p>퇴장 시각을 1분씩 최대 한 시간 늦춰 봐요. ${near} 일정에 한 개 이상 더 담고 최다 개수에 도달하면 ‘더 놀기’ 버튼에 필요한 시간을 표시해요.</p>` : ''}
     <p>“${esc(rank.question)}”에 대한 AI 답변에서 각 이름이 나온 횟수예요. ${names}. 한 주의 언급 횟수는 대표 이름으로 세고, 여러 주의 등장 순서는 같은 공원의 다른 표기까지 확인해요.</p></details>
     <p>${credit(rank)} · <a href="../questions/domestic-parks/">집계와 근거 보기</a></p>
-    <a class="primary" href="../#family">우리 가족 조건으로 코스 짜기 ${icon('arrow')}</a></div></main>`;
+    <a class="primary" href="../plan.html#family">우리 가족 조건으로 코스 짜기 ${icon('arrow')}</a></div></main>`;
 }

@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 // One original #1 slot per response. Never promote another park when the
 // first is unknown. Keep all ties and count each answer at most once.
 import { firstAt } from './positions.mjs';
@@ -67,10 +68,13 @@ function firstEvidence(data, result, rank, next) {
   <p>‘${esc(rank.question)}’에 대한 답변마다 첫 번째 공원이 우리 가족의 탑승 후보 1위인지 확인했어요. 공동 1위가 여럿이어도 한 답변은 한 번만 세요.</p>
   ${data.results
     .filter((r) => r.count)
-    .map(({ entry, count }) => `<p>${linked(entry)} · 첫 추천 ${count}회 · 후보 ${entry.score}개</p>`)
+    .map(
+      ({ entry, count }) =>
+        `<p>${linked(entry)} · 첫 추천 ${metric(rank, count + '회')} · 후보 ${entry.score}개</p>`,
+    )
     .join('')}
   <p>가족 기준 1위는 ${join(result.top)}입니다. ${result.top.length > 1 ? '동률일 때는 첫 추천이 가장 잦은 곳부터 보여 드려요. ' : ''}${data.broad ? '지역명 없는 레고랜드도 포함했어요.' : '지역명 없는 레고랜드는 제외했어요.'} 첫 추천을 수록 공원과 연결할 수 없는 답변은 ${result.unmatched}개예요.</p>
-  <table><thead><tr><th>측정 주</th><th>성공 답변</th><th>첫 추천 일치</th></tr></thead><tbody>${result.rows.map((r) => `<tr><th>${r.week}</th><td>${r.total}</td><td>${r.hit}</td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th>측정 주</th><th>성공 답변</th><th>첫 추천 일치</th></tr></thead><tbody>${result.rows.map((r) => `<tr><th>${metric(rank, r.week, r.week)}</th><td>${metric(rank, String(r.total), r.week)}</td><td>${metric(rank, String(r.hit), r.week)}</td></tr>`).join('')}</tbody></table>
   <a href="categories/theme-parks/">1cm 차이로 결과가 바뀌는 이유</a></details>`;
 }
 export function heightTicket(comparison, rank, next, previous, broad = false, trying = false, stored = true) {
@@ -175,7 +179,7 @@ export function categoryPage(parks, rank) {
     ? `<section class="pivot"><h2>한 대가 쉬면 일치하는 답변이 ${pivot.swings}개 늘어요</h2>
     <p>${pivot.height}cm부터 ${linked(pivot.park)}에서 <b>${esc(pivot.ride.name)}</b>도 탈 수 있어요. 후보가 ${pivot.park.score}개가 돼 단독 1위에 올라요. 이 기구만 점검 중이라면 어떨까요?</p>
     <button id="toggle-pivot" aria-pressed="false" type="button" class="primary">${esc(pivot.ride.name)} 운휴 가정</button>
-    <div aria-live="polite">${[pivot.normal, pivot.excluded].map((x, i) => `<div class="pivot-view" ${i ? 'hidden' : ''}><b>첫 추천 일치 ${ratio(x)}</b><p>탑승 후보 ${x.top.length > 1 ? '공동 ' : ''}1위 · ${join(x.top)} (${x.first.score}개)</p></div>`).join('')}</div>
+    <div aria-live="polite">${[pivot.normal, pivot.excluded].map((x, i) => `<div class="pivot-view" ${i ? 'hidden' : ''}><b>첫 추천 일치 ${metric(rank, ratio(x))}</b><p>탑승 후보 ${x.top.length > 1 ? '공동 ' : ''}1위 · ${join(x.top)} (${x.first.score}개)</p></div>`).join('')}</div>
     <p>키와 나이, AI 답변은 그대로 두고 이 기구 한 대만 빼 봐요. 실제 운행 정보와 내 일정에는 영향을 주지 않아요.</p>
     <p>${historyCredit(rank)} · <a href="../../parks/${pivot.park.id}/">탑승 기준 확인</a></p>
     </section>`
@@ -203,11 +207,11 @@ export function categoryPage(parks, rank) {
     <p>만 5세 아이 한 명과 보호자 한 명이 공원을 고릅니다. 국내 놀이공원 ${parks.length}곳의 선별 시설 ${parks.reduce((s, p) => s + p.rides.length, 0)}개 중 탑승 후보가 가장 많은 공원을 찾았어요.</p>
     ${story}
     <p>${historyCredit(rank)}</p>
-    <a class="primary" href="../../#height">우리 아이 키로 보기 ${icon('arrow')}</a>
+    <a class="primary" href="../../plan.html#height">우리 아이 키로 보기 ${icon('arrow')}</a>
     ${cause}
     <h2>키만 바꾼 71번의 비교</h2>
     <p>같은 ‘${esc(rank.question)}’ 답변에서 맨 처음 추천한 곳이 탑승 후보 1위에 들면 한 번만 세요. 공동 1위도 포함해요. 실제 탑승 횟수나 공원의 품질을 평가한 결과는 아니에요.</p>
-    <table><thead><tr><th>키(cm)</th><th>탑승 후보 1위</th><th>첫 추천 일치</th></tr></thead><tbody>${bands.map((x) => `<tr><th>${x.start}${x.end !== x.start ? '–' + x.end : ''}</th><td>${join(x.top) || '후보 없음'}</td><td>${ratio(x)}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>키(cm)</th><th>탑승 후보 1위</th><th>첫 추천 일치</th></tr></thead><tbody>${bands.map((x) => `<tr><th>${x.start}${x.end !== x.start ? '–' + x.end : ''}</th><td>${join(x.top) || '후보 없음'}</td><td>${metric(rank, ratio(x))}</td></tr>`).join('')}</tbody></table>
     <p>${historyCredit(rank)} · <a href="../../questions/domestic-parks/">질문과 집계 방법</a></p>
     ${details}
     <p>80~150cm에서 1cm 간격으로 살펴봤어요. 탑승 후보 1위 공원과 일치한 답변 수가 같으면 한 구간으로 묶었어요. 지역이 불분명한 레고랜드나 미수록 공원이 맨 앞이면 불일치로 세고 뒷순위를 당겨 쓰지 않아요. 공원 이름이 중복돼도 한 번만 셉니다.</p>

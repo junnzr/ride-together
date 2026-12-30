@@ -153,7 +153,7 @@ test('the first HTML shows an actionable route, and citations next to counts poi
   assert.match(after, /17:32까지/);
   assert.match(after, /파이어 아카데미/);
   assert.match(after, /sample=long#course/);
-  const html = readFileSync('docs/index.html', 'utf8');
+  const html = readFileSync('docs/plan.html', 'utf8');
   assert.ok(html.includes(opening(allParks, rank)));
   assert.ok(html.includes('class="frequency"'));
   for (const link of html.matchAll(/class="frequency"[^>]+href="([^"]+)"/g))

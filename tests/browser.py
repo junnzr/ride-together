@@ -12,7 +12,7 @@ def exercise(b, width, destination):
     t.set_default_timeout(4000)
     t.on('pageerror',lambda e:errors.append(e.message))
     t.on('request',lambda r:errors.append('External fetch') if r.url.startswith('http') and not r.url.startswith(url) else None)
-    t.goto(url,wait_until='networkidle')
+    t.goto(url+'plan.html',wait_until='networkidle')
     q=t.locator
     t.evaluate('document.fonts.ready')
     def fit():

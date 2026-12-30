@@ -15,7 +15,7 @@ const fixture = { skip: rank.week !== '2026-12-20' };
 const calc = (s = base, d = 3, wide = false) => extraPark(rows(s), s, rank, wide, d);
 test('initial answer links to a complete computed example and credits the measured question', () => {
   const x = calc();
-  const page = readFileSync('docs/index.html', 'utf8');
+  const page = readFileSync('docs/plan.html', 'utf8');
   const part = extraPanel(x, rank, base, chooseExample(x));
   assert.ok(page.includes(part) && page.includes(extraLink(x)));
   assert.ok(part.includes(rank.source) && part.includes(rank.week.slice(5)));

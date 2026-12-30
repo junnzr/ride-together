@@ -1,3 +1,4 @@
+import { sourceLine } from './sources.mjs';
 import { heightTicket, wallChart, wallStops } from './height.mjs';
 import { dayDecision, dayPanel, nextVisit, nextPanel, newTrip } from './outings.mjs';
 import { refreshRelease } from './load-release.mjs';
@@ -32,7 +33,10 @@ import { brand, esc, icon, stamp, credit, evidence, citation } from './ui.mjs';
 const $ = (s) => document.querySelector(s);
 let trying = false,
   board;
-const storage = 'ride-together-draft';
+// A half-ticket opens a tab-local course without overwriting the family's saved trip.
+const fromTicket = new URLSearchParams(location.search).get('ticket') === '1';
+const storage = fromTicket ? 'ride-together-promise' : 'ride-together-draft';
+const draftStorage = () => (fromTicket ? sessionStorage : localStorage);
 const defaults = () => ({
   children: [{ height: 105, age: 5 }],
   guardians: 1,
@@ -93,7 +97,7 @@ function restoreExample() {
 }
 function restore() {
   try {
-    const old = JSON.parse(localStorage.getItem(storage));
+    const old = JSON.parse(draftStorage().getItem(storage));
     if (!old || !Array.isArray(old.children) || old.children.length < 1 || old.children.length > 4) return;
     state.children = old.children.map((c) => ({ height: c.height, age: c.age ?? '' }));
     for (const field of visitFields) if (old[field] != null) state[field] = old[field];
@@ -130,7 +134,7 @@ function save() {
   if (trying) return;
   try {
     const { live, ...persistent } = state;
-    localStorage.setItem(storage, JSON.stringify({ ...persistent, preview }));
+    draftStorage().setItem(storage, JSON.stringify({ ...persistent, preview }));
   } catch {
     $('#privacy').textContent = '이 브라우저에서는 가족 정보를 저장할 수 없어요.';
   }
@@ -529,6 +533,7 @@ function renderComparison() {
   renderRead();
   $('#alias-proof').innerHTML = proof(comparison, snapshot);
   $('#credit').innerHTML = credit(snapshot);
+  $('#plan-sources').innerHTML = sourceLine(snapshot);
   $('#evidence-body').innerHTML =
     evidence(snapshot, comparison) +
     '<a href="questions/domestic-parks/">질문별 집계 보기 ' +
@@ -643,6 +648,8 @@ function recalculate(preferred = state.park) {
     comparison.byFamily[0];
   state.park = current.id;
   $('#privacy').textContent = (preview ? '105cm는 예시예요. ' : '') + '가족 정보는 이 기기에만 저장해요.';
+  if (fromTicket)
+    $('#privacy').textContent = '반쪽 표로 연 코스예요. 이 탭에서만 편집하며 기존 가족 일정은 그대로예요.';
   if (trying) $('#privacy').innerHTML = '예시에서 바꾼 내용은 저장되지 않아요.';
   renderComparison();
   renderPark();
@@ -972,7 +979,7 @@ $('#reset').onclick = () => {
   $('#metric button').click();
   if (parks) recalculate();
   try {
-    if (!trying) localStorage.removeItem(storage);
+    if (!trying) draftStorage().removeItem(storage);
   } catch {}
 };
 $('#comparison-content').onclick = (e) => {

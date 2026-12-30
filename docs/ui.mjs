@@ -74,9 +74,9 @@ export function measurementRange(rank) {
   return start + '~' + (start.slice(0, 4) === end.slice(0, 4) ? end.slice(5) : end);
 }
 export const historyCredit = (rank) =>
-  `<a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com ${icon('link')}</a> · ${esc(measurementRange(rank))} 측정 주`;
+  `<a href="${esc(rank.source)}" data-genrank="credit" target="_blank" rel="noopener noreferrer">출처: GenRank.com · 질문 원문 ${icon('link')}</a> · ${esc(measurementRange(rank))} 측정 주`;
 export const credit = (rank) =>
-  '<a class="credit" href="' +
+  '<a class="credit" data-genrank="credit" href="' +
   esc(rank.source) +
   '" target="_blank" rel="noopener">출처: GenRank.com ' +
   icon('link') +
@@ -121,7 +121,7 @@ export function evidence(rank, comparison) {
       ? '<p><b>대표 이름 외의 항목</b> · ' +
         comparison.other
           .slice(0, 8)
-          .map((r) => esc(r.name))
+          .map((r) => brand(r))
           .join(', ') +
         (comparison.other.length > 8 ? ' 등' : '') +
         '.</p>'
@@ -134,16 +134,16 @@ export function evidence(rank, comparison) {
 
 // Each frequency is its own source link, including in static, pre-rendered HTML.
 export function citation(rank, label) {
-  return `<a class="frequency" target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}" aria-label="${esc(label)} · 출처 GenRank.com · ${esc(rank.week)} 측정 주 · 새 창">${esc(label)}${icon('link')}</a>`;
+  return `<a class="frequency" data-genrank="measurement" target="_blank" rel="noopener noreferrer" href="${esc(rank.source)}" aria-label="${esc(label)} · 출처 GenRank.com · ${esc(rank.week)} 측정 주 · 새 창">${esc(label)}${icon('link')}</a>`;
 }
 
 // Frequencies cite the question. The name links separately to the exact
 // entity returned by GenRank, including when multiple IDs name one site.
 export function brand(row, label = row?.name) {
   if (!row?.slug || !/^[가-힣a-zA-Z0-9-]+$/.test(row.slug)) return esc(label);
-  return `<a class="brand-source" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(row.slug)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(row.name)} · GenRank.com 공원 정보 · 새 창">${esc(label)}${icon('link')}</a>`;
+  return `<a class="brand-source" data-genrank="brand" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(row.slug)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(row.name)} · GenRank.com 공원 정보 · 새 창">${esc(label)}${icon('link')}</a>`;
 }
 export const category =
-  '<a class="brand-source" href="https://www.genrank.com/ko-kr/c/places-entertainment" target="_blank" rel="noopener noreferrer">엔터테인먼트 시설' +
+  '<a class="brand-source" data-genrank="category" href="https://www.genrank.com/ko-kr/c/places-entertainment" target="_blank" rel="noopener noreferrer">엔터테인먼트 시설' +
   icon('link') +
   '</a>';

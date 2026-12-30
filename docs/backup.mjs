@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 // Keep the other promised ride, not just the other category. Replan twice,
 // removing exactly one original ride each time. Neither trial edits the trip.
 import { available, tripFor } from './compare.mjs';
@@ -108,11 +109,11 @@ function proof(option, rank, options, broad) {
   const rows = ordinary.series
     .map(
       (s, i) =>
-        `<tr><th scope="row">${s.week}</th><td>${s.total}</td><td>${s.found}</td><td>${safe?.series[i].found || 0}</td></tr>`,
+        `<tr><th scope="row">${metric(rank, s.week, s.week)}</th><td>${metric(rank, String(s.total), s.week)}</td><td>${metric(rank, String(s.found), s.week)}</td><td>${metric(rank, String(safe?.series[i].found || 0), s.week)}</td></tr>`,
     )
     .join('');
   return `<details class="backup-proof"><summary><span>AI 답변 ${ordinary.total}개에서 처음 세 곳만 보면<span class="standby-metric"><span>둘 다 가능 <b>${ordinary.found}개</b></span>${icon('arrow')}<span>대안까지 있음 <b>${safe?.found || 0}개</b></span></span></span>${icon('down')}</summary>
-  <p>‘${esc(rank.question)}’의 각 답변에서 처음 세 곳만 봤어요. 두 가지를 모두 탈 수 있는 공원이 한 곳이라도 있으면 한 번만 세요. ${broad ? '지역명 없는 레고랜드도 춘천으로 봤어요.' : '지역명 없는 레고랜드는 제외했어요.'}</p>
+  <p>‘${metric(rank, rank.question)}’의 각 답변에서 처음 세 곳만 봤어요. 두 가지를 모두 탈 수 있는 공원이 한 곳이라도 있으면 한 번만 세요. ${broad ? '지역명 없는 레고랜드도 춘천으로 봤어요.' : '지역명 없는 레고랜드는 제외했어요.'}</p>
   <table><thead><tr><th>측정 주</th><th>답변</th><th>둘 다 가능</th><th>대안도 있음</th></tr></thead><tbody>${rows}</tbody></table>
   <p>${label ? '두 시설 중 어느 하나가 쉬어도 둘 다 탈 수 있는 곳은 ' + label + '입니다.' : '수록한 공원에서는 두 시설에 각각 대안이 있는 곳을 찾지 못했어요.'} 한 번에 하나만 빼고, 나머지 하나는 그대로 두고 일정을 두 번 다시 짰어요. 동시에 두 곳이 쉬는 경우는 제외했어요. 실제 운휴 확률을 뜻하지 않아요.</p>
   <p>지금 가능한 ${options.length}가지 조합을 비교했어요. 대안이 있는 시설이 많은 조합을 먼저 보여 드려요. 동점이면 대안까지 따졌을 때 답변 수가 가장 많이 줄어드는 조합이 먼저예요. <a href="questions/domestic-parks/">집계 방법 보기</a></p></details>`;

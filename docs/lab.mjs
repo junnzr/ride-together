@@ -57,7 +57,7 @@ $('#try-plan').onclick = () => {
       'ride-together-example',
       JSON.stringify([+height.value, family.value, parseInt(slot.value), end.value]),
     );
-    location.assign('../?example=1#comparison');
+    location.assign('../plan.html?example=1#comparison');
   } catch {
     $('#try-info').textContent = '예시를 옮길 수 없어요. 플래너에서 직접 조건을 골라 주세요.';
   }

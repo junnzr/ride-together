@@ -23,7 +23,7 @@ const data = firstChoices(rank, family(105).byFamily);
 test('first result and category are static, measured and independently shareable', () => {
   const c = family(105),
     state = exampleState(105, 1, 1, 35);
-  const html = read('index.html');
+  const html = read('plan.html');
   const category = read('categories/theme-parks/index.html');
   assert.ok(html.includes(heightTicket(c, rank, nextVisit(c, rank, state), null)));
   assert.ok(html.includes('categories/theme-parks/') && category.includes('share-height.png'));

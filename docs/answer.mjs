@@ -1,7 +1,7 @@
 import { compare, timedRows } from './compare.mjs';
 import { splitVote, nextGain, exampleState } from './turn.mjs';
 import { previewRead } from './read.mjs';
-import { firstAt, replay } from './positions.mjs';
+import { firstAt, replay, entities } from './positions.mjs';
 import { brand, esc, icon, credit, citation } from './ui.mjs';
 
 const short = (p) => esc(p.park.shortName || p.park.name.replace('레고랜드 코리아', '레고랜드'));
@@ -37,16 +37,18 @@ export function proof(result, rank, example = false) {
     const found = patterns
       .filter((p) => Number.isFinite(firstAt(p.positions, 'legoland')))
       .reduce((n, p) => n + p.count, 0);
-    const both = patterns.filter((p) => p.positions[2] && p.positions[4]).reduce((n, p) => n + p.count, 0);
-    const ids = ['ae976590-5a19-4618-b3ac-5f22ba78c960', secondary];
-    const names = ids.map((id) => rank.parks.find((r) => r.id === id));
-    if (names.some((n) => !n) || patterns.some((p) => p.positions[3])) return '';
+    const indexes = entities.flatMap((e, i) => (e.park === 'legoland' ? [i] : []));
+    const both = patterns
+      .filter((p) => indexes.filter((i) => p.positions[i] > 0).length > 1)
+      .reduce((n, p) => n + p.count, 0);
+    const names = indexes.map((i) => rank.parks.find((r) => r.id === entities[i].id)).filter(Boolean);
+    if (names.length < 2) return '';
     const early = patterns
       .filter((p) => firstAt(p.positions, 'legoland') <= 3)
       .reduce((n, p) => n + p.count, 0);
-    return `<h3>${icon('ticket')} 레고랜드, 이름은 둘인데 몇 번 나왔을까요?</h3>
+    return `<h3>${icon('ticket')} 레고랜드, 다른 이름까지 합치면 몇 번 나왔을까요?</h3>
     <div class="alias-names">${names.map((r) => `<span>${brand(r)} ${citation(rank, r.mentions + '회')}</span>`).join('')}</div>
-    <p>${both ? '두 이름이 함께 나온 답변 ' + both + '개는 한 번만 셌어요.' : '답변별로 확인해 보니 두 이름이 함께 나온 답변은 없었어요.'} 레고랜드는 답변 ${result.trials}개 중 <b>${found}개</b>에 나왔고, 처음 세 곳 안에 나온 건 <b>${early}개</b>예요.</p>
+    <p>${names.length > 2 ? '여러 이름이 함께 나온 답변 ' + both + '개도 한 번씩 셌어요.' : both ? '두 이름이 함께 나온 답변 ' + both + '개는 한 번만 셌어요.' : '답변별로 확인해 보니 두 이름이 함께 나온 답변은 없었어요.'} 레고랜드는 답변 ${result.trials}개 중 <b>${found}개</b>에 나왔고, 처음 세 곳 안에 나온 건 <b>${early}개</b>예요.</p>
     <p class="fine">‘AI 언급’은 대표 이름 하나로 센 횟수예요. 추천 순서를 볼 때는 한국이나 춘천이 표시된 이름을 한 공원으로 묶어요. ${credit(rank)}</p>`;
   }
   const x = overlap(result);
@@ -112,5 +114,8 @@ export function opening(parks, rank, extended = false, depth = 3, height = 105) 
    <a class="sample-open" href="?sample=${height === 110 ? 'tall' : extended ? 'long' : 'base'}#course">${short(first)} 코스 보기 ${icon('arrow')}</a>
   </div>
   <div class="sample-meta">${credit(rank)}</div>
-  ${rank.weeks && overlap(result) ? `<a href="#alias-proof" class="alias-link">레고랜드의 두 이름은 어떻게 셌나요? ${icon('down')}</a>` : ''}`;
+  ${rank.weeks && proof(result, rank) ? `<a href="#alias-proof" class="alias-link">레고랜드의 여러 이름은 어떻게 셌나요? ${icon('down')}</a>` : ''}`.replace(
+    /[ \t]+$/gm,
+    '',
+  );
 }

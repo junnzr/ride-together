@@ -20,7 +20,7 @@ function calculate(state = base, broad = false, data = rank) {
 test('the first screen already contains a working example, source, measured weeks and booking link', () => {
   const options = calculate();
   const html = backupPanel(options, backupSelection(options), rank, base, true);
-  assert.ok(readFileSync('docs/index.html', 'utf8').includes(html));
+  assert.ok(readFileSync('docs/plan.html', 'utf8').includes(html));
   assert.ok(html.includes(rank.source) && html.includes(rank.week.slice(5)));
   for (const park of parks)
     assert.match(

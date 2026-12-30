@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 import { practiceRound, stopDraft } from './on-site.mjs';
 import { parkNow } from './choice.mjs';
 import {
@@ -88,9 +89,9 @@ export function contrast(entries, rank, state, feed, broad) {
       ? `<div class="now-comparison">
  <div><small>AI 추천 첫 세 곳에 가장 자주 등장</small>
  <b>${leaders.map((v) => brand(v.e.rows[0], short(v.e.park))).join(' · ')}</b>
- <p>답변 ${popular.x.found}/${hit.total}개 · 지금 일정 ${leaders.length > 1 ? '최대 ' : ''}${n - difference}개</p></div>
+ <p>답변 ${metric(rank, popular.x.found + '/' + hit.total + '개')} · 지금 일정 ${leaders.length > 1 ? '최대 ' : ''}${n - difference}개</p></div>
  <div><small>지금 일정에 가장 많이 담기는 곳</small>
- <b>${top.map((v) => brand(v.rows[0], short(v.park))).join(' · ')}</b><p>답변 ${hit.found}/${hit.total}개 · 지금 일정 ${n}개</p></div></div>
+ <b>${top.map((v) => brand(v.rows[0], short(v.park))).join(' · ')}</b><p>답변 ${metric(rank, hit.found + '/' + hit.total + '개')} · 지금 일정 ${n}개</p></div></div>
  <p class="now-foot">${difference ? 'AI 추천에 가장 자주 나온 공원보다 ' + difference + '개 더 담겨요. ' : ''}AI가 처음 세 곳 안에 이 공원을 추천한 답변을 셌어요. 공원마다 운행 정보를 제공하는 시설 수가 달라요.${top.length > 1 || leaders.length > 1 ? ' 공동 1위는 한 곳만 나와도 한 번으로 세요.' : ''}${broad ? ' 지역 표시 없는 레고랜드도 포함했어요.' : ''} <a href="${esc(rank.source)}" target="_blank" rel="noopener noreferrer">출처: GenRank.com · ${rank.weeks.at(-1).week}~${rank.week} 측정 주 ${icon('link')}</a></p>`
       : '';
   const waits = first.trip.live.measured;

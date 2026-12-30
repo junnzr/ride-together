@@ -9,7 +9,7 @@ const family = (height) => compare(parks, rank, [{ height, age: 5 }], 1);
 const snapshot = rank.week === '2026-12-20';
 test('the initial result, evidence and accessible controls are available before hydration', () => {
   const initial = familyChoice(family(105), rank);
-  assert.ok(readFileSync('docs/index.html', 'utf8').includes(initial));
+  assert.ok(readFileSync('docs/plan.html', 'utf8').includes(initial));
   assert.ok(initial.includes(rank.source));
   assert.match(initial, /data-limit="3" aria-pressed="true"/);
   assert.match(initial, /레고랜드 코스 짜기/);

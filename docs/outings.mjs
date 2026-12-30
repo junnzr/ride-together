@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 // Evaluate different family decisions on the very same, unmodified API answers.
 import { compare, timedRows, tripFor, available } from './compare.mjs';
 import { firstAt, replay } from './positions.mjs';
@@ -150,11 +151,11 @@ export function newTrip(row, state) {
 
 function shiftProof(x, rank, broad, from = '저장한 목록', to = '지금') {
   if (!x) return '<p>두 조건 모두에 비교할 공원과 추천 답변이 있어야 순위를 비교할 수 있어요.</p>';
-  return `<div class="answer-shift"><span>${from}<b>${x.kept + x.lost}/${x.total}개</b></span>${icon('arrow')}<span>${to}<b>${x.kept + x.added}/${x.total}개</b></span></div>
+  return `<div class="answer-shift"><span>${from}<b>${metric(rank, x.kept + x.lost + '/' + x.total + '개')}</b></span>${icon('arrow')}<span>${to}<b>${metric(rank, x.kept + x.added + '/' + x.total + '개')}</b></span></div>
     <details class="journey-proof"><summary>AI 추천 첫 세 곳에 탑승 후보 1위가 나온 답변 ${icon('down')}</summary>
     <p>이전 조건에서는 ${x.was.map(link).join(' · ')}, 새 조건에서는 ${x.now.map(link).join(' · ')}의 탑승 후보가 가장 많아요.</p>
     <p>같은 답변에서 처음 세 곳만 봤어요. 공동 1위가 한 곳이라도 나오면 한 번만 세요. ${broad ? '지역명 없는 레고랜드도 포함했어요.' : '지역명 없는 레고랜드는 제외했어요.'}</p>
-    <table><thead><tr><th>측정 주</th><th>전</th><th>후</th><th>새로 포함</th><th>빠짐</th></tr></thead><tbody>${x.series.map((s) => `<tr><th scope="row">${s.week.slice(5)}</th><td>${s.kept + s.lost}</td><td>${s.kept + s.added}</td><td>${s.added}</td><td>${s.lost}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>측정 주</th><th>전</th><th>후</th><th>새로 포함</th><th>빠짐</th></tr></thead><tbody>${x.series.map((s) => `<tr><th scope="row">${metric(rank, s.week.slice(5), s.week)}</th><td>${metric(rank, String(s.kept + s.lost), s.week)}</td><td>${metric(rank, String(s.kept + s.added), s.week)}</td><td>${metric(rank, String(s.added), s.week)}</td><td>${metric(rank, String(s.lost), s.week)}</td></tr>`).join('')}</tbody></table>
     <p>두 조건 모두 포함 ${x.kept}개 · 새로 포함 ${x.added}개 · 빠짐 ${x.lost}개 · 둘 다 없음 ${x.neither}개</p></details><div class="choice-source">${historyCredit(rank)}</div>`;
 }
 function listChanges(diff, state, real) {

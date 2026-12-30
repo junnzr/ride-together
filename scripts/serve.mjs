@@ -20,6 +20,7 @@ const types = {
   '.txt': 'text/plain',
   '.xml': 'application/xml',
   '.mp4': 'video/mp4',
+  '.vtt': 'text/vtt; charset=utf-8',
 };
 const port = Number(process.env.PORT || 8000);
 createServer(async (req, res) => {

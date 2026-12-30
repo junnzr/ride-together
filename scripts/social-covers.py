@@ -11,10 +11,44 @@ pages = {
     'seoulland': ('과천 · 탑승 조건 안내', '서울랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
     'lotte': ('서울 잠실 · 탑승 조건 안내', '롯데월드', '어드벤처', '키·나이별 보호자 동반 조건을 확인하세요.'),
     'gyeongju': ('경주 보문 · 탑승 조건 안내', '경주월드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
-    'demo': ('같이타 사용법 · 70초 시연', '어디로 갈까?', '지금 뭐 탈까?', 'AI 추천과 대기시간으로 짜는 우리 가족 코스'),
     'turn': ('같이타 · 놀이공원 비교', '조금 더 놀면', '하나 더 탈 수 있을까?', '아이 키와 퇴장 시간에 따라 달라지는 하루 코스'),
     'question': ('GenRank.com · 국내 테마파크', 'AI 추천과', '우리 가족의 선택', '어떤 놀이공원에서 더 많이 즐길 수 있을까요?')
 }
+def tickets(t, targets):
+    t.goto((root / 'index.html').as_uri())
+    q=t.locator
+    label=q('.word').evaluate('el=>{const w=el.cloneNode(true);w.querySelector("small")?.remove();return w.outerHTML}')
+    heads=[q('.sign .rider').nth(i).evaluate('e=>e.outerHTML') for i in (0,1)]
+    icons=[q('[data-side="0"][data-choice="'+n+'"] svg').evaluate('e=>e.outerHTML') for n in ['coaster','car']]
+    scenery=q('.scenery').evaluate('e=>e.outerHTML')
+    t.set_content('''<!doctype html><html lang="ko"><base href="'''+root.as_uri()+'''/"><meta charset="utf-8"><link rel="stylesheet" href="booth.css">
+    <style>body{height:630px;position:relative;overflow:hidden}
+    .word{font-size:48px;gap:9px}.word img{width:60px}
+    h1{font-size:75px;font-weight:890;letter-spacing:-.065em;line-height:1.15;margin:42px 0 26px}
+    p{font-size:30px;letter-spacing:-.04em;font-weight:700;line-height:1.38}
+    .left{position:absolute;top:76px;left:77px}
+    .right{position:absolute;right:72px;top:49px;width:412px;transform:rotate(6deg)}
+    .press{grid-template-columns:100%;border-width:4px}
+    .stub{padding:24px 31px;display:block}
+    .stub-0{border-radius:24px 24px 0 0}
+    .stub-1.stub{border-radius:0 0 24px 24px}
+    .stub-head{font-size:29px}
+    .stub-head small{font-size:20px}
+    .choice{display:flex;align-items:center;gap:17px;justify-content:space-between;height:121px;background:var(--white);padding:12px 23px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px var(--ink);font-size:39px;font-weight:850;letter-spacing:-.06em}
+    .choice svg{width:92px;height:92px}
+    .punch{left:0;right:0;top:50%;bottom:auto;transform:none;border:0;border-top:4px dashed var(--ink)}
+    .punch:before,.punch:after{width:17px;height:36px;top:-23px;bottom:auto;border:4px solid var(--ink);left:-4px;right:auto;border-radius:0 24px 24px 0;border-left:0}
+    .punch:after{right:-4px;left:auto;border-radius:24px 0 0 24px;border-right:0;border-left:4px solid var(--ink)}
+    .scenery{z-index:-1;top:305px;opacity:.64}.rail{left:28vw;bottom:18px}.rail+.rail{right:-31vw}
+    .heads{display:flex;gap:27px;margin:22px 0 0}.heads svg{width:135px}
+    </style>'''+scenery+'<div class="left">'+label+'''<h1>아이와 한 표씩,<br><em>어디로 갈까?</em></h1><p>두 가지를 한 공원에서 탈 수 있게</p>
+    <div class="heads">'''+''.join(heads)+'''</div></div><div class="right"><div class="press">'''+''.join(
+    f'<div class="stub stub-{i}"><div class="stub-head"><span><i></i>{name}의 한 표</span><small>0{i+1}</small></div><div class="choice">{icons[i]} {wish}</div><div class="stub-foot"><span class="barcode"></span><span>GACHI &nbsp; / &nbsp; 0{i+1}</span></div></div>' for i,(name,wish) in enumerate([("아이","롤러코스터"),("어른","자동차")]))+'<span class="punch"></span></div></div></html>')
+    t.evaluate('document.fonts.ready')
+    if 'tickets' in targets: t.screenshot(path=root / 'assets/share-tickets.png')
+    t.locator('p').evaluate("e=>e.textContent='반쪽 티켓부터 현장 대기시간까지'")
+    if 'demo' in targets: t.screenshot(path=root / 'assets/share-demo.png')
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={'width': 1200, 'height': 630})
@@ -35,4 +69,7 @@ with sync_playwright() as pw:
         <div class="cover {name}">{first}<br><em>{second}</em></div><p>{subtitle}</p></body></html>""")
         page.evaluate("document.fonts.ready")
         page.screenshot(path=root / 'assets' / f'share-{name}.png')
+    requested = set(sys.argv[1:]) if len(sys.argv) > 1 else {'tickets', 'demo'}
+    if requested.intersection({'tickets', 'demo'}):
+        tickets(page, requested)
     browser.close()

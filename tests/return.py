@@ -22,7 +22,7 @@ def exercise(browser,width,work):
             page.screenshot(path=target/f'{name}-{width}.png')
             if name in ('slow','empty','error'):
                 q('#load-note').screenshot(path=target/f'notice-{name}.png')
-    page.goto(url,wait_until='networkidle')
+    page.goto(url+'plan.html',wait_until='networkidle')
     snap('start')
     q('.wish-link').click()
     assert q('[data-wish]').count()==6
@@ -143,7 +143,7 @@ def exercise(browser,width,work):
     q('#lab-end').fill('09:00')
     assert q('#atlas').is_hidden()
     q('#lab-reset').click()
-    page.goto(url,wait_until='networkidle')
+    page.goto(url+'plan.html',wait_until='networkidle')
     q('[data-mode=time]').click()
     q('#compare-slot').select_option('20')
     if current:
@@ -198,7 +198,7 @@ def exercise(browser,width,work):
         # Hold a response open while using the app. Release only after the slow banner.
         held=[]
         page.route('**/genrank.json',lambda route:held.append(route))
-        page.goto(url,wait_until='domcontentloaded')
+        page.goto(url+'plan.html',wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#data-state').innerText.includes('느려요')")
         assert q('#find').is_enabled() and q('.park-row').count()==5
         snap('slow')

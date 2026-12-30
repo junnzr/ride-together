@@ -14,7 +14,7 @@ def run(browser, width):
     t.on('pageerror',lambda e:errors.append(e.message))
     t.on('request',lambda r:errors.append('external fetch') if r.url.startswith('http') and not r.url.startswith(url) else None)
     t.route('**/api/live', lambda r:r.abort())
-    t.goto(url,wait_until='networkidle')
+    t.goto(url+'plan.html',wait_until='networkidle')
     q = t.locator
     def capture(name,section=None):
         t.evaluate('document.fonts.ready')
@@ -60,7 +60,7 @@ def run(browser, width):
     assert '깜부비행기' not in q('#timeline').inner_text()
     assert q('#course-live a').get_attribute('href')=='https://seoulland.co.kr/maintenance'
     capture('saved','#course')
-    t.goto(url)
+    t.goto(url+'plan.html')
     t.reload(wait_until='networkidle')
     assert '서울랜드' in q('#continue-park').inner_text()
     q('[data-stage=before]').click()

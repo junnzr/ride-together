@@ -1,3 +1,4 @@
+import { metric } from './sources.mjs';
 import { stopButtons } from './on-site.mjs';
 // Compare the full family choice set with the best matching park visible in
 // each original answer. A missing comparable park is never a zero-ride park.
@@ -77,7 +78,7 @@ export function parkNow(entry, state, live, rank, broad, blocked, loading, issue
   const m = live.parks[entry.id];
   const info = replay(rank.weeks, [{ ...entry, score: 1 }], 3, broad);
   const credit = info
-    ? `<div class="now-evidence">${label(entry)} · AI 추천 상위 3곳에 든 답변 <b>${info.found}/${info.total}개</b><div class="choice-source">${historyCredit(rank)}</div></div>`
+    ? `<div class="now-evidence">${label(entry)} · AI 추천 상위 3곳에 든 답변 <b>${metric(rank, info.found + '/' + info.total + '개')}</b><div class="choice-source">${historyCredit(rank)}</div></div>`
     : '';
   const fail = (message, action = '') => `<div class="next-empty"><p>${message}</p>${action}</div>${credit}`;
   const plan = `<button type="button" data-manual="${entry.id}">탑승 후보 보기 →</button>`;
