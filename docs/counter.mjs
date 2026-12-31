@@ -73,7 +73,7 @@ export function cover(rank, parks) {
       <a href="questions/domestic-parks/">주별 답변과 공원 이름을 센 방법 보기 ${icon('arrow')}</a></details>
     </footer>
   </main>
-  <footer class="bottom"><nav aria-label="더 보기"><a href="plan.html#family">가족 조건 비교</a><a href="plan.html#backup">운휴 대비</a><a href="plan.html#course">하루 코스</a><a href="plan.html#next">다음 나들이</a><a href="one-cm/demo/">1cm 시연</a><a href="demo/">반쪽 티켓 시연</a></nav><small>그림을 고를 때 아이 정보는 이 기기에만 머물러요.</small></footer>
+  <footer class="bottom"><nav aria-label="더 보기"><a href="ruler/">문틀 매표소</a><a href="plan.html#family">가족 조건 비교</a><a href="plan.html#backup">운휴 대비</a><a href="plan.html#course">하루 코스</a><a href="plan.html#next">다음 나들이</a><a href="one-cm/demo/">1cm 시연</a><a href="demo/">반쪽 티켓 시연</a></nav><small>그림을 고를 때 아이 정보는 이 기기에만 머물러요.</small></footer>
   <div class="scenery">${rail()}${rail()}</div>
   <dialog id="settings" aria-labelledby="settings-title"><form id="family-form">
     <h2 id="settings-title">우리 아이 기준으로</h2><p id="pair-label" hidden>롤러코스터와 자동차를 한 공원에서 탈 수 있는지 확인해요.</p><p>보호자 한 명과 방문할 때의 예상이에요.</p>

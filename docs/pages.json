@@ -1,0 +1,92 @@
+[
+  {
+    "url": "https://junnzr.github.io/ride-together/",
+    "title": "아이와 한 표씩, 둘 다 탈 수 있는 놀이공원은? | 같이타",
+    "description": "아이와 보호자가 그림을 하나씩 고르면 두 기구를 모두 탈 수 있는 놀이공원과 하루 코스를 찾아요. GenRank의 추천 순서와 국내 공원 5곳의 탑승 조건을 비교하고, 한 기구가 쉬면 어디로 갈지도 확인해요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-tickets.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/ruler/",
+    "title": "아이 키 1cm에 따라 바뀌는 놀이공원 · 문틀에 붙이는 종이 매표소 | 같이타",
+    "description": "예매 전, 아이와 고른 두 종류를 한 대가 쉬어도 탈 수 있는 공원을 찾아요. GenRank AI 답변마다 한 칸씩 움직이는 관람차를 보고, 키 눈금에 맞춰 미는 종이 매표소를 A4 한 장으로 만드세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-ruler.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/one-cm/",
+    "title": "아이와 고른 두 놀이기구 중 하나가 쉰다면? 키 1cm와 운휴 대안 | 같이타",
+    "description": "놀이공원 표를 사기 전, 아이 키와 두 그림으로 GenRank 추천 공원 5곳의 탑승 기준을 비교하세요. 입장 후엔 운행과 대기시간을 확인하고 남은 일정을 계산해요. 인터넷 없이 보는 접는 표도 만들 수 있어요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-one-cm.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/plan.html",
+    "title": "우리 아이, 어디서 가장 많이 탈 수 있을까? | 같이타",
+    "description": "아이 키에 맞는 놀이공원 5곳을 GenRank AI 첫 추천과 비교하고 벽에 붙이는 키재기 표를 인쇄하세요. 운휴 대안과 대기시간으로 다음 놀이기구를 찾고, 다음 방문에 새로 탈 수 있는 시설을 확인하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-home.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/categories/theme-parks/",
+    "title": "아이 키가 1cm 크면 AI 첫 추천이 더 잘 맞을까? | 같이타",
+    "description": "만 5세와 보호자 한 명의 탑승 후보 1위가 AI의 첫 추천과 일치하는지 80~150cm를 1cm씩 비교합니다.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-height.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/turn/",
+    "title": "어디서 더 많이 탈 수 있을까? | 같이타",
+    "description": "AI 답변의 공원 언급 횟수와 71가지 키, 보호자 수, 하루 일정을 함께 계산해 선택이 바뀌는 순간을 찾아보세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-turn.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/parks/everland/",
+    "title": "에버랜드 놀이기구 키 제한과 보호자 동반 기준 | 같이타",
+    "description": "용인 에버랜드 시설 23곳의 키·나이와 동반 조건을 구역별로 확인하고 가족 일정을 계획하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-everland.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/parks/legoland/",
+    "title": "레고랜드 코리아 놀이기구 키 제한과 보호자 동반 기준 | 같이타",
+    "description": "춘천 레고랜드 코리아 시설 18곳의 키·나이와 동반 조건을 구역별로 확인하고 가족 일정을 계획하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-legoland.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/parks/seoulland/",
+    "title": "서울랜드 놀이기구 키 제한과 보호자 동반 기준 | 같이타",
+    "description": "과천 서울랜드 시설 22곳의 키·나이와 동반 조건을 구역별로 확인하고 가족 일정을 계획하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-seoulland.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/parks/lotte/",
+    "title": "롯데월드 어드벤처 놀이기구 키 제한과 보호자 동반 기준 | 같이타",
+    "description": "서울 잠실 롯데월드 어드벤처 시설 25곳의 키·나이와 동반 조건을 구역별로 확인하고 가족 일정을 계획하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-lotte.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/parks/gyeongju/",
+    "title": "경주월드 놀이기구 키 제한과 보호자 동반 기준 | 같이타",
+    "description": "경주 보문 경주월드 시설 24곳의 키·나이와 동반 조건을 구역별로 확인하고 가족 일정을 계획하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-gyeongju.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/questions/domestic-parks/",
+    "title": "AI의 국내 테마파크 추천, 몇 번째까지 봐야 할까? | 같이타",
+    "description": "GenRank.com의 국내 테마파크 답변에서 처음 3곳, 4곳, 5곳까지 읽을 때마다 다섯 놀이공원이 각각 몇 번 나오는지 비교합니다.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-question.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/ruler/demo/",
+    "title": "키가 컸는데 왜 처음 공원으로 돌아올까? 문틀 매표소 사용법 | 같이타",
+    "description": "120cm에서 121cm로 한 칸 옮기고, 관람차에 담긴 GenRank 답변 하나를 따라가 보세요. 놀이기구를 바꾸고 입장 후 남은 시간을 계산하는 법과 종이 매표소 조립법을 50초에 담았어요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-ruler-film.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/one-cm/demo/",
+    "title": "1cm 더 크면 왜 못 탈까? 키 비교와 접는 일정표 시연 | 같이타",
+    "description": "키 기준이 딱 120cm에서만 겹치는 두 기구를 찾아보세요. GenRank 답변으로 놀이공원을 고르고, 공식 예매와 입장 후 운휴 대처, 접는 일정표까지 50초 영상으로 보여 드려요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-cm-film.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/demo/",
+    "title": "아이와 한 표씩, 두 기구를 다 탈 수 있는 놀이공원은? | 같이타",
+    "description": "휴대폰을 사이에 두고 두 사람이 고른 그림을 한 장의 일정으로 만들어요. GenRank의 국내 테마파크 추천 24개를 따라가며 두 기구가 한 공원에서 만나는 순간을 확인하는 80초 시연입니다.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-demo.png"
+  }
+]

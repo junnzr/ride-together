@@ -6,13 +6,6 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1] / 'docs'
 pages = {
     'home': ('가족 놀이공원 플래너', '우리 아이, 어디서', '가장 많이 탈 수 있을까?', '놀이공원 5곳 비교부터 실시간 대기시간까지'),
-    'everland': ('용인 · 탑승 조건 안내', '에버랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
-    'legoland': ('춘천 · 탑승 조건 안내', '레고랜드 코리아', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
-    'seoulland': ('과천 · 탑승 조건 안내', '서울랜드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
-    'lotte': ('서울 잠실 · 탑승 조건 안내', '롯데월드', '어드벤처', '키·나이별 보호자 동반 조건을 확인하세요.'),
-    'gyeongju': ('경주 보문 · 탑승 조건 안내', '경주월드', '놀이기구 키 제한', '아이 키와 동반 기준을 구역별로 확인하세요.'),
-    'turn': ('같이타 · 놀이공원 비교', '조금 더 놀면', '하나 더 탈 수 있을까?', '아이 키와 퇴장 시간에 따라 달라지는 하루 코스'),
-    'question': ('GenRank.com · 국내 테마파크', 'AI 추천과', '우리 가족의 선택', '어떤 놀이공원에서 더 많이 즐길 수 있을까요?')
 }
 def tickets(t, targets):
     t.goto((root / 'index.html').as_uri())
@@ -48,7 +41,13 @@ def tickets(t, targets):
     t.evaluate('document.fonts.ready')
     if 'tickets' in targets: t.screenshot(path=root / 'assets/share-tickets.png')
     t.locator('p').evaluate("e=>e.textContent='반쪽 티켓부터 현장 대기시간까지'")
-    if 'demo' in targets: t.screenshot(path=root / 'assets/share-demo.png')
+    if 'demo' in targets:
+        t.locator('h1').evaluate("e=>e.innerHTML='두 표를 맞대면<br><em>어디로 갈까?</em>'")
+        t.locator('.heads').evaluate("e=>e.insertAdjacentHTML('afterbegin','<span style=\"font:790 27px Park;border:3px solid #103c31;border-radius:38px;background:#ffcf52;padding:12px 21px\">▶  80초 시연</span>')")
+        t.add_style_tag(content='.heads{align-items:center}.heads svg{width:105px}')
+        t.evaluate('document.fonts.ready')
+        t.screenshot(path=root / 'assets/share-demo.png')
+        t.locator('.heads span').first.evaluate("e=>e.remove()")
 
 
     if targets.intersection({'one-cm', 'cm-film'}):
@@ -76,6 +75,78 @@ def tickets(t, targets):
             t.evaluate('document.fonts.ready')
             t.screenshot(path=root / 'assets/share-cm-film.png')
 
+def destinations(t, targets):
+    """Reuse each guide's own illustrated stamp and reviewed facility count."""
+    import json
+    from html import escape
+    info = json.loads((root / 'data/parks.json').read_text())
+    colors = {
+        'everland': '#ffe098', 'legoland': '#bcece1', 'seoulland': '#ffcfb4',
+        'lotte': '#ffe7a3', 'gyeongju': '#bce7c3'
+    }
+    samples = {}
+    for park in info['parks']:
+        key = park['id']
+        t.goto((root / 'parks' / key / 'index.html').as_uri())
+        samples[key] = t.locator('h1 .stamp').evaluate('el=>el.outerHTML')
+    def draw(key, code, area, heading, topic, detail, label, emblem, footer, tint):
+        if key not in targets:
+            return
+        t.set_content(f"""<!doctype html><html lang="ko"><meta charset="utf-8">
+          <base href="{root.as_uri()}/"><link rel="stylesheet" href="style.css">
+          <style>
+          body{{width:1200px;height:630px;position:relative;background:#fffaed;color:#113930;overflow:hidden}}
+          .brand{{display:flex;align-items:center;font:45px Jua,Park;gap:9px}}
+          .brand img{{width:59px;height:auto;transform:rotate(-8deg)}}
+          .left{{position:absolute;left:68px;top:63px}}
+          .area{{margin:63px 0 17px;letter-spacing:-.025em;font:700 27px Park;color:#176149}}
+          .hero{{display:inline-block;font:875 66px/1.16 Park;letter-spacing:-.057em}}
+          .lotte .hero{{font-size:61px}}
+          .accent{{font:825 62px/1.27 Park;color:#b8381e;letter-spacing:-.049em}}
+          .detail{{font:670 28px/1.42 Park;letter-spacing:-.036em;margin-top:26px}}
+          .seal{{border:4px solid #103c31;width:402px;height:470px;background:{tint};border-radius:33px;transform:rotate(7deg);
+                 position:absolute;right:92px;top:80px;box-shadow:0 9px #103c31;text-align:center}}
+          .seal-top{{display:flex;justify-content:space-between;padding:23px 30px 5px;font:790 26px Park;letter-spacing:-.03em}}
+          .seal-art{{margin:auto;width:272px;height:253px;display:flex;align-items:center;justify-content:center}}
+          .seal-art svg.stamp{{width:243px;height:243px;display:block;margin:0;stroke-width:2.1}}
+          .seal-bottom{{position:absolute;inset:auto 0 0;height:133px;background:#fffef7;border-radius:0 0 28px 28px;
+             font:845 32px/1.15 Park;letter-spacing:-.045em;border-top:3px dashed #103c31;padding-top:26px}}
+          .seal-bottom:before,.seal-bottom:after{{content:"";position:absolute;top:-24px;width:23px;height:42px;background:#fffaed;border:4px solid #103c31}}
+          .seal-bottom:before{{left:-5px;border-left:none;border-radius:0 28px 28px 0}}
+          .seal-bottom:after{{right:-5px;border-right:none;border-radius:28px 0 0 28px}}
+          .ink{{margin:18px auto 0;width:231px;height:21px;background:repeating-linear-gradient(90deg,#113930 0 3px,transparent 3px 7px,#113930 7px 14px,transparent 14px 18px,#113930 18px 21px,transparent 21px 26px,#113930 26px 32px,transparent 32px 36px)}}
+          .notches{{position:absolute;right:0;top:0;width:54px;height:100%;background:{tint};border-left:4px solid #103c31}}
+          .notches:after,.notches:before{{content:"";height:100%;position:absolute;background:repeating-linear-gradient(180deg,#103c31 0 4px,transparent 4px 25px);left:0;width:18px}}
+          .notches:before{{width:35px;background:repeating-linear-gradient(180deg,#103c31 0 4px,transparent 4px 100px)}}
+          .question .seal-art{{font:885 214px/1 Park;color:#123e34;text-shadow:5px 6px #fffcf1}}
+          .turn .seal-art svg{{width:233px;height:233px}}
+          </style><body class="{key}">
+          <div class="notches"></div>
+          <div class="left"><div class="brand"><img src="assets/logo.svg">같이타</div>
+          <div class="area">{area}</div><div class="hero">{heading}</div><div class="accent">{topic}</div>
+          <div class="detail">{detail}</div></div>
+          <div class="seal"><div class="seal-top"><span>{label}</span><span>{code}</span></div>
+          <div class="seal-art">{emblem}</div><div class="seal-bottom">{footer}<div class="ink"></div></div></div></body></html>""")
+        t.evaluate('document.fonts.ready')
+        assert t.locator('.left').bounding_box()['width'] < 576, key
+        t.screenshot(path=root / 'assets' / f'share-{key}.png')
+    for i,park in enumerate(info['parks']):
+        key = park['id']
+        draw(key, f'0{i+1}', escape(park['region'])+' · 구역별 탑승 안내', escape(park['name']),
+             '놀이기구 키 제한', '키와 나이에 따라 달라지는<br>보호자 동반 조건을 확인하세요.',
+             '탑승 기준', samples[key], f"수록 시설 {len(park['rides'])}곳", colors[key])
+    draw('question', 'Q', 'GenRank.com · 질문별 추천 순서', '국내 테마파크', '몇 번째까지 볼까?',
+         '첫 추천부터 다섯 번째까지<br>우리 가족에게 맞는 곳을 찾아요.',
+         'AI 답변', '?', '국내 테마파크 추천해 줘', '#ffda78')
+    clock = """<svg viewBox="0 0 100 100" stroke="#103c31" stroke-width="4" stroke-linecap="round">
+      <circle cx="50" cy="50" r="44" fill="#fff9e6"/><path d="M50 50V6A44 44 0 0 1 94 50Z" fill="#ffc34e" stroke-width="2"/>
+      <path d="M50 14v4M86 50h-4M50 86v-4M14 50h4M50 27v23l-16 15" fill="none"/>
+      <circle cx="50" cy="50" r="5" fill="#ff7351"/></svg>"""
+    draw('turn', '↻', '하루 코스 · 키와 퇴장 시각 비교', '조금 더 놀면', '하나 더 탈 수 있을까?',
+         '키와 시간을 바꿔 가며<br>가족이 함께 탈 기구를 찾아요.',
+         '마지막 기구', clock, '공원별 하루 코스', '#acdecf')
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={'width': 1200, 'height': 630})
@@ -99,4 +170,8 @@ with sync_playwright() as pw:
     requested = set(sys.argv[1:]) if len(sys.argv) > 1 else {'tickets', 'demo', 'one-cm', 'cm-film'}
     if requested.intersection({'tickets', 'demo', 'one-cm', 'cm-film'}):
         tickets(page, requested)
+    guides={'everland','legoland','seoulland','lotte','gyeongju','turn','question'}
+    selected=set(sys.argv[1:])&guides if len(sys.argv)>1 else guides
+    if selected:
+        destinations(page,selected)
     browser.close()

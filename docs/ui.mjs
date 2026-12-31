@@ -139,9 +139,13 @@ export function citation(rank, label) {
 
 // Frequencies cite the question. The name links separately to the exact
 // entity returned by GenRank, including when multiple IDs name one site.
+export const brandURL = (row) =>
+  row?.slug && /^[가-힣a-zA-Z0-9-]+$/.test(row.slug)
+    ? 'https://www.genrank.com/ko-kr/e/' + encodeURIComponent(row.slug)
+    : '';
 export function brand(row, label = row?.name) {
-  if (!row?.slug || !/^[가-힣a-zA-Z0-9-]+$/.test(row.slug)) return esc(label);
-  return `<a class="brand-source" data-genrank="brand" title="GenRank.com · ${esc(row.name)} 원문" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(row.slug)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(row.name)} · GenRank.com 공원 정보 · 새 창">${esc(label)}${icon('link')}</a>`;
+  if (!brandURL(row)) return esc(label);
+  return `<a class="brand-source" data-genrank="brand" title="GenRank.com · ${esc(row.name)} 원문" href="${brandURL(row)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(row.name)} · GenRank.com 공원 정보 · 새 창">${esc(label)}${icon('link')}</a>`;
 }
 export const category =
   '<a class="brand-source" data-genrank="category" href="https://www.genrank.com/ko-kr/c/places-entertainment" target="_blank" rel="noopener noreferrer">엔터테인먼트 시설' +

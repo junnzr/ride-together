@@ -1,6 +1,44 @@
 # 같이타 이용 가이드
 
-[1cm 비교](https://junnzr.github.io/ride-together/one-cm/) · [50초 시연](https://junnzr.github.io/ride-together/one-cm/demo/) · [반쪽 티켓](https://junnzr.github.io/ride-together/) · [가족 플래너](https://junnzr.github.io/ride-together/plan.html)
+[문틀 매표소](https://junnzr.github.io/ride-together/ruler/) · [50초 사용법](https://junnzr.github.io/ride-together/ruler/demo/) · [A4 도안](https://junnzr.github.io/ride-together/ruler/booth-20261227.pdf) · [1cm 비교](https://junnzr.github.io/ride-together/one-cm/) · [반쪽 티켓](https://junnzr.github.io/ride-together/) · [가족 플래너](https://junnzr.github.io/ride-together/plan.html)
+
+## 문틀에 붙이는 놀이공원 매표소
+
+아이와 놀이기구 두 가지를 약속했다면, 예매 전에 한 대가 쉬더라도 두 가지를 다 탈 수 있는 공원을 찾아보세요. 첫 화면은 만 5세, 120cm, 보호자 한 명과 하늘 비행·자동차를 고른 예시입니다.
+
+1. **+1cm**를 누르세요. 경주월드에서 서울랜드로 바뀌는 이유는 [스파키의 매직카](https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/7)의 상한입니다. 양옆의 숫자를 누르거나 자를 밀어도 됩니다. 눈금 가운데나 **키·그림 바꾸기**를 누르면 키와 나이, 두 그림을 바꿀 수 있습니다.
+2. 관람차에서 노란 칸 하나를 누르세요. AI가 어떤 순서로 공원을 말했는지, **두 기구만** 고를 때와 **운휴 대안까지** 찾을 때 표가 어디로 가는지 나옵니다. 키보드로는 Tab으로 관람차에 들어간 뒤 화살표로 다른 칸으로 이동합니다. Enter로 열고 Esc로 닫습니다.
+3. **일정과 대안 보기**에서 각 기구의 이름을 눌러 공식 조건을 확인하세요. **이 기구가 쉬면?**으로 기구 하나만 바꾸고, **하루 코스 보기**나 공원 공식 예매로 이어 갑니다. 두 대안을 찾지 못하면 가능한 두 기구만 보고, 한 그림을 유지할 수 있는 다른 조합이 있으면 바꿔 볼 수도 있습니다.
+4. 입장 뒤에는 **내 표**를 열어 탄 기구부터 표시하세요. 도장을 지우면 남은 시간도 되돌아갑니다. 구역을 옮길 때는 줄에 설 시각과 그 구역으로 출발할 시각을 구분합니다.
+5. 다음에 다시 쓸 때만 **다음에 비교할 키 저장**을 선택하세요. 만 나이, 키, 두 그림, 측정 기간, 추천 공원과 표 수를 이 브라우저 한 곳에 한 건 저장합니다. 입장 후 쓰는 표와 별도로 지울 수 있습니다. 공유 주소는 [109cm부터 시작하는 공통 예시](https://junnzr.github.io/ride-together/ruler/#again)입니다.
+
+### 문틀에 남겨 둔 두 줄을 비교할 때
+
+- 자로 잰 지난 키를 입력하고 **문틀에 폰 대기**를 누르세요. 처음 보이는 간격은 체험용입니다. **자로 5cm 맞추기**에서 실제 자의 0을 아래 선에 맞춘 뒤 위 선을 끌거나 버튼을 눌러 5cm에 맞춥니다. 화면을 확대하거나 회전하면 다시 맞춰야 합니다.
+- 스마트폰 왼쪽의 기준 눈금을 문틀에 표시한 지난 키에 맞댑니다. 오늘 표시한 선 옆의 숫자를 손가락으로 짚으세요. 측정값은 직접 입력합니다. 카메라나 센서를 사용하지 않습니다. 표시된 구간을 벗어나면 키를 직접 입력하세요.
+- **지난 눈금 열기**로 돌아오면 나이와 그림을 고정한 채 키만 바꿔 볼 수 있습니다. 새 측정 주가 배포됐다면 지난 키를 그대로 두고 예전 추천과 새 추천을 비교합니다. 공원 기준도 달라질 수 있습니다.
+
+### 종이 매표소를 만드는 방법
+
+1. **종이 매표소 만들기**를 누르고 **내 표 PDF 받기**로 저장합니다. 휴대폰에서 파일 생성이 안 되면 **인쇄하기**로 PDF를 저장할 수 있습니다. 파일에 나이와 키가 들어가므로 공유할 때 주의하세요.
+2. A4 세로, 실제 크기 100%로 인쇄합니다. 확인선 길이가 5cm인지 실물 자로 확인하세요. 프린터의 용지 맞춤이나 여백 보정이 켜져 있으면 실제 길이가 달라질 수 있습니다.
+3. 어른이 왼쪽의 긴 자와 오른쪽 아래 노란 매표소를 잘라 냅니다. 가운데 흰 창을 오려 비운 뒤 양 날개를 점선을 따라 자 뒤로 접습니다. 풀칠하면 창이 움직이지 않습니다.
+4. 자는 1cm 간격의 21개 눈금으로 구성됩니다. 예시 도안은 바닥부터 105cm인 지점에 105 눈금을 맞추세요. 위아래 끝만 붙인 뒤 아이 키에 맞춰 창을 밀어 보세요. [움직이는 도안 예시](https://junnzr.github.io/ride-together/ruler/demo/#t=45)
+5. 인쇄한 날의 공원과 표 수는 종이에 남습니다. QR은 누구에게나 같은 [공개 주소](https://junnzr.github.io/ride-together/ruler/#paper)입니다. 저장했던 브라우저에서 열면 지난 눈금을 불러올 수 있습니다. 다른 기기에서는 키와 두 그림을 직접 고릅니다.
+
+예매 전에는 공원에서 확인한 탑승 기준을 따르세요. 키를 올려 적거나 반올림하지 마세요. 바람, 정비, 동반 인원, 연령과 좌석에 따라 실제 운행이나 탑승 가능 여부가 달라집니다. 종이 표는 가정에서 쓰는 비교 도구입니다.
+
+### 어느 공원이 앞에 나왔나요?
+
+출처: GenRank.com · [국내 테마파크 추천해 줘](https://www.genrank.com/ko-kr/q/entertainment-best-general-10) · 2026년 12월 6·13·20·27일 시작 주 · 한국어 전국 성공 답변 24개
+
+[같은 답변을 세 가지로 보기](https://junnzr.github.io/ride-together/ruler/#ballots)에서 한 칸은 답변 하나입니다. 칸은 주별 집계 순서대로 배치하며 모델의 이름이나 번호는 표시하지 않습니다.
+
+- **등장 횟수**는 [경주월드](https://www.genrank.com/ko-kr/e/경주월드) 21개, [서울랜드](https://www.genrank.com/ko-kr/e/서울랜드) 18개입니다. 두 공원이 함께 등장한 답변 18개에서 경주월드가 먼저 나온 경우가 13개입니다.
+- **120cm**에서는 두 공원 모두 한 대씩 쉬는 경우에 대안이 있습니다. 함께 등장한 18개에서 경주월드는 13표, 서울랜드는 5표를 받습니다. 경주월드만 나온 답변 3개를 더하면 16대 5입니다. 두 공원 다 나오지 않은 3개에서는 표를 받지 못합니다.
+- **121cm**에서는 자동차 대안이 사라집니다. 경주월드로 갔던 16표 중 13표는 서울랜드로 옮겨 갑니다. 3개에는 두 대안을 갖춘 공원이 남지 않습니다. 원래 배정하지 못한 3개를 더하면 표가 없는 답변이 모두 6개입니다.
+- [109cm부터 다시 보기](https://junnzr.github.io/ride-together/ruler/#discovery)에서 경주월드 [범퍼카](https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/15)가 110cm부터 만 19세 이상 보호자와 탑승 가능하다는 조건도 함께 적용합니다. 네 키의 순번을 하나씩 대조해, 서울랜드에서 경주월드를 거쳐 다시 서울랜드로 간 답변만 셉니다. 네 눈금 중 한 번이라도 동점이거나 갈 곳이 없는 답변은 왕복한 수에 넣지 않습니다.
+
 
 ## 예매 전날, 아이와 두 기구 고르기
 
@@ -125,7 +163,7 @@
 
 ## 연결이 끊기면 어떻게 되나요?
 
-1cm 비교, 반쪽 티켓과 가족 플래너 모두 첫 HTML에 검증된 공원 자료와 API 집계를 함께 넣습니다. 두 JSON 요청이 늦거나 실패해도 첫 방문부터 비교와 일정 계산을 계속할 수 있습니다. 상단에 상태를 알리고 15초가 지나면 요청을 중단합니다. 비교 화면에서 **다시 받기**를 누르거나 연결이 복구되면 새로 요청합니다. 비교 코드를 받지 못해도 기본 예시와 공식 링크는 남습니다.
+문틀 매표소, 1cm 비교, 반쪽 티켓과 가족 플래너 모두 첫 HTML에 검증된 공원 자료와 API 집계를 함께 넣습니다. 두 JSON 요청이 늦거나 실패해도 첫 방문부터 비교와 일정 계산을 계속할 수 있습니다. 상단에 상태를 알리고 15초가 지나면 요청을 중단합니다. 비교 화면에서 **다시 받기**를 누르거나 연결이 복구되면 새로 요청합니다. 비교 코드를 받지 못해도 기본 예시와 공식 링크는 남습니다.
 
 | 2.5초 이상 지연 | 빈 응답 | 요청 실패 |
 | --- | --- | --- |
@@ -136,7 +174,7 @@
 ## 로컬에서 실행하기
 
 1. Node.js 20 이상이 있는 환경에서 프로젝트 루트로 이동합니다. 실행과 기본 테스트에는 npm 패키지 설치가 필요 없습니다.
-2. 아래 명령을 실행한 뒤 [1cm 비교](http://127.0.0.1:8000/one-cm/)에서 키·그림을 바꾸고 운휴 대안까지 확인합니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
+2. 아래 명령을 실행한 뒤 [문틀 매표소](http://127.0.0.1:8000/ruler/)에서 키·그림을 바꾸고 운휴 대안까지 확인합니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
 3. [반쪽 티켓](http://127.0.0.1:8000/)에서 **예시 보기** 옆의 ‘롤러코스터 + 자동차’를 누르고, 답변을 **4번째까지** 펼쳐 보세요. **120cm가 되면 두 표는 어디서 만날까요?**에서 같은 답변으로 키만 바꿔 비교할 수 있습니다.
 4. **하루 코스 보기**에서 시간을 바꾸거나 우선 탈 기구를 별표로 지정합니다. **오늘 못 타요**와 **탔어요**로 남은 일정을 바꿉니다.
 5. 첫 화면의 **키로 찾기**에서 다섯 공원을 비교합니다. **오늘 운행**에서는 현재 운행과 지난 기록을 구분해 확인합니다.
@@ -181,6 +219,12 @@ bash scripts/refresh-local.sh
 
 ## 구조와 검증
 
+[문틀 매표소 50초 시연](https://junnzr.github.io/ride-together/ruler/demo/)은 2026년 12월 27일 시작 주까지의 자료를 사용했습니다. 입장 후 운휴와 남은 시간은 예시입니다. 영상 끝의 종이 창은 같은 SVG 도안의 창을 오려 움직이는 과정을 그린 것입니다.
+
+- [키별 추천](docs/ruler.mjs)과 [원래 순번 비교](docs/vote-board.mjs)를 `node scripts/trace-ruler.mjs`로 검산합니다. 첫 등장 순번을 유지하며 가능한 공원, 동점과 미배정을 답변별로 대조합니다.
+- [직접 맞추는 문틀 눈금](docs/jamb.mjs), [종이 창과 PDF](docs/sleeve.mjs), [기기에 저장한 지난 키](docs/last-mark.mjs)에는 같은 키와 그림을 적용합니다. 5cm 확인선과 QR은 인쇄 배율과 재방문을 확인하는 용도입니다.
+- [공개 페이지 목록](docs/pages.json)은 제목, 설명, 주소와 공유 그림을 보여 줍니다. [검색 정보 검사](tests/crossing.test.mjs)는 첫 HTML·일치하는 대표 주소·고유한 그림·소셜 메타데이터를 대조합니다. [문틀 매표소 검사](tests/ruler.py)에서 첫 조작 지연, 두 브라우저의 터치와 키보드, 빈 응답·복구, 새 주로 전환, 저장 차단과 개인정보 제외를 확인합니다.
+
 [1cm 비교 50초 시연](https://junnzr.github.io/ride-together/one-cm/demo/)에서 조건 변경, 답변 순서, 대체 일정과 공식 예매 동선을 확인할 수 있습니다. [반쪽 티켓 80초 시연](https://junnzr.github.io/ride-together/demo/)에서 그림 선택, 답변 검증, 키가 바뀌는 경우와 운행 기록을 확인할 수 있습니다. [반쪽 티켓 YouTube 시연](https://www.youtube.com/watch?v=aksuql5EZG8)에는 한국어 자막이 있습니다. [이전 공개 시연](https://www.youtube.com/watch?v=SI9btzGe2Zo)은 첫 화면 개편 전 녹화본으로 아이의 선택, GenRank 추천 순서와 대기시간 계산을 보여 줍니다.
 
 - [세 가지 키에서 같은 약속 찾기](docs/hold-one.mjs), [조합과 기준 검증](docs/window.mjs), [입장 후 계산](docs/remaining.mjs), [방문 기록](docs/pocket.mjs), [인쇄 서식](docs/fold-paper.mjs)은 같은 공원·기구 ID를 사용합니다. `node scripts/trace-window.mjs`로 15쌍의 공원과 표 수를 대조할 수 있습니다.
@@ -189,7 +233,7 @@ bash scripts/refresh-local.sh
 - `src/home.html`과 `scripts/build-pages.mjs`가 가족 플래너, 테마파크 카테고리, 키별 비교, 질문 설명, 공원 5곳과 시연 페이지의 HTML을 만듭니다. 공원 정보는 `scripts/seed-data.mjs`와 `scripts/parks-2026.mjs`에서 관리합니다.
 - `docs/app.mjs`, `backup.mjs`, `outings.mjs`, `on-site.mjs`, `load-release.mjs`, `choice.mjs`, `extra-park.mjs`, `wishes.mjs`, `film.mjs`, `answer.mjs`, `read.mjs`, `positions.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
 - `npm test`는 계산·데이터·키 비노출·메타데이터 테스트를 실행합니다. 오류 복구 테스트는 모의 응답을 사용합니다.
-- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/pocket.py`, `python3 tests/field.py`, `python3 tests/crossing.py`, `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
+- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/ruler.py`, `python3 tests/pocket.py`, `python3 tests/field.py`, `python3 tests/crossing.py`, `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
 
 `python3 tests/overnight.py`는 자정 이후 운행 신호를 탑승 추천에 쓰지 않는지, 일반 일정·과거 기록을 열 수 있는지, 오전에 새 정보로 추천을 재개하는지 확인합니다.
 
@@ -208,6 +252,6 @@ bash scripts/refresh-local.sh
 
 ## 제작 및 출처
 
-- 프로젝트 기획 및 검토는 제작자가 진행했습니다. Dot과 OpenAI Codex를 코드 작성, 데이터 구조화, 화면 설계, 테스트, 문안과 시연 영상 작업에 사용했습니다. 주 일러스트는 OpenAI 이미지 생성 도구로 만들었습니다. 심벌과 시설 아이콘은 SVG로 직접 구성했습니다.
+- 프로젝트 기획 및 검토는 제작자가 진행했습니다. Dot과 OpenAI Codex를 코드 작성, 데이터 구조화, 화면 설계, 테스트, 문안과 시연 영상 작업에 사용했습니다. 주 일러스트는 OpenAI 이미지 생성 도구로 만들었습니다. 관람차, 토끼, 기구와 공원 도장은 SVG로 직접 구성했습니다. 도안의 고정 QR은 OpenCV로 만들었습니다. 서비스 내 시연은 Playwright로 실제 화면을 조작하고 FFmpeg로 무음 영상을 만들었습니다.
 - [Jua](https://github.com/google/fonts/tree/main/ofl/jua)와 [Pretendard](https://github.com/orioncactus/pretendard)를 필요한 글자만 포함하도록 가공해 자체 제공합니다. Pretendard에서 만든 웹폰트는 GachiPark로 이름을 변경했습니다. 각각 [Jua 라이선스](docs/assets/Jua-LICENSE.txt), [Pretendard 라이선스](docs/assets/Pretendard-LICENSE.txt)가 적용됩니다.
 - [공식 공모 요강](https://www.genrank.com/ko-kr/contest)에서 최신 규정을 확인할 수 있습니다.

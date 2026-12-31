@@ -1,3 +1,4 @@
+import { front as rulerPage } from '../docs/door.mjs';
 import { centimetre } from '../docs/centimetre.mjs';
 import { boxOffice } from '../docs/booking.mjs';
 import { cover as ticketCounter } from '../docs/counter.mjs';
@@ -35,7 +36,8 @@ const parkLinks = (prefix) =>
 function page(path, title, description, body, cover = 'home') {
   const isPlanner = path === 'plan.html';
   const isCounter = path === '';
-  const isCm = path === 'one-cm/';
+  const isRuler = path === 'ruler/';
+  const isCm = path === 'one-cm/' || isRuler;
   const prefix = isPlanner ? '' : '../'.repeat(path.split('/').filter(Boolean).length);
   const planPrefix = isPlanner ? '' : prefix + 'plan.html';
   const site = base ? base + '/' : prefix || './';
@@ -43,7 +45,8 @@ function page(path, title, description, body, cover = 'home') {
   urls.push(url);
   const image = site + 'assets/share-' + cover + '.png';
   pageInfo.push({ url, title: title + ' | 같이타', description, image });
-  const movie = cover === 'demo' ? 'ride-together.mp4' : cover === 'cm-film' ? 'one-cm.mp4' : '';
+  const movie =
+    { demo: 'ride-together.mp4', 'cm-film': 'one-cm.mp4', 'ruler-film': 'ruler.mp4' }[cover] || '';
   const structured = {
     '@context': 'https://schema.org',
     '@type': isCm || isCounter || isPlanner ? 'WebApplication' : movie ? 'VideoObject' : 'WebPage',
@@ -60,7 +63,7 @@ function page(path, title, description, body, cover = 'home') {
           thumbnailUrl: image,
           contentUrl: url + movie,
           duration: cover === 'demo' ? 'PT1M20S' : 'PT50S',
-          uploadDate: cover === 'demo' ? '2026-12-30' : '2026-12-31',
+          uploadDate: { demo: '2026-12-30', 'cm-film': '2026-12-31', 'ruler-film': '2027-01-01' }[cover],
         }
       : {}),
     isPartOf: { '@type': 'WebSite', name: '같이타', url: site },
@@ -109,7 +112,8 @@ window.addEventListener('hashchange',followPlannerLink);
 }
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/jua.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/GachiPark.woff2"><link rel="stylesheet" href="${prefix}${isCounter || isCm ? 'booth' : 'style'}.css">
-${isCm ? '<link rel="stylesheet" href="../centimetre.css"><link rel="stylesheet" href="../pocket.css">' : ''}</head><body${isCm ? ' class="cm-page"' : ''}>
+${isCm ? '<link rel="stylesheet" href="../centimetre.css"><link rel="stylesheet" href="../pocket.css">' : ''}
+${isRuler ? '<link rel="modulepreload" href="../turn-wheel.mjs"><link rel="stylesheet" href="../ruler.css">' : ''}</head><body${isRuler ? ' class="cm-page ruler-page"' : isCm ? ' class="cm-page"' : ''}>
 ${
   isCounter || isCm
     ? body
@@ -119,7 +123,7 @@ ${
 <a class="plain data-link" href="${planPrefix}#sources">${icon('info')} 자료 안내</a>
 </div></header>
 ${body}
-<footer><div class="wrap"><b>같이타</b><a href="${prefix || './'}">반쪽 티켓</a><a href="${prefix}one-cm/">1cm 비교</a><a href="${prefix}one-cm/demo/">1cm 시연</a><a href="${prefix}demo/">반쪽 티켓 시연</a><a href="${planPrefix}#family">가족 정보로 돌아가기 ↑</a></div></footer>`
+<footer><div class="wrap"><b>같이타</b><a href="${prefix}ruler/">종이 매표소</a><a href="${prefix || './'}">반쪽 티켓</a><a href="${prefix}one-cm/">1cm 비교</a><a href="${prefix}one-cm/demo/">1cm 시연</a><a href="${prefix}demo/">반쪽 티켓 시연</a><a href="${planPrefix}#family">가족 정보로 돌아가기 ↑</a></div></footer>`
 }</body></html>\n`.replace(/[ \t]+$/gm, ''),
   );
 }
@@ -210,6 +214,45 @@ page(
   '아이와 보호자가 그림을 하나씩 고르면 두 기구를 모두 탈 수 있는 놀이공원과 하루 코스를 찾아요. GenRank의 추천 순서와 국내 공원 5곳의 탑승 조건을 비교하고, 한 기구가 쉬면 어디로 갈지도 확인해요.',
   ticketCounter(rank, parks) + release + '<script type="module" src="booth.mjs"></script>',
   'tickets',
+);
+page(
+  'ruler/',
+  '아이 키 1cm에 따라 바뀌는 놀이공원 · 문틀에 붙이는 종이 매표소',
+  '예매 전, 아이와 고른 두 종류를 한 대가 쉬어도 탈 수 있는 공원을 찾아요. GenRank AI 답변마다 한 칸씩 움직이는 관람차를 보고, 키 눈금에 맞춰 미는 종이 매표소를 A4 한 장으로 만드세요.',
+  rulerPage(parks, rank, liveEndpoint) +
+    release +
+    `<script>
+(() => {
+  const warning=document.querySelector('#r-module');
+  const warn=(text)=>{warning.hidden=!text;warning.querySelector('span').textContent=text;};
+  warning.querySelector('button').onclick=()=>location.reload();
+  // Static tickets and source links work immediately. Remember just one early
+  // local action while the module graph loads. Never defer a share or download.
+  let first=null, waiting=false;
+  const hold=(event)=>{
+    const button=event.target.closest('button');
+    if(!button||warning.contains(button)||button.closest('dialog'))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(!waiting){
+      waiting=true;
+      if(button.matches('#r-minus,#r-plus,#r-jamb,#r-paper,#r-profile,#r-keep,[data-go],[data-demo],[data-witness],[data-row],[data-reading],[data-square],[data-explore],[data-make]'))first=button;
+    }
+    warn(first?'준비되면 누른 동작을 바로 보여 드릴게요.':'비교 기능을 여는 중이에요. 잠시 후 다시 눌러 주세요.');
+  };
+  document.addEventListener('click',hold,true);
+  const later=setTimeout(()=>{if(!waiting)warn('매표소를 여는 중이에요. 먼저 120cm 예시와 공식 기준을 볼 수 있어요.');},2500);
+  const end=()=>{clearTimeout(later);document.removeEventListener('click',hold,true);};
+  import('../turn-wheel.mjs').then(()=>{
+    end();warn('');
+    document.querySelector('#ticket-office').dataset.ready='true';
+    if(first?.isConnected)first.click();
+  },()=>{
+    end();warn('비교 기능을 불러오지 못했어요. 120cm 예시와 종이 매표소 PDF를 이용하거나 새로고침하세요.');
+    const a=document.createElement('a');a.href='booth-20261227.pdf';a.textContent='예시 PDF';warning.append(a);
+  });
+})();
+</script>`,
+  'ruler',
 );
 page(
   'one-cm/',
@@ -320,6 +363,52 @@ const filmPark = (id, label) =>
     label,
   );
 // The film is an archival example. Its figures and dates stay together when the app refreshes.
+const boothScenes = [
+  '아이와 고른 두 가지',
+  '1cm 위 눈금',
+  '109~121cm 비교',
+  'AI 답변 하나 열기',
+  '비행기가 쉬면',
+  '입장 후 도장 찍기',
+  '지난 키와 비교',
+  '5cm 맞추기',
+  'A4 인쇄',
+  '종이 창 밀기',
+];
+page(
+  'ruler/demo/',
+  '키가 컸는데 왜 처음 공원으로 돌아올까? 문틀 매표소 사용법',
+  '120cm에서 121cm로 한 칸 옮기고, 관람차에 담긴 GenRank 답변 하나를 따라가 보세요. 놀이기구를 바꾸고 입장 후 남은 시간을 계산하는 법과 종이 매표소 조립법을 50초에 담았어요.',
+  `<main class="wrap detail film">
+  <h1>키가 컸는데 왜 처음 공원으로 돌아올까?</h1>
+  <p>50초 · 한국어 자막 · 무음 · <a href="../">문틀 매표소 열기</a> · <a href="../booth-20261227.pdf">A4 도안 받기</a></p>
+  <video controls playsinline preload="metadata" poster="../../assets/share-ruler-film.png" aria-label="문틀의 두 키 눈금으로 놀이공원을 고르고 종이 매표소를 만드는 법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
+    <source src="ruler.mp4" type="video/mp4">
+    <track kind="captions" srclang="ko" label="한국어" src="ko.vtt">
+    <a href="ruler.mp4">시연 영상 직접 열기</a>
+  </video>
+  <nav class="film-steps" aria-label="시연 구간">${boothScenes.map((label, i) => `<a href="#t=${i * 5}" data-sec="${i * 5}">0:${String(i * 5).padStart(2, '0')} ${label}</a>`).join('')}</nav>
+  <p id="movie-note" role="status"></p>
+  <script type="module" src="../../film.mjs"></script>
+  <section id="scenes">
+   <h2>하늘을 날고 자동차도 타고 싶어요</h2>
+   <p>만 5세 아이와 보호자 한 명이 가요. 두 놀이기구 중 한 대가 쉬어도 같은 공원에서 그 기구만 다른 기구로 바꿀 수 있어야 해요. <a href="../#discovery">키를 109cm에서 121cm까지 바꿔 보면</a> 가장 많은 표를 받은 곳이 ${filmPark('seoulland', '서울랜드')} ${filmValue('18표')}에서 ${filmPark('gyeongju', '경주월드')} ${filmValue('16표')}로 바뀌었다가 121cm에서 다시 ${filmPark('seoulland', '서울랜드')} ${filmValue('18표')}로 돌아와요.</p>
+   ${sourceLine(rank, verifiedBrands, demoPeriod)}
+   <h2>한 칸에 한 답변씩, 13개가 돌아온 이유</h2>
+   <p>‘${filmValue(rank.question)}’에 대한 한국어 전국 답변 ${filmValue('24개')}를 하나씩 따라갔어요. 관람차 한 칸을 누르면 비교한 다섯 공원의 원래 추천 순서를 볼 수 있어요. 답변마다 조건을 만족한 첫 공원에 한 표씩 줬어요.</p>
+   <p>영상 속 답변에선 ${filmPark('gyeongju', '경주월드')}가 ${filmValue('4번째')}, ${filmPark('seoulland', '서울랜드')}가 ${filmValue('5번째')}예요. 경주월드에서 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/15" target="_blank" rel="noopener noreferrer">범퍼카</a>는 만 19세 이상 보호자와 110cm부터, 어린이 전용 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/7" target="_blank" rel="noopener noreferrer">스파키의 매직카</a>는 120cm까지 탈 수 있어요. 자동차 둘을 서로 바꿔 탈 수 있는 동안에만 앞선 경주월드에 표를 줘요. 서울랜드에서 경주월드를 거쳐 서울랜드로 돌아온 답변은 ${filmValue('13개')}예요.</p>
+   ${sourceLine(rank, verifiedBrands, demoPeriod)}
+   <h2>깜부비행기가 쉬는 날, 오후 5시 반까지 타려면?</h2>
+   <p>121cm 일정에서 깜부비행기를 출동! 슈퍼윙스로 바꿔요. 입장 후 카트라이더범퍼에 도장을 찍으면 다른 구역까지 이동 15분과 남은 기구 35분이 필요해요. 오후 4시 40분에 출발하는 예시예요. 당일 운휴나 대기시간을 반영한 영상은 아니에요. 탑승 기준과 줄 마감은 <a href="https://seoulland.co.kr/" target="_blank" rel="noopener noreferrer">공원 안내</a>를 확인하세요.</p>
+   <h2>다음에 또 키를 재는 날</h2>
+   <p>이 기기에 저장해 둔 지난 키와 비교해 보세요. 화면에서 직접 눈금을 고르거나 실물 자로 화면의 5cm 간격을 맞춘 뒤 문틀에 표시한 두 줄에 대 보세요. 아이 키를 자동으로 측정하지 않아요. 소수점은 반올림하지 마세요.</p>
+   <p><a href="../booth-20261227.pdf">종이 매표소 도안</a>은 A4 100%로 인쇄한 뒤 확인선이 5cm인지 먼저 재세요. 어른이 실선과 흰 창을 오리고, 노란 매표소를 자 위에 놓고 양옆을 뒤로 접어요. 영상 끝에는 이 도안으로 창을 한 칸 올리는 과정을 그렸어요. QR은 예시 화면을 열어요. 아이의 키와 나이는 QR에 들어 있지 않아요.</p>
+  </section>
+  <p><a href="ruler.mp4">동영상 직접 열기</a> · <a href="ko.vtt" download>한국어 자막 받기</a> · <a href="../../one-cm/demo/">접는 일정표 시연</a> · <a href="../../questions/domestic-parks/">집계 방법과 출처</a></p>
+  <a href="../" class="primary">우리 아이 키로 비교하기 ${icon('arrow')}</a></main>`,
+  'ruler-film',
+);
+
 const comparisonScenes = [
   [0, '아이와 한 약속'],
   [5, '딱 120cm'],
@@ -384,7 +473,8 @@ page(
   '휴대폰을 사이에 두고 두 사람이 고른 그림을 한 장의 일정으로 만들어요. GenRank의 국내 테마파크 추천 24개를 따라가며 두 기구가 한 공원에서 만나는 순간을 확인하는 80초 시연입니다.',
   `<main class="wrap detail film">
   <h1>아이와 한 표씩, 어디로 갈까?</h1>
-  <p><a href="../one-cm/demo/">새 시연 · 딱 120cm에서만 가능한 대안과 접는 표 (50초) ${icon('arrow')}</a></p>
+  <p><a href="../ruler/demo/">문틀에 붙이는 매표소와 관람차 (50초) ${icon('arrow')}</a></p>
+  <p><a href="../one-cm/demo/"> 딱 120cm에서만 가능한 대안과 접는 표 (50초) ${icon('arrow')}</a></p>
   <p>80초 · 한국어 자막 · 무음 · <a href="../">직접 해 보기</a> · <a href="../#half=0-coaster">아이 표를 받아 나머지 고르기</a></p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 반쪽 티켓으로 공원을 고르고 두 기구를 일정에 넣는 방법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">
@@ -450,4 +540,5 @@ for (const { image } of pageInfo) {
 for (const key of ['url', 'title', 'description', 'image']) {
   if (new Set(pageInfo.map((p) => p[key])).size !== pageInfo.length) throw new Error('Duplicate ' + key);
 }
+fs.writeFileSync('docs/pages.json', JSON.stringify(pageInfo, null, 2) + '\n');
 console.log('Built ' + urls.length + ' pages from ' + rank.week + ' API data');

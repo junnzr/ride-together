@@ -275,6 +275,6 @@ export function centimetre(parks, rank, liveEndpoint = '../api/live') {
  <div id="cm-scene">${x ? experimentMain(x) : '추천 순서를 확인할 수 없어요. <a href="../">키와 그림으로 찾기</a>'}</div>
 
  ${familyForm()}<dialog id="field-dialog" aria-labelledby="field-heading"></dialog>
- <footer class="cm-footer"><a class="course-action" href="../#my-pair">우리 아이 키로 보기 ${icon('arrow')}</a><a href="demo/">1cm 비교 시연 보기</a></footer>
+ <footer class="cm-footer"><a class="course-action" href="../#my-pair">우리 아이 키로 보기 ${icon('arrow')}</a><a href="../ruler/">문틀에 붙이는 종이 매표소</a><a href="demo/">1cm 비교 시연 보기</a></footer>
  </main>`;
 }

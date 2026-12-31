@@ -1,0 +1,2 @@
+# Preserve the printed rulers byte-for-byte when checking out on Windows.
+docs/**/*.pdf binary

@@ -257,7 +257,10 @@ test('all answers cite exact question, measured week, original position, and any
 test('every public document has its own title, metadata, canonical URL, social card and citation in static HTML', () => {
   const seen = Array.from({ length: 4 }, () => new Set());
   const pages = readdirSync('docs', { recursive: true }).filter((p) => p.endsWith('.html'));
-  assert.equal(pages.length, 13);
+  assert.equal(pages.length, 15);
+  const inventory = JSON.parse(read('pages.json'));
+  const art = [];
+  assert.equal(inventory.length, pages.length);
   for (const page of pages) {
     const html = read(page);
     assert.ok(html.includes(questionURL) && html.includes('출처: GenRank.com'), page);
@@ -277,6 +280,19 @@ test('every public document has its own title, metadata, canonical URL, social c
     assert.equal(data.url, canonical);
     assert.equal(data.name, title);
     assert.equal(data.image, img);
+    const item = inventory.find((p) => p.url === canonical);
+    assert.deepEqual(item, {
+      url: canonical,
+      title: data.name,
+      description: data.description,
+      image: data.image,
+    });
+    const png = readFileSync('docs/assets/' + new URL(img).pathname.split('/').at(-1));
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+    assert.ok(!art.some((other) => other.equals(png)), page);
+    art.push(png);
+    assert.equal(meta('og:image:alt'), title.slice(0, -' | 같이타'.length));
     assert.equal(meta('og:title'), title);
     assert.equal(meta('og:description'), desc);
     assert.equal(meta('og:url'), canonical);
