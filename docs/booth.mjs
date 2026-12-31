@@ -1,3 +1,4 @@
+import { dayPlan, saveDay } from './day-pass.mjs';
 import { planSpares, spareMarkup, useSpare } from './spares.mjs';
 import { transferCourse } from './booking.mjs';
 import { closurePreview, recordMeasurement, savedTicket, storage } from './crossing.mjs';
@@ -191,8 +192,11 @@ function reveal(jump = true) {
         slot.innerHTML = nextSheet(pair, parks, rank);
         const spare = planSpares(pair, rank);
         const area = $('#spare-slot');
-        if (spare?.chosen && area)
+        if (spare && area)
           area.innerHTML =
+            '<div class="day-file"><button type="button" data-own-day>내 일정과 운휴 대안 저장</button><p>인터넷 없이 열 수 있는 HTML 파일이에요.</p><p role="status" hidden class="day-response"></p></div>';
+        if (spare?.chosen && area)
+          area.innerHTML +=
             '<details class="spare-toggle"><summary>한 공원에서 두 기구 모두 바꿔 탈 곳 찾기</summary>' +
             spareMarkup(spare) +
             '</details>';
@@ -367,6 +371,8 @@ $('#story').addEventListener('input', (e) => {
 $('#story').onclick = (e) => {
   const target = e.target.closest('button');
   const id = target?.id;
+  if (target?.hasAttribute('data-own-day'))
+    return saveDay(dayPlan(planSpares(pair, rank)), target.closest('.day-file'));
   if (target?.hasAttribute('data-spare')) return useSpare(target, planSpares(pair, rank), 'plan.html');
   if (target?.dataset.drop != null) {
     const where = $('#re-route');

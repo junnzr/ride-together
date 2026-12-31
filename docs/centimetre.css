@@ -1048,3 +1048,602 @@
 #cm-mine[hidden] {
   display: none;
 }
+
+/* A two-part itinerary that works both before paying and after entering. */
+#cm-status {
+  width: min(620px, 100%);
+  margin: 4px auto;
+  font-size: 14px;
+  color: var(--sub);
+  text-align: center;
+}
+#cm-status summary {
+  padding: 4px 10px;
+  font-weight: 680;
+  width: fit-content;
+  margin: auto;
+}
+#cm-status > div {
+  margin: 6px auto;
+  border: 1px solid #85bca0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--white);
+  text-align: left;
+}
+#cm-status p + p {
+  margin-top: 5px;
+}
+#cm-status .inline-source {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+#cm-check,
+#cm-net button {
+  padding: 8px 13px;
+  margin: 6px 0 0;
+  background: var(--ink);
+  color: white;
+  border-radius: 9px;
+  text-decoration: none;
+}
+#cm-check:disabled {
+  opacity: 0.68;
+}
+#cm-net {
+  border: 1px solid #d9a34b;
+  font-size: 15px;
+}
+#cm-net button {
+  margin-left: 5px;
+}
+.cm-intro {
+  margin-bottom: 0;
+}
+#cm-day {
+  width: min(640px, 100%);
+  margin: 16px auto 0;
+  text-align: center;
+}
+.day-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: var(--edge);
+  border-radius: 28px;
+  background: var(--white);
+  padding: 4px;
+  width: min(350px, 98%);
+  margin: auto auto 13px;
+}
+.day-mode button {
+  min-height: 38px;
+  border-radius: 20px;
+  font-size: 16px;
+}
+.day-mode button[aria-pressed='true'] {
+  color: white;
+  background: var(--ink);
+}
+.day-mode button[aria-pressed='true']::before {
+  content: '✓ ';
+  font: 800 0.85em/1 system-ui;
+}
+.day-mode button:focus-visible,
+.day-actions > *:focus-visible {
+  outline-offset: 1px;
+}
+.day-card,
+.day-none {
+  border: var(--edge);
+  border-radius: 22px;
+  box-shadow: 0 5px var(--ink);
+  background: var(--white);
+}
+.day-none {
+  padding: 26px 18px;
+}
+.day-none > p {
+  margin: 9px auto;
+  max-width: 36ch;
+}
+.day-none .inline-source {
+  margin: 12px auto;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.day-none > a {
+  display: inline-block;
+  background: var(--gold);
+  border-radius: 12px;
+  padding: 10px;
+  font-weight: 800;
+}
+.day-venue {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  align-items: center;
+  padding: 12px 23px;
+}
+.cm-page .day-venue h2 {
+  font:
+    400 34px/1.13 Jua,
+    Park;
+  letter-spacing: -0.04em;
+}
+.cm-page .day-venue h2 a {
+  color: var(--ink);
+  text-decoration-thickness: 1.5px;
+}
+.day-venue h2 svg {
+  width: 0.6em;
+  height: 0.6em;
+}
+.day-score {
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 650;
+  text-align: right;
+  letter-spacing: -0.025em;
+}
+.day-halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  border-block: 1.5px dashed #567467;
+}
+.day-half {
+  background: var(--stub-color);
+  padding: 12px 6px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.day-half + .day-half {
+  border-left: 2px dashed #597d65;
+}
+.day-halves:before,
+.day-halves:after {
+  content: '';
+  background: var(--paper);
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 26px;
+  transform: translateY(-50%);
+  border: var(--edge);
+}
+.day-halves:before {
+  left: -2px;
+  border-left: 0;
+  border-radius: 0 30px 30px 0;
+}
+.day-halves:after {
+  right: -2px;
+  border-right: 0;
+  border-radius: 30px 0 0 30px;
+}
+.half-kind {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 770;
+}
+.half-kind .picture {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.day-half strong {
+  display: block;
+  font-weight: 850;
+  font-size: 22px;
+  line-height: 1.45;
+  letter-spacing: -0.045em;
+  margin: auto 0 0;
+}
+.day-half strong a .ic {
+  width: 0.65em;
+  height: 0.65em;
+}
+.day-half time {
+  display: block;
+  font-size: 18px;
+  font-weight: 710;
+  font-variant-numeric: tabular-nums;
+}
+.day-half button {
+  min-height: 38px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 22px;
+  font-size: 15px;
+  margin-top: 7px;
+  background: var(--white);
+  box-shadow: 0 2px var(--ink);
+}
+.day-half.substituted {
+  background: #ffdf85;
+}
+.day-half.substituted button {
+  background: var(--ink);
+  color: white;
+  box-shadow: none;
+}
+.day-advice {
+  margin: 13px auto 12px;
+  font-size: 16px;
+  padding-inline: 14px;
+  font-weight: 620;
+}
+.day-advice b {
+  color: #ac3f0e;
+}
+.day-actions {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 10px;
+  padding: 0 20px;
+  margin: auto;
+}
+.day-actions > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 810;
+  font-size: 16px;
+  line-height: 1.1;
+  background: var(--ink);
+  color: var(--white);
+  min-height: 46px;
+  padding: 6px;
+  border-radius: 14px;
+  text-decoration: none;
+  border: var(--edge);
+}
+.day-actions .box-office {
+  color: var(--ink);
+  background: var(--gold);
+}
+.day-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: 14px;
+  padding: 7px 9px;
+  color: var(--sub);
+}
+.day-download button {
+  color: var(--green);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 36px;
+}
+.day-response {
+  font-size: 14px;
+  padding: 0 10px 12px;
+  color: var(--green);
+  font-weight: 710;
+}
+.day-safety {
+  margin: 15px auto 28px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.cm-page .why-base {
+  text-align: center;
+  margin: 22px auto 10px;
+}
+@media (max-width: 760px) {
+  .cm-intro {
+    margin-top: 4px;
+  }
+  .cm-intro h1 {
+    font-size: clamp(24px, 6.6vw, 29px);
+    margin: 2px auto 7px;
+  }
+  .cm-family {
+    margin-top: 4px;
+  }
+  #cm-status {
+    font-size: 13px;
+    margin: 2px auto;
+  }
+  #cm-status summary {
+    padding: 4px 10px;
+  }
+  .cm-cases {
+    margin-top: 7px;
+  }
+  #cm-day {
+    margin-top: 10px;
+  }
+  .day-mode {
+    margin-bottom: 10px;
+    width: min(294px, 96%);
+  }
+  .day-mode button {
+    font-size: 15px;
+    min-height: 34px;
+  }
+  .day-venue {
+    padding: 9px 13px;
+  }
+  .cm-page .day-venue h2 {
+    font-size: clamp(24px, 6.6vw, 30px);
+  }
+  .day-score {
+    font-size: 12px;
+  }
+  .day-half {
+    padding: 7px 5px 12px;
+  }
+  .half-kind {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .half-kind .picture {
+    width: 36px;
+    height: 36px;
+  }
+  .day-half strong {
+    font-size: clamp(16px, 4.45vw, 20px);
+  }
+  .day-half time {
+    font-size: 16px;
+  }
+  .day-half button {
+    font-size: 14px;
+    min-height: 37px;
+    margin-top: 4px;
+    padding: 5px 12px;
+  }
+  .day-halves:before,
+  .day-halves:after {
+    width: 8px;
+    height: 17px;
+  }
+  .day-advice {
+    font-size: 14px;
+    margin: 10px auto;
+    padding-inline: 11px;
+  }
+  .day-actions {
+    padding: 0 12px;
+    gap: 7px;
+  }
+  .day-actions > * {
+    font-size: 14px;
+    min-height: 43px;
+  }
+  .day-download {
+    font-size: 12px;
+    gap: 0 6px;
+    padding: 4px 5px;
+  }
+  .day-download button {
+    font-size: 13px;
+  }
+  .day-safety {
+    font-size: 13px;
+  }
+}
+@media (max-width: 355px) {
+  .day-venue {
+    padding: 9px;
+  }
+  .day-venue h2 .ic {
+    display: none;
+  }
+  .day-score {
+    letter-spacing: -0.04em;
+  }
+  .day-half strong {
+    font-size: 15.5px;
+  }
+  .day-half button {
+    font-size: 13px;
+  }
+  .day-download {
+    padding-bottom: 9px;
+  }
+  .day-actions > * {
+    font-size: 13px;
+  }
+  .cm-page .why-base {
+    font-size: 18px;
+  }
+}
+@media (hover: hover) {
+  .day-half button:not([aria-pressed='true']):hover,
+  .day-mode button:not([aria-pressed='true']):hover {
+    background: #ffefb0;
+  }
+  .day-actions > *:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .day-half.substituted .picture {
+    animation: swap-ticket 0.32s ease-out;
+  }
+  @keyframes swap-ticket {
+    from {
+      transform: translateY(5px) rotate(-10deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+@media print {
+  .day-actions,
+  .day-download,
+  .day-mode,
+  .day-half button,
+  #cm-status {
+    display: none;
+  }
+  .day-card {
+    break-inside: avoid;
+  }
+}
+
+#cm-status summary {
+  font-size: inherit;
+}
+#cm-status p {
+  margin-bottom: 0;
+}
+.day-scale,
+.day-case-title,
+.day-choice-note {
+  display: none;
+}
+.day-score span {
+  display: inline-block;
+  white-space: nowrap;
+}
+@media (min-width: 900px) {
+  .day-board {
+    margin: 22px auto 30px;
+    display: grid;
+    grid-template-columns: 0.94fr 1.12fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .day-board .cm-cases {
+    gap: 9px;
+  }
+  .day-board .cm-picks {
+    padding: 14px 10px;
+  }
+  .day-board .cm-case button small {
+    font-size: 14px;
+  }
+  .day-board .cm-meta {
+    font-size: 14px;
+    gap: 3px 6px;
+  }
+  .day-board .cm-meta time {
+    width: 100%;
+  }
+  .day-scale {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .day-scale .rider {
+    width: 115px;
+    height: auto;
+  }
+  .day-scale span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold);
+    border: var(--edge);
+    width: 89px;
+    height: 58px;
+    position: relative;
+    transform: rotate(-6deg);
+    border-radius: 10px;
+    font:
+      400 30px/1 Jua,
+      Park;
+    padding-top: 9px;
+  }
+  .day-scale span::after {
+    content: '';
+    height: 9px;
+    position: absolute;
+    top: 0;
+    inset-inline: 8px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 10px);
+  }
+  .day-case-title {
+    display: block;
+    margin: 13px auto 0;
+    font-size: 22px;
+  }
+  .day-choice-note {
+    display: block;
+    border-top: 1px dashed #86b79d;
+    margin: 21px auto 0;
+    padding: 14px 8% 0;
+    font-size: 16px;
+  }
+  .day-choice-note b {
+    color: var(--orange);
+  }
+  .day-board #cm-day {
+    margin-top: 0;
+  }
+  .day-board .day-safety {
+    margin-bottom: 0;
+  }
+  .day-board .day-mode {
+    width: 83%;
+  }
+  .day-board .day-venue {
+    padding: 11px 18px;
+  }
+  .day-board .day-half strong {
+    font-size: 21px;
+  }
+  .day-board .day-advice {
+    font-size: 15px;
+  }
+  .cm-page .why-base {
+    padding-top: 18px;
+    border-top: 2px dashed #92b7a3;
+  }
+}
+@media (max-width: 760px) {
+  .day-score {
+    font-size: 12.5px;
+  }
+  .cm-family {
+    font-size: 13px;
+  }
+  .cm-page .why-base {
+    font-size: 19px;
+  }
+  .cm-meta {
+    max-width: 384px;
+  }
+}
+@media (max-width: 355px) {
+  .day-score {
+    font-size: 12px;
+  }
+  .cm-family {
+    font-size: 12px;
+  }
+  .cm-page .why-base {
+    font-size: 17px;
+  }
+  .cm-meta {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 390px) {
+  .day-venue {
+    padding-inline: 10px;
+  }
+  .day-score {
+    font-size: 12px;
+    letter-spacing: -0.04em;
+  }
+  .day-venue h2 {
+    flex-shrink: 0;
+  }
+}

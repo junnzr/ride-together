@@ -31,7 +31,8 @@ export async function refreshRelease({
       }),
     );
     if (!pd?.parks?.length || !gr?.parks?.length) throw new Error('empty');
-    if (snapshot.weeks?.length && !gr.weeks?.length) throw Error('empty');
+    if (snapshot.weeks?.length && (!gr.weeks?.length || !gr.weeks.some((w) => w?.patterns?.length)))
+      throw Error('empty');
     validateSnapshot(gr);
     if (gr.week < snapshot.week) throw new Error('stale');
     // A changed ride list may be from a different release. Never mix formats.
@@ -48,7 +49,7 @@ export async function refreshRelease({
           : error.message === 'mismatch'
             ? '시설 자료가 바뀌었어요. 페이지를 새로 열어 주세요.'
             : String(error?.message).startsWith('HTTP ')
-              ? '자료를 불러오지 못했어요(' + error.message + ').'
+              ? '자료를 불러오지 못했어요. 서버 오류 ' + error.message + '.'
               : '자료를 읽지 못했어요. 잠시 후 다시 시도해 주세요.';
     notice(why + ' ' + cached(), true);
   } finally {

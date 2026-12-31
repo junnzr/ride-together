@@ -109,7 +109,7 @@ window.addEventListener('hashchange',followPlannerLink);
 }
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/jua.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/GachiPark.woff2"><link rel="stylesheet" href="${prefix}${isCounter || isCm ? 'booth' : 'style'}.css">
-${isCm ? '<link rel="stylesheet" href="../centimetre.css">' : ''}</head><body${isCm ? ' class="cm-page"' : ''}>
+${isCm ? '<link rel="stylesheet" href="../centimetre.css"><link rel="stylesheet" href="../pocket.css">' : ''}</head><body${isCm ? ' class="cm-page"' : ''}>
 ${
   isCounter || isCm
     ? body
@@ -213,9 +213,20 @@ page(
 );
 page(
   'one-cm/',
-  '119cm와 120cm, 첫 추천에서 두 놀이기구를 다 탈 수 있을까?',
-  '아이 키가 1cm 크면 갈 수 있는 공원이 달라질까요? 롤러코스터와 자동차를 한곳에서 타는 조건으로 GenRank 답변을 다시 읽고, 범퍼카 운휴를 가정해 대안 코스와 공식 예매까지 확인해요.',
-  centimetre(parks, rank) + release + '<script type="module" src="../try.mjs"></script>',
+  '아이와 고른 두 놀이기구 중 하나가 쉰다면? 키 1cm와 운휴 대안',
+  '놀이공원 표를 사기 전, 아이 키와 두 그림으로 GenRank 추천 공원 5곳의 탑승 기준을 비교하세요. 입장 후엔 운행과 대기시간을 확인하고 남은 일정을 계산해요. 인터넷 없이 보는 접는 표도 만들 수 있어요.',
+  centimetre(parks, rank, liveEndpoint) +
+    release +
+    `<script type="module">
+// The initial ticket and sources are real HTML, even when a module is missing.
+const banner=document.querySelector('#cm-js-state');
+const status=(text)=>{banner.querySelector('span').textContent=text;banner.hidden=!text;};
+banner.querySelector('button').onclick=()=>location.reload();
+const slow=setTimeout(()=>status('비교 기능을 불러오는 중이에요. 먼저 120cm 예시와 공식 기준을 확인하세요.'),2500);
+try { await import('../try.mjs'); status(''); }
+catch { status('비교 기능을 불러오지 못했어요. 현재 표는 만 5세·120cm 예시예요. 연결을 확인한 뒤 새로고침하세요.'); }
+finally {clearTimeout(slow);}
+</script>`,
   'one-cm',
 );
 page(
@@ -310,25 +321,25 @@ const filmPark = (id, label) =>
   );
 // The film is an archival example. Its figures and dates stay together when the app refreshes.
 const comparisonScenes = [
-  [0, '두 가지 약속'],
-  [5, '119cm'],
-  [10, '120cm'],
-  [15, '네 공원의 표'],
-  [20, '범퍼카를 빼면'],
-  [25, '한 답변 따라가기'],
-  [30, '22표가 간 곳'],
-  [35, '예매 전 확인'],
-  [40, '바꿔 타기'],
-  [45, '공식 예매'],
+  [0, '아이와 한 약속'],
+  [5, '딱 120cm'],
+  [10, '121cm가 되면'],
+  [15, '다섯 번째 공원'],
+  [20, '우리 아이 키로'],
+  [25, '운휴 대안까지'],
+  [30, '기구 하나 바꾸기'],
+  [35, '공식 예매와 내 표'],
+  [40, '남은 시간 계산'],
+  [45, '종이에 접어 두기'],
 ];
 page(
   'one-cm/demo/',
-  '범퍼카가 쉬면 어디로 갈까? 1cm 비교와 대체 코스 시연',
-  '아이 키와 놀이기구 운휴에 따라 AI 추천에서 갈 곳이 달라지는 과정을 50초 영상으로 확인하세요. 답변의 실제 순번부터 같은 공원에서 바꿔 타는 방법과 공식 예매까지 보여 줍니다.',
+  '1cm 더 크면 왜 못 탈까? 키 비교와 접는 일정표 시연',
+  '키 기준이 딱 120cm에서만 겹치는 두 기구를 찾아보세요. GenRank 답변으로 놀이공원을 고르고, 공식 예매와 입장 후 운휴 대처, 접는 일정표까지 50초 영상으로 보여 드려요.',
   `<main class="wrap detail film">
-  <h1>범퍼카가 쉬면 어디로 갈까?</h1>
-  <p>50초 · 한국어 자막 · 무음 · <a href="../">1cm 비교 직접 해 보기</a> · <a href="../../#my-pair">우리 아이 키로 찾기</a></p>
-  <video controls playsinline preload="metadata" poster="../../assets/share-cm-film.png" aria-label="키와 운휴 조건을 바꿔 놀이공원을 고르고 대체 일정과 공식 예매 화면을 확인하는 방법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
+  <h1>1cm 더 크면 왜 못 탈까?</h1>
+  <p>50초 · 한국어 자막 · 무음 · <a href="../">직접 비교하기</a> · <a href="../fold-20261227.pdf">접는 표 예시 PDF</a></p>
+  <video controls playsinline preload="metadata" poster="../../assets/share-cm-film.png" aria-label="아이 키로 공원을 고르고, 한 대가 쉬면 입장 후 남은 시간과 대체 기구를 확인하는 방법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="one-cm.mp4" type="video/mp4">
     <track kind="captions" srclang="ko" label="한국어" src="ko.vtt">
     <a href="one-cm.mp4">MP4 시연 영상 열기</a>
@@ -337,20 +348,22 @@ page(
   <p id="movie-note" role="status"></p>
   <script type="module" src="../../film.mjs"></script>
   <section id="scenes">
-  <h2>같은 답변에 키만 바꿔 보면</h2>
-  <p>만 5세 아이와 보호자 한 명이 롤러코스터와 자동차를 모두 타고 싶어요. 다섯 공원에 수록한 두 종류의 기구 21개를 비교해요. 영상은 GenRank.com 공식 API에서 받은 ‘${filmValue(rank.question)}’의 한국어 전국 성공 답변 ${filmValue('24개')}를 사용했어요.</p>
+  <h2>물놀이와 자동차, 딱 120cm에서만 가능한 이유</h2>
+  <p>만 5세 아이와 보호자 한 명이 국내 공원 다섯 곳에서 두 종류를 타고 싶어요. 어느 한 기구가 쉬어도 같은 공원 안에 대안이 있어야 해요. <a href="../#only120">119 · 120 · 121cm를 비교하면</a> 조건에 맞는 공원을 추천한 답변이 ${filmValue('0개')}에서 ${filmValue('21개')}로 늘었다가 다시 ${filmValue('0개')}가 돼요.</p>
   ${sourceLine(rank, verifiedBrands, demoPeriod)}
-  <p><a href="../#before">119cm</a>에서는 첫 공원에 두 기구가 모두 있는 답변이 ${filmValue('0개')}예요. 네 번째까지 읽으면 ${filmValue('16개')}예요. <a href="../#after">120cm</a>부터 ${filmPark('everland', '에버랜드')} 범퍼카와 ${filmPark('lotte', '롯데월드')} 후렌치레볼루션이 후보에 들어와 첫 공원에서도 ${filmValue('24개')} 모두 가능해요.</p>
-  <h2>네 곳의 예상 탑승 수가 같다면</h2>
-  <p>예상 일정은 10시부터 17시 30분까지, 기구당 35분에 이동과 휴식을 더해요. 네 곳에서 하루 10개씩 가능해요. 각 답변에서 두 종류를 모두 탈 수 있는 첫 공원에 한 표를 주면 ${filmPark('everland', '에버랜드')}가 ${filmValue('22표')}, ${filmPark('lotte', '롯데월드')}가 ${filmValue('2표')}를 받아요.</p>
-  <p><a href="../#closed">에버랜드 범퍼카 하나만 쉰다고 가정하면</a> 첫 공원에서 가능한 답변은 ${filmValue('2개')}, 두 번째까지는 ${filmValue('23개')}예요. ${metric(rank, '12월 27일 주의 한 답변', '2026-12-27')}에서 세 조건에 맞는 첫 공원은 차례로 ${metric(rank, '4번째', '2026-12-27')} ${filmPark('gyeongju', '경주월드')}, ${metric(rank, '1번째', '2026-12-27')} ${filmPark('everland', '에버랜드')}, ${metric(rank, '2번째', '2026-12-27')} ${filmPark('lotte', '롯데월드')}예요.</p>
-  <p>${filmPark('everland', '에버랜드')}로 간 ${filmValue('22표')} 중 ${filmValue('20표')}는 ${filmPark('lotte', '롯데월드')}로, 나머지는 ${filmPark('gyeongju', '경주월드')}와 ${filmPark('seoulland', '서울랜드')}로 ${filmValue('한 표씩')} 옮겨요. 롯데월드가 원래 받은 ${filmValue('2표')}를 더하면 ${filmValue('22표')}예요.</p>
-  <h2>입장한 뒤 한 기구가 쉬면</h2>
-  <p>다시 120cm에서 출발해요. 두 기구를 하나씩 빼고도 같은 공원에서 바꿔 탈 대안이 있는 첫 추천은 ${filmValue('2개')}예요. <a href="../#cm-spares">대체 코스를 열면</a> ${filmPark('lotte', '롯데월드')} 쁘띠빵빵은 10시 그대로, 후렌치레볼루션 대신 10시 35분에 혜성특급을 타요.</p>
-  <p>영상의 운휴는 가정이고 기구별 대기시간은 넣지 않았어요. 방문 전 <a href="../../plan.html#now">오늘 운행</a>과 공원의 탑승 조건을 확인하세요. 구매는 공원의 공식 예매 페이지에서 진행해요.</p>
+  <p>${filmPark('gyeongju', '경주월드')}에서 급류타기와 범퍼카를 고르면 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/11" target="_blank" rel="noopener noreferrer">그랜드캐년대탐험</a>은 120cm부터, <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/7" target="_blank" rel="noopener noreferrer">스파키의 매직카</a>는 120cm까지라 두 대안의 키 기준이 겹쳐요. 겨울철 물놀이 기구의 실제 운행은 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DA0200" target="_blank" rel="noopener noreferrer">공원 안내</a>를 확인하세요.</p>
+  <p>영상은 GenRank.com 공식 API의 ‘${filmValue(rank.question)}’ 한국어 전국 성공 답변 ${filmValue('24개')}를 사용했어요. 두 번째 공원까지는 ${filmValue('0개')}, 세 번째까지 ${filmValue('10개')}, 네 번째까지 ${filmValue('16개')}, 다섯 번째까지 ${filmValue('21개')}에 두 대안이 있는 곳이 나와요. 공원은 AI가 추천하고, 기구와 운휴 대안은 같이타가 계산해요.</p>
+  <h2>표를 사기 전에는 공원을 고르고</h2>
+  <p>같은 아이가 롤러코스터와 자동차를 고르면 첫 추천에서 두 기구를 찾는 답변은 <a href="../#before">119cm</a>에서 ${filmValue('0개')}, <a href="../#after">120cm</a>에서 ${filmValue('24개')}예요. <a href="../#after~backup">운휴 대안까지</a> 원하면 ${filmValue('2개')}로 줄어요. 답변마다 조건에 맞는 첫 공원에 한 표를 주면 가장 많은 표를 받은 곳이 ${filmPark('everland', '에버랜드')} ${filmValue('22표')}에서 ${filmPark('lotte', '롯데월드')} ${filmValue('22표')}로 바뀌어요.</p>
+  ${sourceLine(rank, verifiedBrands, demoPeriod)}
+  <h2>입장한 뒤에는 다른 한 기구를 지켜요</h2>
+  <p><a href="../#after~backup~off0">후렌치레볼루션이 쉬면</a> 쁘띠빵빵은 10시 50분에서 10시로 당기고, 10시 35분에 혜성특급을 넣어요. 하루 코스를 살펴보고 공원 공식 예매로 이동할 수 있어요.</p>
+  <p>‘입장 후 · 내 표 열기’에서 17시 30분까지 두 기구를 타려면 처음엔 16시 5분에 줄을 서야 해요. 쁘띠빵빵을 탔다고 표시하고 후렌치레볼루션을 혜성특급으로 바꾸면 같은 구역에서 35분만 더 필요해요. 예상 시각은 16시 55분으로 바뀌어요.</p>
+  <p>운휴를 가정하고 기구마다 35분, 구역을 옮길 때 15분을 잡은 예시예요. 이 영상에는 당일 대기시간을 넣지 않았어요. <a href="../../plan.html#now">오늘 운행</a>과 현장 탑승 기준, 줄 마감 시각을 먼저 확인하세요.</p>
+  <p><a href="../fold-20261227.pdf">A4 접는 표 예시 PDF · 12월 27일 시작 주</a>에서 가운데 약속을 남기고 위아래를 뒤로 접으세요. 새 일정은 ‘접는 표 저장’으로 받아 인터넷 없이도 볼 수 있어요.</p>
   </section>
   <p><a href="one-cm.mp4">동영상 직접 열기</a> · <a href="ko.vtt" download>한국어 자막 받기</a> · <a href="../../demo/">반쪽 티켓 시연 보기</a> · <a href="../../questions/domestic-parks/">집계 방법과 출처</a></p>
-  <a href="../" class="primary">세 가지 조건 직접 비교하기 ${icon('arrow')}</a></main>`,
+  <a href="../" class="primary">우리 아이 키로 직접 비교하기 ${icon('arrow')}</a></main>`,
   'cm-film',
 );
 const scenes = [
@@ -371,7 +384,7 @@ page(
   '휴대폰을 사이에 두고 두 사람이 고른 그림을 한 장의 일정으로 만들어요. GenRank의 국내 테마파크 추천 24개를 따라가며 두 기구가 한 공원에서 만나는 순간을 확인하는 80초 시연입니다.',
   `<main class="wrap detail film">
   <h1>아이와 한 표씩, 어디로 갈까?</h1>
-  <p><a href="../one-cm/demo/">새 시연 · 1cm 차이부터 대체 코스와 공식 예매까지 (50초) ${icon('arrow')}</a></p>
+  <p><a href="../one-cm/demo/">새 시연 · 딱 120cm에서만 가능한 대안과 접는 표 (50초) ${icon('arrow')}</a></p>
   <p>80초 · 한국어 자막 · 무음 · <a href="../">직접 해 보기</a> · <a href="../#half=0-coaster">아이 표를 받아 나머지 고르기</a></p>
   <video controls playsinline preload="metadata" poster="../assets/share-demo.png" aria-label="같이타 반쪽 티켓으로 공원을 고르고 두 기구를 일정에 넣는 방법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
     <source src="ride-together.mp4" type="video/mp4">

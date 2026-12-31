@@ -20,6 +20,7 @@ def tickets(t, targets):
     label=q('.word').evaluate('el=>{const w=el.cloneNode(true);w.querySelector("small")?.remove();return w.outerHTML}')
     heads=[q('.sign .rider').nth(i).evaluate('e=>e.outerHTML') for i in (0,1)]
     icons=[q('[data-side="0"][data-choice="'+n+'"] svg').evaluate('e=>e.outerHTML') for n in ['coaster','car']]
+    water=q('[data-side="0"][data-choice="water"] svg').evaluate('e=>e.outerHTML')
     scenery=q('.scenery').evaluate('e=>e.outerHTML')
     t.set_content('''<!doctype html><html lang="ko"><base href="'''+root.as_uri()+'''/"><meta charset="utf-8"><link rel="stylesheet" href="booth.css">
     <style>body{height:630px;position:relative;overflow:hidden}
@@ -57,19 +58,22 @@ def tickets(t, targets):
             .left{top:64px}.right{transform:rotate(5deg)}
             .heads{align-items:center;gap:18px;margin-top:33px}
             .heads span{font:850 43px Park;background:var(--mint);padding:11px 23px;border-radius:18px;border:3px solid var(--ink)}
-            .heads span+span{background:var(--gold)}.heads strong{font-size:46px}
+            .heads span:last-child{background:var(--gold)}.heads strong{font-size:46px}
             .left p{color:var(--ink);font:700 30px Park;letter-spacing:-.04em}
             .word b{border:2px solid var(--ink);background:var(--gold);font:780 23px Park;border-radius:30px;margin-left:17px;padding:7px 16px}
         ''')
-        t.locator('h1').evaluate("e=>e.innerHTML='단 1cm 차이로<br><em>갈 곳이 바뀔까?</em>'")
-        t.locator('p').evaluate("e=>e.textContent='AI가 고른 첫 공원에서 둘 다 탈 수 있을까?'")
-        t.locator('.heads').evaluate("e=>e.innerHTML='<span>119cm</span><strong>→</strong><span>120cm</span>'")
+        t.locator('h1').evaluate("e=>e.innerHTML='두 기구 중 하나가<br><em>오늘 쉰다면?</em>'")
+        t.locator('p').evaluate("e=>e.textContent='아이와 고른 두 기구, 입장 후 대안까지'")
+        t.locator('.heads').evaluate("e=>e.innerHTML='<span>119cm</span><strong>↔</strong><span>120cm</span>'")
         t.evaluate('document.fonts.ready')
         if 'one-cm' in targets: t.screenshot(path=root / 'assets/share-one-cm.png')
         if 'cm-film' in targets:
             t.locator('.word').evaluate("e=>e.insertAdjacentHTML('beforeend','<b>▶  시연 영상</b>')")
-            t.locator('h1').evaluate("e=>e.innerHTML='범퍼카가 쉬면<br><em>어디로 갈까?</em>'")
-            t.locator('p').evaluate("e=>e.textContent='1cm 비교부터 대체 코스와 공식 예매까지'")
+            t.locator('h1').evaluate("e=>e.innerHTML='1cm 더 크면<br><em>왜 못 탈까?</em>'")
+            t.locator('p').evaluate("e=>e.textContent='키 비교부터 현장에서 쓰는 접는 표까지'")
+            t.locator('.heads').evaluate("e=>e.innerHTML='<span>120cm</span><strong>→</strong><span>121cm</span>'")
+            t.locator('.stub-0 .choice').evaluate("(e,icon)=>e.innerHTML=icon+' 물놀이'", water)
+            t.evaluate('document.fonts.ready')
             t.screenshot(path=root / 'assets/share-cm-film.png')
 
 with sync_playwright() as pw:

@@ -2,16 +2,33 @@
 
 [1cm 비교](https://junnzr.github.io/ride-together/one-cm/) · [50초 시연](https://junnzr.github.io/ride-together/one-cm/demo/) · [반쪽 티켓](https://junnzr.github.io/ride-together/) · [가족 플래너](https://junnzr.github.io/ride-together/plan.html)
 
+## 예매 전날, 아이와 두 기구 고르기
+
+[비교 화면](https://junnzr.github.io/ride-together/one-cm/)의 **키·그림 바꾸기**에서 아이 한 명의 키와 만 나이를 입력하고 그림을 두 장 고릅니다. 40~220cm의 정수, 만 0~17세를 입력할 수 있습니다. 만 3세 미만이거나 80cm 미만이면 공원에 문의하도록 안내합니다. [가족 플래너](https://junnzr.github.io/ride-together/plan.html#family)에서는 여러 아이와 보호자 수를 바꿀 수 있습니다.
+
+- **두 기구만**은 두 그림을 한 공원에서 즐길 곳을 먼저 찾습니다. **운휴 대안까지**는 두 기구를 하나씩 빼 봅니다. 다른 쪽은 그대로 두고 같은 종류의 대안을 일정에 넣을 수 있는 공원만 다시 집계합니다. 한 대가 쉴 때를 가정합니다.
+- **현장에서 잰 키가 1cm 다르면?** 지금 키와 양쪽 1cm에서 각각 여섯 그림 중 두 개를 고르는 15가지 조합을 모두 다시 계산합니다. 세 번 모두 GenRank 답변으로 고른 공원과 원래 두 기구, 각각의 대안이 같은 경우를 찾습니다. 다른 기구를 탈 수 있어도 이 네 기구가 달라지면 제외합니다. 시각과 보호자 동반 기준은 다시 확인하세요.
+- 꼭 타고 싶은 그림을 하나 남길 때는 세 경우에서 받은 표 중 최솟값을 비교해 가장 큰 조합부터 권합니다. 동점이면 입력한 키의 표, 물놀이가 없는 조합, 고정된 그림 순으로 고릅니다. ‘이전 조합 보기’로 돌아갈 수 있습니다.
+- **[딱 120cm에서만?](https://junnzr.github.io/ride-together/one-cm/#only120)** 만 5세, 보호자 한 명이 [경주월드](https://www.genrank.com/ko-kr/e/경주월드)에서 [급류타기](https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/16)와 [범퍼카](https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/15)를 고른 예시입니다. [그랜드캐년대탐험](https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/11)은 120cm부터, [스파키의 매직카](https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/7)는 120cm까지입니다. 이 키에서 범퍼카는 만 19세 이상 보호자와 타며 매직카는 만 2세 이상 어린이 전용입니다. 겨울철 운휴, 우의 구매와 실제 탑승 조건은 [공원 안내](https://www.gjw.co.kr/Contents/contents.php?cmsNo=DA0200)가 우선입니다.
+
+## 입장 후에는 이미 선택한 공원에서만
+
+1. [두 대안이 있는 예시](https://junnzr.github.io/ride-together/one-cm/#after~backup)에서 **입장 후 · 내 표 열기**를 누릅니다. 다 타고 싶은 시각을 넣으면 남은 기구의 줄에 언제 서야 할지 거꾸로 계산합니다. 기구당 35분, 구역 이동 15분을 가정합니다. 입·퇴장, 식사와 줄 마감 시각은 포함하지 않습니다.
+2. **탔어요**를 누르면 기구 ID와 마지막 탑승 구역을 반영합니다. **오늘 쉬어요**를 누르면 같은 공원 안에서만 대안을 찾습니다. 이미 탄 기구는 바꾸지 않습니다. 실수로 찍은 도장은 다시 눌러 취소합니다.
+3. **지금 운행·대기 확인**은 한국 시간 오전 9시부터 밤 11시 직전까지 지원합니다. 15분 이내의 유효한 대기시간에 10분을 더합니다. 0분·미확인·오래된 자료는 기본 예상 시간으로 계산합니다. 운행하지 않는다고 확인된 기구가 남으면 두 기구를 마칠 수 있다는 시각을 표시하지 않습니다. 실시간 정보를 지원하지 않는 두 공원은 공식 안내를 엽니다.
+4. 창을 닫더라도 같은 페이지에서 도장을 이어 볼 수 있습니다. **이 기기에 저장**을 선택하면 이 브라우저의 로컬 저장소에 표 한 장의 나이·키·기구·도장·시간을 기록합니다. 다음에 화면 위 **내 표 이어보기**를 누릅니다. 다른 탭에서 저장한 표가 바뀌면 덮어쓰지 않도록 자동 저장을 중지합니다. 다른 날짜에는 도장을 초기화할 수 있습니다. **기기에서 지우기**는 두 번 눌러 확인합니다.
+5. **접는 표 저장**으로 받은 HTML 파일은 인터넷 없이 원래 일정과 한 대씩 쉬는 두 경우를 보여 줍니다. 아이의 입력 키·나이, 도장과 실시간 신호는 파일에 포함하지 않습니다. 기구별 탑승 제한은 포함합니다. A4 세로 100%로 출력하고 가운데를 남겨 위아래를 뒤로 접으세요. [12월 27일 시작 주 기준 PDF 예시](docs/one-cm/fold-20261227.pdf)는 실제 입장권으로 사용할 수 없습니다.
+
 ## 예매 전 1cm 비교
 
 만 5세 아이 한 명과 보호자 한 명이 롤러코스터와 자동차를 모두 타는 예시입니다. [후보 목록](https://junnzr.github.io/ride-together/one-cm/#cm-choices)에서 공원별 기구 이름을 누르면 공식 기준이 열립니다. 예시에는 5개 공원의 롤러코스터 13개와 자동차 8개를 넣었습니다. 공원의 전체 시설이나 당일 운행을 보장하는 목록이 아닙니다.
 
-1. [119cm](https://junnzr.github.io/ride-together/one-cm/#before), [120cm](https://junnzr.github.io/ride-together/one-cm/#after), [에버랜드 범퍼카 제외](https://junnzr.github.io/ride-together/one-cm/#closed)를 번갈아 누릅니다. 세 칸 아래 숫자는 항상 첫 공원만 본 결과입니다.
+1. [119cm](https://junnzr.github.io/ride-together/one-cm/#before), [120cm](https://junnzr.github.io/ride-together/one-cm/#after), [에버랜드 범퍼카 제외](https://junnzr.github.io/ride-together/one-cm/#closed)를 번갈아 누릅니다. 이 세 칸에는 첫 추천에서 조건을 만족한 답변 수를 표시합니다. 직접 입력한 키와 물놀이 예시는 답변을 끝까지 읽은 수입니다.
 2. **몇 번째 공원까지 볼까요?**에서 추천 범위를 바꿉니다. 예를 들어 [119cm에 네 번째까지 읽기](https://junnzr.github.io/ride-together/one-cm/#before-4)를 누르면 측정 주별로 해당 구간 안에서 두 기구를 모두 탈 수 있는 답변이 표시됩니다. 체크 표시는 두 가지를 함께 찾았다는 뜻입니다.
 3. 동그라미를 누르면 같은 답변의 원래 순서와 세 가지 결과를 대조할 수 있습니다. 공원명은 GenRank의 브랜드 페이지로, 숫자는 [질문 원문](https://www.genrank.com/ko-kr/q/entertainment-best-general-10)으로 연결됩니다. API에서 집계한 공원별 첫 등장 순번은 [별도 파일](docs/data/genrank.json)로 제공합니다.
 4. **코스와 예매**에서 두 기구의 탑승 조건을 확인합니다. 이곳의 목적지는 추천을 끝까지 읽은 결과입니다. 답변마다 조건이 맞는 첫 공원에 한 표를 주므로, 첫 공원에서는 조건이 맞지 않아도 뒤에 나온 곳이 표를 받을 수 있습니다.
 5. **표를 산 뒤 한 대가 쉰다면?**에서 다른 한 기구는 그대로 둔 대체 코스를 엽니다. 두 가지 중 한 대씩 빠지는 두 상황을 따로 계산합니다. 한꺼번에 두 대가 모두 쉬는 경우는 예측하지 않습니다. 실제 운행과 대기시간은 [오늘 운행](https://junnzr.github.io/ride-together/plan.html#now)에서 확인하세요.
-6. **공유**는 세 가지 공개 예시 중 고른 조건과 추천을 읽을 범위만 보냅니다. 내 가족의 기준은 [우리 아이 키로 보기](https://junnzr.github.io/ride-together/#my-pair)에서 따로 입력합니다. 반쪽 티켓을 저장했다면 다음에 이 기기에서 **저장한 내 표 보기**를 누를 수 있습니다.
+6. **공유**는 공개 예시의 비교 조건과 추천 범위, 운휴 가정만 보냅니다. 키와 나이를 직접 입력한 비교는 주소에 저장하지 않습니다. 반쪽 티켓을 저장했다면 다음에 이 기기에서 **저장한 내 표 보기**를 누를 수 있습니다.
 
 ## 공식 예매와 운행 확인
 
@@ -108,7 +125,7 @@
 
 ## 연결이 끊기면 어떻게 되나요?
 
-반쪽 티켓과 가족 플래너 모두 첫 HTML에 검증된 공원 자료와 API 집계를 함께 넣습니다. 두 JSON 요청이 늦거나 실패해도 첫 방문부터 비교와 일정 계산을 계속할 수 있습니다. 상단에 상태를 알리고 15초가 지나면 요청을 중단합니다. **다시 시도**로 연결이 복구돼도 입력한 키와 선택은 유지됩니다.
+1cm 비교, 반쪽 티켓과 가족 플래너 모두 첫 HTML에 검증된 공원 자료와 API 집계를 함께 넣습니다. 두 JSON 요청이 늦거나 실패해도 첫 방문부터 비교와 일정 계산을 계속할 수 있습니다. 상단에 상태를 알리고 15초가 지나면 요청을 중단합니다. 비교 화면에서 **다시 받기**를 누르거나 연결이 복구되면 새로 요청합니다. 비교 코드를 받지 못해도 기본 예시와 공식 링크는 남습니다.
 
 | 2.5초 이상 지연 | 빈 응답 | 요청 실패 |
 | --- | --- | --- |
@@ -119,8 +136,8 @@
 ## 로컬에서 실행하기
 
 1. Node.js 20 이상이 있는 환경에서 프로젝트 루트로 이동합니다. 실행과 기본 테스트에는 npm 패키지 설치가 필요 없습니다.
-2. 아래 명령을 실행한 뒤 [로컬 사이트](http://127.0.0.1:8000)를 엽니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
-3. 첫 화면에서 **예시 보기** 옆의 ‘롤러코스터 + 자동차’를 누르고, 답변을 **4번째까지** 펼쳐 보세요. **120cm가 되면 두 표는 어디서 만날까요?**에서 같은 답변으로 키만 바꿔 비교할 수 있습니다.
+2. 아래 명령을 실행한 뒤 [1cm 비교](http://127.0.0.1:8000/one-cm/)에서 키·그림을 바꾸고 운휴 대안까지 확인합니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
+3. [반쪽 티켓](http://127.0.0.1:8000/)에서 **예시 보기** 옆의 ‘롤러코스터 + 자동차’를 누르고, 답변을 **4번째까지** 펼쳐 보세요. **120cm가 되면 두 표는 어디서 만날까요?**에서 같은 답변으로 키만 바꿔 비교할 수 있습니다.
 4. **하루 코스 보기**에서 시간을 바꾸거나 우선 탈 기구를 별표로 지정합니다. **오늘 못 타요**와 **탔어요**로 남은 일정을 바꿉니다.
 5. 첫 화면의 **키로 찾기**에서 다섯 공원을 비교합니다. **오늘 운행**에서는 현재 운행과 지난 기록을 구분해 확인합니다.
 
@@ -140,7 +157,7 @@ npm start
 - `docs/data/genrank.json`의 대표 이름별 자료는 4개 측정 주의 등장 순서와 함께 2026년 12월 30일 공식 API 인증 호출로 확인했습니다. 배포 파일에는 원문과 키를 담지 않습니다.
 - `weeks[].patterns`는 [여덟 ID](docs/positions.mjs)의 첫 등장 위치가 같은 답변의 수입니다. 순서대로 에버랜드, 서울랜드, 레고랜드 코리아 리조트, 레고랜드 코리아, 레고랜드 (춘천), 레고랜드, 롯데월드 어드벤처, 경주월드이며 0은 미등장입니다. 다른 시설을 먼저 지우지 않고 API의 `rank`를 그대로 씁니다. 동일 공원의 여러 표기가 한 답변에 있으면 가장 이른 위치만 씁니다. 최신 주의 답변 수와 각 ID의 빈도가 별도의 주간 합계와 다르면 갱신을 중단합니다.
 - 일반 갱신은 최근 4주 범위의 기존 위치 집계를 이어갑니다. 서버에 키가 있고 최신 주의 합계를 받은 상태에서 `node scripts/measure.mjs`를 실행하면 `runs?language=ko&weeks=4`에서 완료된 주를 골라 같은 질문에 `week`를 지정해 다시 집계합니다. 이후 `npm run build`와 `npm test`로 확인합니다.
-- 새 자료는 유효성을 확인한 뒤 교체합니다. 인증 실패, 시간 초과, 호출 한도, 빈 응답, 형식 오류 또는 과거 주차가 반환되면 기존 파일을 유지합니다. 화면의 **자료 새로고침**은 배포된 파일만 다시 읽습니다.
+- 새 자료는 유효성을 확인한 뒤 교체합니다. 인증 실패, 시간 초과, 호출 한도, 빈 응답, 형식 오류 또는 과거 주차가 반환되면 기존 파일을 유지합니다. 비교 화면의 **배포 자료 다시 확인**은 배포된 파일만 다시 읽습니다.
 
 Mac에서 수동 갱신할 때 아래 명령을 실행하고 터미널에만 키를 입력합니다. 이미 서버 환경에 `GENRANK_API_KEY`가 설정돼 있으면 `npm run data:refresh`로도 갱신할 수 있습니다. 키를 커밋하거나 프런트엔드에서 호출하지 않습니다.
 
@@ -166,12 +183,13 @@ bash scripts/refresh-local.sh
 
 [1cm 비교 50초 시연](https://junnzr.github.io/ride-together/one-cm/demo/)에서 조건 변경, 답변 순서, 대체 일정과 공식 예매 동선을 확인할 수 있습니다. [반쪽 티켓 80초 시연](https://junnzr.github.io/ride-together/demo/)에서 그림 선택, 답변 검증, 키가 바뀌는 경우와 운행 기록을 확인할 수 있습니다. [반쪽 티켓 YouTube 시연](https://www.youtube.com/watch?v=aksuql5EZG8)에는 한국어 자막이 있습니다. [이전 공개 시연](https://www.youtube.com/watch?v=SI9btzGe2Zo)은 첫 화면 개편 전 녹화본으로 아이의 선택, GenRank 추천 순서와 대기시간 계산을 보여 줍니다.
 
+- [세 가지 키에서 같은 약속 찾기](docs/hold-one.mjs), [조합과 기준 검증](docs/window.mjs), [입장 후 계산](docs/remaining.mjs), [방문 기록](docs/pocket.mjs), [인쇄 서식](docs/fold-paper.mjs)은 같은 공원·기구 ID를 사용합니다. `node scripts/trace-window.mjs`로 15쌍의 공원과 표 수를 대조할 수 있습니다.
 - [1cm 비교](docs/centimetre.mjs)와 [조건별 집계](docs/crossing.mjs)는 동일한 순번 자료를 세 번 읽습니다. [대체 일정](docs/spares.mjs)은 한 번에 한 기구만 제외합니다. `node scripts/trace-cm.mjs --rows`로 각 주의 원래 순번과 가능한 첫 공원을 확인할 수 있습니다.
 - [반쪽 티켓](docs/counter.mjs)의 첫 화면을 HTML로 만듭니다. [두 사람이 고른 그림](docs/booth.mjs), [장소 결정](docs/halves.mjs), [답변별 구멍](docs/punches.mjs), [키 변화](docs/next-ticket.mjs), [원문 링크](docs/sources.mjs), [그림](docs/fair-art.mjs)과 [스타일](docs/booth.css)이 이 화면을 구성합니다.
 - `src/home.html`과 `scripts/build-pages.mjs`가 가족 플래너, 테마파크 카테고리, 키별 비교, 질문 설명, 공원 5곳과 시연 페이지의 HTML을 만듭니다. 공원 정보는 `scripts/seed-data.mjs`와 `scripts/parks-2026.mjs`에서 관리합니다.
 - `docs/app.mjs`, `backup.mjs`, `outings.mjs`, `on-site.mjs`, `load-release.mjs`, `choice.mjs`, `extra-park.mjs`, `wishes.mjs`, `film.mjs`, `answer.mjs`, `read.mjs`, `positions.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
 - `npm test`는 계산·데이터·키 비노출·메타데이터 테스트를 실행합니다. 오류 복구 테스트는 모의 응답을 사용합니다.
-- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/crossing.py`, `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
+- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/pocket.py`, `python3 tests/field.py`, `python3 tests/crossing.py`, `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
 
 `python3 tests/overnight.py`는 자정 이후 운행 신호를 탑승 추천에 쓰지 않는지, 일반 일정·과거 기록을 열 수 있는지, 오전에 새 정보로 추천을 재개하는지 확인합니다.
 

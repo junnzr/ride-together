@@ -2175,3 +2175,7 @@ nav .cm-jump{padding:7px 13px;border:1.5px solid var(--ink);border-radius:24px;b
  .spare-block h3{font-size:18px}
 }
 @media(max-width:360px){.spare-pass button,.spare-pass .box-office{font-size:13px;gap:2px;padding-inline:3px}}
+
+.day-file {text-align:center; margin:16px auto;color:var(--sub);font-size:14px;}
+.day-file button {color:var(--ink);background:var(--gold);padding:12px 20px;border:var(--edge);border-radius:20px;margin-bottom:7px;font-size:16px;}
+.day-file .day-response {margin-top:8px;font-weight:750}

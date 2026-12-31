@@ -1,9 +1,12 @@
+import { oneCentimetre, holdMarkup } from './hold-one.mjs';
+import { familyForm, windowStory, windowEvidence, patternsAt } from './window.mjs';
+import { dayMarkup } from './day-pass.mjs';
 import { planSpares, spareMarkup } from './spares.mjs';
 import { crossing, byWeek, countAt, limits } from './crossing.mjs';
 import { brandOf, parkLabel, wishFor } from './halves.mjs';
 import { esc, brand, icon, stamp, measurementRange } from './ui.mjs';
 import { metric, attribution, sourceLink, sourceLine, verifiedBrands } from './sources.mjs';
-import { picture, rider } from './fair-art.mjs';
+import { rider } from './fair-art.mjs';
 import { boxOffice } from './booking.mjs';
 import { rule } from './compare.mjs';
 import { entities } from './positions.mjs';
@@ -33,8 +36,8 @@ export function selectors(x, active = 1) {
  ${pairs
    .map(
      (p, i) => `<div class="cm-case">
- <button type="button" data-scenario="${i}" aria-pressed="${i === active}" aria-controls="cm-display">
-  <span>${i === 2 ? '120cm' : label[i]}</span><small>${i === 2 ? '범퍼카를 빼면?' : i === 1 ? '1cm 더 크면' : '기준 키'}</small>
+ <button type="button" data-scenario="${i}" aria-pressed="${i === active}" aria-controls="cm-day cm-display">
+  <span>${i === 2 ? '120cm' : label[i]}</span><small>${i === 2 ? '범퍼카 운휴 시' : i === 1 ? '1cm 더 크면' : '기준 키'}</small>
  </button>
  <div class="under-case">${metric(rank, countAt(p.votes, 1) + '/' + p.votes.total + '개')}</div></div>`,
    )
@@ -162,10 +165,33 @@ export function trail(x, index) {
  <ol>${pairs.map(step).join('')}</ol>
  <p class="cm-small">위에는 비교 대상만 원래 순번대로, 아래에는 두 기구를 다 탈 수 있는 첫 공원을 표시했어요. <a href="#cm-display">비교로 돌아가기 ↑</a></p>`;
 }
+export function rescue(x, active) {
+  if (active === 2) return '';
+  const pair = x.pairs[active],
+    parks = pair.entries.map((p) => p.park);
+  return holdMarkup(
+    oneCentimetre(x.rank, pair.state.children[0], (f) => patternsAt(parks, x.rank, f)),
+    pair.choices,
+  );
+}
 export function experimentMain(x, active = 1, depth = 1, row = x.initial) {
   const { rank } = x;
-  return `<div class="cm-picks">${selectors(x, active)}
- <p class="cm-meta">첫 공원에서 둘 다 탈 수 있는 답변 수 · ${sourceLink(rank.source, 'GenRank 질문 원문', 'question')} <time>${esc(measurementRange(rank))} 측정 주</time></p></div>
+  const plan = planSpares(x.pairs[active], rank);
+  return `<div class="day-board"><div class="cm-picks">
+ <div class="day-scale" aria-hidden="true">${rider(0)}<span>1cm</span>${rider(1)}</div>
+ <h2 class="day-case-title">롤러코스터 + 자동차</h2>
+ ${selectors(x, active)}
+ <p class="cm-meta"><span id="cm-context">첫 추천에서 두 기구를 다 탈 수 있는 답변 수</span> ${sourceLink(rank.source, 'GenRank 원문', 'question')} <time>${esc(measurementRange(rank))} 측정 주</time></p>
+ <p class="day-choice-note">한 대가 쉬어도 두 가지를 다 타고 싶다면<br><b>운휴 대안까지</b>를 눌러 보세요.</p></div>
+ <section id="cm-day" aria-label="예매와 입장 후 대안">${dayMarkup(plan, x.pairs[active].choices)}</section></div>
+ <div id="cm-hold">${rescue(x, active)}</div>
+ ${windowStory(
+   windowEvidence(
+     x.pairs[active].entries.map((e) => e.park),
+     rank,
+   ),
+ )}
+ <h2 class="why-base">두 기구만 고른 경우 · AI 추천 순서 보기</h2>
  <p id="cm-condition" role="status">${condition(active, x)}</p>
  <div class="cm-paper" id="cm-display">
   <section class="cm-left"><h2>몇 번째 공원까지 볼까요?</h2>
@@ -174,7 +200,7 @@ export function experimentMain(x, active = 1, depth = 1, row = x.initial) {
   <section id="cm-place">${destination(x, active)}</section>
  </div>
  <div class="cm-more"><section id="cm-trace">${trail(x, row)}</section>${movement(x)}</div>
- <div id="cm-spares">${spareMarkup(planSpares(x.pairs[active], rank))}</div>
+ <div id="cm-spares">${spareMarkup(plan)}</div>
  <section class="cm-audit"><h2>이 숫자는 어디서 왔나요?</h2>
   <p>GenRank.com 공식 API의 한국어 전국 측정에서 ‘${sourceLink(rank.source, rank.question, 'question')}’에 대한 성공 답변을 가져왔어요. 각 답변을 처음부터 읽고 국내 다섯 공원 중 아이가 두 기구를 다 탈 수 있는 첫 공원에 한 표를 줘요. 순위가 같으면 한 표를 나누고 후보가 없으면 표를 주지 않아요.</p>
   <p>동그라미는 선택한 순번까지의 결과예요. 목적지는 답변을 끝까지 보고 가장 많은 표를 받은 곳으로 정해요. 표가 같으면 예상 탑승 수, 공원 ID순으로 골라요. 예상 일정은 오전 10시부터 오후 5시 30분까지 기구당 35분에 이동과 휴식을 더했어요. 이 예시에는 당일 대기시간을 넣지 않았어요.</p>
@@ -214,18 +240,41 @@ function noteFor(active, x) {
     ?.pick.items.find((i) => i.ride.min === 120);
   return `120cm부터 가능 · ${visit(x.ride.source || x.park.source, '에버랜드 범퍼카')}${i ? ' · ' + visit(i.ride.source, '롯데월드 ' + i.title) : ''}`;
 }
-export function centimetre(parks, rank) {
+export function centimetre(parks, rank, liveEndpoint = '../api/live') {
   const x = crossing(parks, rank);
-  return `<header class="mast"><a href="../" class="word"><img src="../assets/logo.svg" width="46" height="40" alt="">같이타</a><nav aria-label="주요 메뉴"><a href="../">두 그림 고르기</a><a href="demo/">시연 보기</a><button type="button" id="cm-share">${icon('share')} 공유</button></nav></header>
- <main id="cm-main"><div class="cm-intro">
-  <div class="cm-pair">${picture(wishFor('coaster'))} 롤러코스터 <b>+</b> ${picture(wishFor('car'))} 자동차</div>
-  <h1>AI가 고른 첫 공원에서 <em>둘 다 탈 수 있을까?</em></h1>
-  <p>표 사기 전, 아이가 고른 두 기구를 한곳에서 찾아요.</p>
-  <div class="cm-family"><span>만 5세 · 보호자 1명 · <a href="#cm-choices">후보 ${wishFor('coaster').ids.length + wishFor('car').ids.length}개</a></span><a href="../#my-pair">우리 아이 키로 보기 ${icon('arrow')}</a><a id="cm-mine" hidden href="../#my-saved"></a></div>
+  return `<header class="mast"><a href="../" class="word"><img src="../assets/logo.svg" width="46" height="40" alt="">같이타</a><nav aria-label="주요 메뉴"><a href="../" class="paired-link">두 그림 고르기</a><a href="demo/">시연 보기</a><button type="button" id="cm-share">${icon('share')} 공유</button></nav></header>
+ <main id="cm-main" data-live-endpoint="${esc(liveEndpoint)}"><div class="cm-intro">
+
+  <h1>아이와 고른 두 기구, <em>하나가 쉬면 어떡하지?</em></h1>
+  <p>예매 전엔 두 기구를 탈 공원을, <span>입장 후엔 대신 탈 기구를 찾아요.</span></p>
+  <div class="cm-family">
+   <span id="cm-profile">만 5세 · 보호자 한 명 · <a href="#cm-choices">후보 ${wishFor('coaster').ids.length + wishFor('car').ids.length}개</a></span>
+   <button type="button" data-edit-family>${icon('ruler')} 키·그림 바꾸기</button>
+   <a id="cm-mine" hidden href="../#my-saved"></a>
+  </div>
+  <button id="field-return" type="button" hidden></button>
  </div><div id="cm-notice" role="status" hidden></div>
- <div id="cm-net" role="status" hidden><span></span> <button type="button">다시 받기</button></div>
+ <details id="cm-status">
+ <summary>자료 확인 · <span id="cm-data-state">저장된 주간 자료</span></summary>
+ <div><p id="cm-snapshot">${attribution(rank)}</p>
+ <p id="cm-last">이 페이지에 저장한 공원과 주간 답변을 읽었어요.</p>
+ <dl class="recovery"><dt>응답 지연</dt><dd>2.5초가 지나면 저장된 자료로 계산 중임을 알려요.</dd>
+ <dt>빈 결과</dt><dd>공원이나 답변 목록이 비면 지금 보는 표를 유지해요.</dd>
+ <dt>서버 오류</dt><dd>오류 코드가 있으면 표시해요. ‘다시 받기’로 같은 조건에서 다시 확인하세요.</dd></dl>
+ <p>GenRank의 새 측정 주는 검증을 마친 뒤 배포해요. <a href="../plan.html#now">오늘 운행</a>은 별도 자료예요.</p>
+ <button type="button" id="cm-check">배포 자료 다시 확인</button></div>
+ </details>
+ <noscript><p class="cm-access">지금 보이는 건 만 5세, 120cm 예시예요. 조건을 바꾸려면 자바스크립트를 켜세요. <a href="fold-20261227.pdf">접는 일정 예시 PDF</a></p></noscript>
+ <div id="cm-js-state" role="status" hidden><span></span> <button type="button">새로고침</button></div>
+ <div id="cm-net" role="status" aria-atomic="true" hidden><span></span> <button type="button">다시 받기</button></div>
+ <div class="case-switch" role="group" aria-label="다른 상황으로 비교하기">
+  <button type="button" id="cm-start" aria-pressed="true">롤러코스터 + 자동차</button>
+  <button type="button" id="cm-magic" aria-pressed="false">${icon('spark')} 딱 120cm에서만?</button>
+ </div>
+ <section id="cm-custom" aria-label="아이에게 맞춘 비교" hidden></section>
  <div id="cm-scene">${x ? experimentMain(x) : '추천 순서를 확인할 수 없어요. <a href="../">키와 그림으로 찾기</a>'}</div>
- <noscript>위 표는 120cm 기준이에요. 조건을 바꾸려면 자바스크립트를 켜세요.</noscript>
- <footer class="cm-footer"><a class="course-action" href="../">아이와 그림 고르기 ${icon('arrow')}</a><a href="demo/">1cm 비교 시연 보기</a></footer>
+
+ ${familyForm()}<dialog id="field-dialog" aria-labelledby="field-heading"></dialog>
+ <footer class="cm-footer"><a class="course-action" href="../#my-pair">우리 아이 키로 보기 ${icon('arrow')}</a><a href="demo/">1cm 비교 시연 보기</a></footer>
  </main>`;
 }
