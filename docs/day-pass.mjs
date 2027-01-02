@@ -4,7 +4,7 @@ import { exampleHash, readExample, countAt, byWeek } from './crossing.mjs';
 // in the selected park and keep the other promised attraction by its exact id.
 import { brandOf, parkLabel, wishFor } from './halves.mjs';
 import { picture } from './fair-art.mjs';
-import { attribution, metric, sourceLink } from './sources.mjs';
+import { attribution, metric, sourceLink, resultSources } from './sources.mjs';
 import { brand, esc, icon, measurementRange } from './ui.mjs';
 import { rule } from './compare.mjs';
 import { boxOffice } from './booking.mjs';
@@ -141,7 +141,7 @@ export function whyThisPark(result) {
  </details>`;
 }
 
-export function dayMarkup(result, choices, protect = false, off = -1) {
+export function dayMarkup(result, choices, protect = false, off = -1, fullSources = false) {
   if (!result) return '';
   const plan = dayPlan(result, protect, off);
   const controls = `<div class="day-mode" role="group" aria-label="예매할 공원을 고르는 기준">
@@ -153,7 +153,7 @@ export function dayMarkup(result, choices, protect = false, off = -1) {
     return `${controls}<div class="day-none" role="status">
     <h2>두 기구를 각각 바꿔 탈 곳을 못 찾았어요.</h2>
     <p>비교한 기구 중에는 두 대안이 모두 있는 공원이 없어요. ‘두 기구만’을 누르면 원래 일정을 볼 수 있어요.</p>
-    ${attribution(rank)}<button class="set-pair" type="button" data-edit-family>다른 그림 고르기 ${icon('arrow')}</button></div>`;
+    ${fullSources ? resultSources(rank) : attribution(rank)}<button class="set-pair" type="button" data-edit-family>다른 그림 고르기 ${icon('arrow')}</button></div>`;
   const { option, votes } = plan;
   const count =
     votes.selected.votes > 0
@@ -162,7 +162,8 @@ export function dayMarkup(result, choices, protect = false, off = -1) {
   return `${controls}
     <div class="day-card">
      <div class="day-venue"><h2>${venue(option.pick)}</h2>
-      <div class="day-score"><span>${count}</span><br><span>${sourceLink(rank.source, 'GenRank', 'question')} · ${esc(measurementRange(rank))} 주</span></div></div>
+      <div class="day-score"><span>${count}</span>${fullSources ? '' : `<br><span>${sourceLink(rank.source, 'GenRank', 'question')} · ${esc(measurementRange(rank))} 주</span>`}</div></div>
+     ${fullSources ? resultSources(rank) : ''}
      <div class="day-halves">${halves(plan, choices)}</div>
      <p class="day-advice" role="status" aria-live="polite" aria-atomic="true"><span class="reader">${esc(parkLabel(option.pick))}. </span>${advice(plan)}</p>
      ${!plan.current && result.chosen ? `<button class="jump-protect" type="button" data-see-backup>대안 있는 공원 찾기 ${icon('arrow')}</button>` : ''}

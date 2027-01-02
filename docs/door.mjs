@@ -1,6 +1,7 @@
+import { firstProof } from './first-park.mjs';
 import { board, jumpLinks } from './vote-board.mjs';
 import { esc, brand, icon, measurementRange } from './ui.mjs';
-import { attribution, metric, sourceLine, sourceLink, verifiedBrands } from './sources.mjs';
+import { resultSources, metric, sourceLine, sourceLink, verifiedBrands } from './sources.mjs';
 import { wishFor, parkLabel } from './halves.mjs';
 import { picture } from './fair-art.mjs';
 import { dayMarkup } from './day-pass.mjs';
@@ -73,7 +74,7 @@ export function legend(row, rank) {
   const action =
     count > 30 ? '답변 묶음 열기' : many ? '한 칸은 같은 순서의 답변 묶음이에요' : '한 칸씩 답변 보기';
   return `<p><button type="button" data-explore>${row.pick ? '<span class="gold-dot"></span>노란 칸은 이 공원에 투표 · ' : ''}${action}${icon('info')}</button></p>
-  ${weekLine(rank)}`;
+  ${resultSources(rank, measurementRange(rank), 'ride-credit rim-credit')}`;
 }
 export function reasonDialog(row, index, parks, rank, trip) {
   const raw = row.pair.votes.rows[index];
@@ -101,8 +102,8 @@ export function reasonDialog(row, index, parks, rank, trip) {
   <h3>만 ${row.family.age}세 · ${row.family.height}cm · ${listed(row.choices)}</h3>
   <dl class="chosen-steps"><div><dt>두 기구만</dt><dd>${summary(row.pair.votes.rows[index])}</dd></div><div><dt>운휴 대안까지</dt><dd>${summary(used)}</dd></div></dl>
   ${linked ? `<h3>같은 답변에서 키만 바꾸면</h3><ol class="origin-places">${trip.marks.map((m) => `<li>${m.family.height}cm <span>${summary(m.result.votes.rows[index])}</span></li>`).join('')}</ol>${explain}` : ''}
-  ${attribution(rank, raw.week)}
-  <p class="fine-print">같은 순번에 여러 곳이 맞으면 한 표를 나눠요. 답변 본문과 모델명은 저장하지 않아요. 칸 순서는 집계 순서예요.</p>
+  ${resultSources(rank, raw.week)}
+  <p class="fine-print">같은 순번에 여러 곳이 맞으면 한 표를 나눠요. 답변 본문과 모델명은 저장하지 않아요. 칸 순서는 집계 순서예요. 질문 원문에는 더 최근 측정 주가 보일 수 있어요.</p>
   <div class="answer-nav"><button type="button" data-browse="-1">이전 답변</button><button type="button" data-browse="1">다음 답변 ${icon('arrow')}</button></div></div>`;
 }
 
@@ -139,10 +140,10 @@ export function routePanel(row, mark, parks, rank, protect = true, off = -1) {
           }) => `<div><button type="button" data-pair="${alt.choices.join('-')}">${art(kept)} ${title(kept)} 유지 · ${title(alt.choices.find((c) => c !== kept))} 추가 ${icon('arrow')}</button>
   <p>${tally(alt, rank)}</p></div>`,
         )
-        .join('')}</div>${attribution(rank)}`
+        .join('')}</div>${resultSources(rank)}`
     : '';
   const plan = result
-    ? dayMarkup(result, mark.choices, protect, off).replace(
+    ? dayMarkup(result, mark.choices, protect, off, true).replace(
         'href="fold-20261227.pdf"',
         'href="../one-cm/fold-20261227.pdf"',
       )
@@ -219,6 +220,8 @@ export function front(parks, rank, relay) {
   </div>
   </section>
   <div class="r-shortcuts">${jumpLinks(trip)}</div>
+  <p class="r-tear"><a href="../tear/">${icon('ticket')} 예매 전에 표 한쪽씩 뜯어 보기 ${icon('arrow')}</a></p>
+  <div id="first-replay">${firstProof(row, rank)}</div>
   <div class="make-it"><div class="working-model" aria-hidden="true"><i></i><span></span></div>
   <div><h2>문틀에 붙이는 종이 매표소</h2><p>A4 한 장에 키 눈금과 접는 창을 담았어요. 창을 올리면 한 칸씩 새 표가 나와요.</p></div>
   <button type="button" data-make>내 조건으로 만들기 ${icon('arrow')}</button></div>

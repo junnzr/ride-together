@@ -1,6 +1,31 @@
 # 같이타 이용 가이드
 
-[문틀 매표소](https://junnzr.github.io/ride-together/ruler/) · [50초 사용법](https://junnzr.github.io/ride-together/ruler/demo/) · [A4 도안](https://junnzr.github.io/ride-together/ruler/booth-20261227.pdf) · [1cm 비교](https://junnzr.github.io/ride-together/one-cm/) · [반쪽 티켓](https://junnzr.github.io/ride-together/) · [가족 플래너](https://junnzr.github.io/ride-together/plan.html)
+[뜯어 보는 표](https://junnzr.github.io/ride-together/tear/) · [별표 접기](https://junnzr.github.io/ride-together/tear/#light) · [문틀 매표소](https://junnzr.github.io/ride-together/ruler/) · [50초 사용법](https://junnzr.github.io/ride-together/ruler/demo/) · [A4 도안](https://junnzr.github.io/ride-together/ruler/booth-20261227.pdf) · [1cm 비교](https://junnzr.github.io/ride-together/one-cm/) · [반쪽 티켓](https://junnzr.github.io/ride-together/) · [가족 플래너](https://junnzr.github.io/ride-together/plan.html)
+
+## 예매하기 전에 표 뜯어 보기
+
+[한쪽씩 뜯어 보기](https://junnzr.github.io/ride-together/tear/) · [두 장 겹치기](https://junnzr.github.io/ride-together/tear/#light) · [공원과 일정](https://junnzr.github.io/ride-together/tear/#itinerary) · [50초 시연과 자막](https://junnzr.github.io/ride-together/tear/demo/)
+
+1. **그림 한쪽을 누르거나 아래로 당겨 보세요.** 그 기구가 쉬는 상황을 가정합니다. 다른 한 대는 일정에 남겨 둡니다. 다시 붙이거나 반대쪽을 누르면 앞에서 뺀 기구는 돌아옵니다.
+2. 만 5세, 120cm 예시에서 자동차가 쉬면 첫 표의 [에버랜드](https://www.genrank.com/ko-kr/e/에버랜드)에는 같은 종류의 대안이 없습니다. 수록한 기구 안에서만 찾은 결과입니다. **둘 다 바꿔 탈 곳**을 눌러 [경주월드](https://www.genrank.com/ko-kr/e/경주월드)로 바꿔 보세요. 매직카 대신 범퍼카를 타고, 스와니의 클라우드 라이드도 그대로 탑니다.
+3. **우리 아이 키와 그림 바꾸기**에서 만 나이와 키, 원하는 그림 두 개를 고르세요. 보호자 한 명 기준입니다. 기구 이름을 누르면 해당 공원의 공식 안내가 열립니다. 예매하기 전에 탑승 조건과 운휴 공지를 다시 확인하세요.
+4. **일정과 공식 예매 보기**로 이어집니다. 입장 후에는 공원을 고정하고 이미 탄 기구에 도장을 찍어 남은 일정만 확인하세요. 미리 해 본 운휴 가정과 당일 운행 정보는 구분합니다.
+5. **다음에 비교할 키 저장**을 선택하면 같은 브라우저에서 지난 키를 비교할 수 있습니다. 저장은 선택 사항입니다. 입장 후 쓸 표와 따로 지울 수 있습니다. **예시 공유**와 종이의 QR은 누구에게나 같은 공개 예시를 엽니다. 아이의 조건은 주소에 넣지 않습니다.
+
+### 두 장을 포개면 왜 별이 사라지나요?
+
+표를 계산한 주는 각 결과 아래에 적혀 있습니다. [질문 원문](https://www.genrank.com/ko-kr/q/entertainment-best-general-10)은 새 에디션이 나올 때마다 바뀝니다. [예시의 답변 순서](examples/tear-origin-390.png)와 [한 주를 뺀 예시](examples/tear-omitted-390.png)는 12월 27일 시작 주까지의 기록입니다.
+
+출처: GenRank.com · [국내 테마파크 추천해 줘](https://www.genrank.com/ko-kr/q/entertainment-best-general-10) · [엔터테인먼트 시설](https://www.genrank.com/ko-kr/c/places-entertainment) · 2026-12-06·13·20·27 시작 주 · 한국어 전국
+
+- 양쪽의 같은 자리는 같은 AI 답변입니다. 첫 추천 공원에서 두 기구를 탈 수 있을 때 비행을 바꿀 수 있으면 왼쪽에, 자동차를 바꿀 수 있으면 오른쪽에 별을 냅니다. 어느 쪽을 빼도 한 공원에서 해결돼야 두 별이 겹칩니다.
+- **두 장 겹쳐 보기**를 누른 뒤 **두 기구만 → 대안까지 → 세 번째까지 → 끝까지**를 바꿔 보세요. 120cm 예시에서 각각 24개, 0개, 15개, 21개입니다. 불이 꺼진 칸도 열어 볼 수 있습니다. 공원명은 GenRank 브랜드로, 숫자는 질문 원문으로, 기구명은 해당 공원의 공식 안내로 연결됩니다.
+- **121cm**를 누르면 세 번째 안에서 대안까지 찾은 답변이 5개로 줄어듭니다. [같은 답변의 변화](https://junnzr.github.io/ride-together/tear/#t-cross)에서 **답변 보기**를 눌러 네 번째 이후로 밀린 경우와 마지막까지 없는 경우를 비교하세요. **한 주를 빼도 결과가 같을까요?**를 펼치면 그 주의 답변을 모두 제외하고 다시 계산합니다. **뺀 한 주만 보면?**에서 따로 뒀던 주의 답변과 횟수도 확인할 수 있습니다. 이후 측정에서도 같다는 뜻은 아닙니다.
+- 처음부터 원래 순번을 쓰며 수록하지 않은 공원이 앞에 있어도 뒤의 순번을 당기지 않습니다. 후보가 동점이면 한 표를 나눕니다. 첫 순번 동점 때문에 서로 다른 공원의 별이 잘못 겹칠 수 있거나 답변이 36개를 넘으면 종이 겹치기 대신 항목별 수를 안내합니다.
+
+### A4 한 장으로 직접 확인하기
+
+[접어 보는 예시 PDF](https://junnzr.github.io/ride-together/tear/stars-20261227.pdf)를 인쇄하거나 **인쇄해서 빛에 비춰 보기**로 지금 선택한 조건을 인쇄합니다. 그림이 바깥을 보도록 점선을 따라 접으세요. 양쪽 동그라미를 맞추고 밝은 창가에서 위쪽 기준 별만큼 환한 별을 세어 보세요. 인쇄물에서는 접었을 때 같은 칸끼리 만나도록 오른쪽을 좌우로 뒤집었습니다. 프린터의 배율과 용지 두께에 따라 보이는 정도가 달라집니다. 예시의 QR은 [공통 예시](https://junnzr.github.io/ride-together/tear/#light)로 돌아갑니다.
 
 ## 문틀에 붙이는 놀이공원 매표소
 
@@ -174,7 +199,7 @@
 ## 로컬에서 실행하기
 
 1. Node.js 20 이상이 있는 환경에서 프로젝트 루트로 이동합니다. 실행과 기본 테스트에는 npm 패키지 설치가 필요 없습니다.
-2. 아래 명령을 실행한 뒤 [문틀 매표소](http://127.0.0.1:8000/ruler/)에서 키·그림을 바꾸고 운휴 대안까지 확인합니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
+2. 아래 명령을 실행한 뒤 [뜯어 보는 표](http://127.0.0.1:8000/tear/)나 [문틀 매표소](http://127.0.0.1:8000/ruler/)에서 키·그림을 바꾸고 운휴 대안까지 확인합니다. 로그인과 개인 키 없이 저장된 API 집계를 쓸 수 있습니다.
 3. [반쪽 티켓](http://127.0.0.1:8000/)에서 **예시 보기** 옆의 ‘롤러코스터 + 자동차’를 누르고, 답변을 **4번째까지** 펼쳐 보세요. **120cm가 되면 두 표는 어디서 만날까요?**에서 같은 답변으로 키만 바꿔 비교할 수 있습니다.
 4. **하루 코스 보기**에서 시간을 바꾸거나 우선 탈 기구를 별표로 지정합니다. **오늘 못 타요**와 **탔어요**로 남은 일정을 바꿉니다.
 5. 첫 화면의 **키로 찾기**에서 다섯 공원을 비교합니다. **오늘 운행**에서는 현재 운행과 지난 기록을 구분해 확인합니다.
@@ -219,6 +244,11 @@ bash scripts/refresh-local.sh
 
 ## 구조와 검증
 
+[뜯어 보는 표 50초 시연](https://junnzr.github.io/ride-together/tear/demo/)은 2026년 12월 27일 시작 주까지의 자료를 사용했습니다. 예매 전에는 한 기구씩 쉬는 경우를 가정합니다. 인쇄 장면은 같은 도안을 화면에서 접어 보여 줍니다.
+
+- [첫 추천 공원](docs/first-park.mjs), [두 쪽의 대안](docs/pinholes.mjs), [표·별·도안](docs/tear.mjs), [터치·키보드·복구](docs/tear-booth.mjs)가 같은 공원과 답변을 사용합니다. 문틀의 키 저장과 복구는 [공통 모듈](docs/remember-mark.mjs)에서 처리합니다.
+- `node scripts/trace-tear.mjs --rows`로 119~121cm의 답변별 원래 순서와 한 주를 뺀 결과까지 대조할 수 있습니다. [집계 검증](tests/tear.test.mjs)은 15쌍과 181개 정수 키를 조합해 다시 셉니다. [화면 검증](tests/tear.py)은 두 브라우저에서 양쪽을 뜯고 포갠 뒤 공식 예매 링크와 저장 및 복구 동작을 확인합니다.
+
 [문틀 매표소 50초 시연](https://junnzr.github.io/ride-together/ruler/demo/)은 2026년 12월 27일 시작 주까지의 자료를 사용했습니다. 입장 후 운휴와 남은 시간은 예시입니다. 영상 끝의 종이 창은 같은 SVG 도안의 창을 오려 움직이는 과정을 그린 것입니다.
 
 - [키별 추천](docs/ruler.mjs)과 [원래 순번 비교](docs/vote-board.mjs)를 `node scripts/trace-ruler.mjs`로 검산합니다. 첫 등장 순번을 유지하며 가능한 공원, 동점과 미배정을 답변별로 대조합니다.
@@ -233,7 +263,7 @@ bash scripts/refresh-local.sh
 - `src/home.html`과 `scripts/build-pages.mjs`가 가족 플래너, 테마파크 카테고리, 키별 비교, 질문 설명, 공원 5곳과 시연 페이지의 HTML을 만듭니다. 공원 정보는 `scripts/seed-data.mjs`와 `scripts/parks-2026.mjs`에서 관리합니다.
 - `docs/app.mjs`, `backup.mjs`, `outings.mjs`, `on-site.mjs`, `load-release.mjs`, `choice.mjs`, `extra-park.mjs`, `wishes.mjs`, `film.mjs`, `answer.mjs`, `read.mjs`, `positions.mjs`, `compare.mjs`, `turn.mjs`, `story.mjs`, `lab.mjs`, `visits.mjs`, `planner.mjs`, `ticket.mjs`, `ui.mjs`, `style.css`는 브라우저에서 직접 사용하는 소스입니다. 빌드는 이를 덮어쓰지 않습니다.
 - `npm test`는 계산·데이터·키 비노출·메타데이터 테스트를 실행합니다. 오류 복구 테스트는 모의 응답을 사용합니다.
-- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/ruler.py`, `python3 tests/pocket.py`, `python3 tests/field.py`, `python3 tests/crossing.py`, `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
+- 추가 화면 검증은 Python Playwright와 Chromium, WebKit 설치 후 `npm start`를 켠 상태에서 `python3 tests/tear.py`, `python3 tests/ruler.py`, `python3 tests/pocket.py`, `python3 tests/field.py`, `python3 tests/crossing.py`, `python3 tests/halves.py`, `python3 tests/browser.py`, `python3 tests/return.py`, `python3 tests/choice.py`, `python3 tests/extra.py`, `python3 tests/backup.py`, `python3 tests/outings.py`, `python3 tests/height.py`, `python3 tests/overnight.py`를 실행합니다. 운휴 대비와 세 방문 단계는 Chromium 320·390·768·820·1360px과 WebKit 320·390px을 검사합니다. 반쪽 티켓 첫 화면은 Chromium 320·360·390·768·1360px과 WebKit 320·390px에서도 검사합니다.
 
 `python3 tests/overnight.py`는 자정 이후 운행 신호를 탑승 추천에 쓰지 않는지, 일반 일정·과거 기록을 열 수 있는지, 오전에 새 정보로 추천을 재개하는지 확인합니다.
 
@@ -252,6 +282,6 @@ bash scripts/refresh-local.sh
 
 ## 제작 및 출처
 
-- 프로젝트 기획 및 검토는 제작자가 진행했습니다. Dot과 OpenAI Codex를 코드 작성, 데이터 구조화, 화면 설계, 테스트, 문안과 시연 영상 작업에 사용했습니다. 주 일러스트는 OpenAI 이미지 생성 도구로 만들었습니다. 관람차, 토끼, 기구와 공원 도장은 SVG로 직접 구성했습니다. 도안의 고정 QR은 OpenCV로 만들었습니다. 서비스 내 시연은 Playwright로 실제 화면을 조작하고 FFmpeg로 무음 영상을 만들었습니다.
+- 프로젝트 기획 및 검토는 제작자가 진행했습니다. Dot과 OpenAI Codex를 코드 작성, 데이터 구조화, 화면 설계, 테스트, 문안과 시연 영상 작업에 사용했습니다. 주 일러스트는 OpenAI 이미지 생성 도구로 만들었습니다. 토끼와 곰이 탄 표, 별표, 관람차, 기구와 공원 도장은 SVG로 직접 구성했습니다. 도안의 고정 QR은 OpenCV로 만들었습니다. 서비스 내 시연은 Playwright로 실제 화면을 조작하고 FFmpeg로 무음 영상을 만들었습니다.
 - [Jua](https://github.com/google/fonts/tree/main/ofl/jua)와 [Pretendard](https://github.com/orioncactus/pretendard)를 필요한 글자만 포함하도록 가공해 자체 제공합니다. Pretendard에서 만든 웹폰트는 GachiPark로 이름을 변경했습니다. 각각 [Jua 라이선스](docs/assets/Jua-LICENSE.txt), [Pretendard 라이선스](docs/assets/Pretendard-LICENSE.txt)가 적용됩니다.
 - [공식 공모 요강](https://www.genrank.com/ko-kr/contest)에서 최신 규정을 확인할 수 있습니다.

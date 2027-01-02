@@ -2,7 +2,7 @@
 // There is no camera, estimated child height or sensor access. A 5 cm check
 // can set the tick spacing for the current viewport, never the admission rule.
 import { brand, esc, icon } from './ui.mjs';
-import { metric, attribution } from './sources.mjs';
+import { metric, resultSources } from './sources.mjs';
 import { wishFor, brandOf, parkLabel } from './halves.mjs';
 import { countLabel, nameLink, rabbit } from './ferris.mjs';
 
@@ -119,7 +119,7 @@ export function installJamb(dialog, select) {
       <div class="wall-stub" aria-live="polite" aria-atomic="true">${stub(basis, at(selected), rank)}</div>
     </div></div>
     <p class="wall-family">만 ${basis.family.age}세 · ${basis.choices.map((c) => esc(wishFor(c).title)).join(' + ')} · 보호자 한 명</p>
-    ${attribution(rank)}
+    ${resultSources(rank, undefined, 'inline-source')}
     <button type="button" id="wall-use">${selected}cm로 일정 보기 ${icon('arrow')}</button>
     ${promptLine}${doorGuide}`;
     dialog.scrollTop = 0;

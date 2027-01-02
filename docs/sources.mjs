@@ -22,7 +22,27 @@ export function metric(rank, label, week = measurementRange(rank)) {
 }
 
 export function attribution(rank, week = measurementRange(rank)) {
-  return `<span class="inline-source" data-edition="${esc(week)}">${sourceLink(rank.source, 'GenRank.com 질문 원문', 'question')} <time>${esc(week)} 측정 주</time></span>`;
+  return `<span class="inline-source" data-edition="${esc(week)}">${sourceLink(rank.source, '출처: GenRank.com · 질문', 'question')} ${sourceLink(categoryURL, '카테고리', 'category')} <time>${esc(week)} 측정 주</time></span>`;
+}
+
+// Put the two source destinations next to the result. The park name is
+// already a direct entity link. Never use a location or family in a source URL.
+export function resultSources(rank, week = measurementRange(rank), style = 'ride-credit') {
+  const short = style === 'ride-credit rim-credit';
+  const question = sourceLink(
+    rank.source,
+    short ? '출처: GenRank.com' : '출처: GenRank.com · 질문',
+    'question',
+    ` title="${esc(rank.question)}" aria-label="GenRank.com 질문 원문 · ${esc(rank.question)} · 새 창"`,
+  );
+  const category = sourceLink(
+    categoryURL,
+    short ? '분류' : '카테고리',
+    'category',
+    ' title="엔터테인먼트 시설" aria-label="GenRank.com 카테고리 · 엔터테인먼트 시설 · 새 창"',
+  );
+  return `<span class="${style} result-sources" data-edition="${esc(week)}">
+    <span>${question} ${category}</span><time>${esc(week)} 측정 주</time></span>`;
 }
 
 const short = {

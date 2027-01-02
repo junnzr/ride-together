@@ -1,6 +1,6 @@
 import { readMark } from './ruler.mjs';
 import { nameLink, countLabel, weekLine } from './ferris.mjs';
-import { metric, attribution } from './sources.mjs';
+import { metric, resultSources } from './sources.mjs';
 import { measurementRange } from './ui.mjs';
 
 // Keep a single, opt-in result. Only the last vote, date range and reviewed
@@ -59,7 +59,7 @@ export function compareReceipt(saved, now, rank) {
       : '두 대안 없음';
   return `<div class="edition-compare">
     <h3>${saved.height}cm 그대로, 새 주를 포함하면</h3>
-    <p>저장할 때 · ${score(old, then.votes, then.total, past)}</p>${attribution(rank, past)}
+    <p>저장할 때 · ${score(old, then.votes, then.total, past)}</p>${resultSources(rank, past)}
     <p>지금 · ${score(now.pick, now.count, now.total, measurementRange(rank))}</p>${weekLine(rank)}
     <small>나이와 두 그림은 같아요. 측정 기간과 공원 기준은 달라질 수 있어요.</small>
   </div>`;

@@ -1,17 +1,15 @@
+import { firstParkTest, firstProof, proofStep } from './first-park.mjs';
 import { squares, jumpLinks } from './vote-board.mjs';
-import { receipt, readReceipt, compareReceipt } from './last-mark.mjs';
+import { rememberMark } from './remember-mark.mjs';
 import { installJamb } from './jamb.mjs';
 import {
   startingMark,
-  markKey,
   readMark,
   roundTrip,
   ruler,
-  difference,
   demoPair,
-  samePair,
 } from './ruler.mjs';
-import { centre, carButtons, nameLink, weekLine } from './ferris.mjs';
+import { centre, carButtons } from './ferris.mjs';
 import {
   profile,
   rulerLabels,
@@ -27,7 +25,6 @@ import { transferCourse } from './booking.mjs';
 import { dayPlan, saveDay } from './day-pass.mjs';
 import { installPocket } from './pocket.mjs';
 import { refreshRelease } from './load-release.mjs';
-import { wishFor } from './halves.mjs';
 import { esc, icon } from './ui.mjs';
 
 const q = (s) => document.querySelector(s);
@@ -38,7 +35,6 @@ let mark = startingMark,
   trip = roundTrip(parks, rank);
 let off = -1,
   protect = true,
-  saved = null,
   pendingUpdate = null;
 const main = q('#cm-main'),
   notice = q('#r-notice'),
@@ -66,8 +62,14 @@ function inform(text = '', bring = false) {
 function backToBooth() {
   q('#ticket-office').scrollIntoView({ block: 'start', behavior: 'instant' });
 }
+let routeRow = row;
 function itinerary(focus, show = false) {
   const open = route.querySelector('.day-why')?.open;
+  // The comparison only changes when the family or data changes.
+  if (routeRow !== row) {
+    q('#first-replay').innerHTML = firstProof(row, rank);
+    routeRow = row;
+  }
   route.innerHTML = routePanel(row, mark, parks, rank, protect, off);
   if (open && route.querySelector('.day-why')) route.querySelector('.day-why').open = true;
   if (focus) route.querySelector(focus)?.focus({ preventScroll: true });
@@ -189,81 +191,8 @@ function endDrag(e) {
 }
 for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(name, endDrag);
 
-function readSaved() {
-  try {
-    saved = readReceipt(localStorage.getItem(markKey), parks);
-  } catch {
-    saved = null;
-  }
-  updateSaved();
-}
-const wishes = (m) => m.choices.map((c) => wishFor(c).title).join(' + ');
-function updateSaved() {
-  const el = q('#r-saved'),
-    compare = q('#r-change');
-  const qr = location.hash === '#paper';
-  el.hidden = !saved && !qr;
-  el.innerHTML = saved
-    ? `<button type="button" data-restore>${icon('flag')} ${saved.height}cm · ${saved.result?.week < rank.week ? '새 측정 주와 비교' : '지난 눈금 열기'}</button><button data-forget type="button">지우기</button>`
-    : qr
-      ? '종이에서 찾은 키를 골라 보세요. <button type="button" data-edit-family>키와 그림 입력</button>'
-      : '';
-  compare.replaceChildren();
-  if (!saved || saved.age !== mark.age || !samePair(saved.choices, mark.choices)) return;
-  const then = tape.at(saved.height);
-  const delta = difference(then, row);
-  if (!delta) return;
-  const park = (p) => (p ? nameLink(p) : '대안 없음');
-  const before = `${saved.height}cm ${park(delta.before)}`;
-  compare.innerHTML =
-    compareReceipt(saved, then, rank) +
-    (delta.shift
-      ? `<p>키만 바꾸면 · ${before} → ${mark.height}cm ${park(delta.after)}</p>
-    ${weekLine(rank)}`
-      : '');
-}
-function confirmMark(removing = false) {
-  const before = JSON.stringify(saved);
-  prompt.innerHTML = `<div class="fold-head"><h2 id="save-title">${removing ? '저장한 눈금 지우기' : '다음에 잴 키와 비교하기'}</h2><button type="button" data-close>닫기</button></div>
-  <div class="dialog-paper"><p><strong>${removing ? saved.height : mark.height}cm · 만 ${removing ? saved.age : mark.age}세 · ${esc(wishes(removing ? saved : mark))}</strong></p>
-   <p>${
-     removing
-       ? '이 기기의 눈금만 지워요. 입장 후 사용하는 표는 그대로 남아요.'
-       : '키, 만 나이, 그림 두 개와 이번 추천 결과를 이 브라우저에만 저장해요. 나중에 QR로 다시 열면 새로 잰 키나 새 측정 주의 결과와 비교할 수 있어요.'
-   }</p>
-   ${saved && !removing ? `<p>저장했던 ${saved.height}cm 눈금 한 개를 바꿔요.</p>` : ''}
-   <button type="button" class="r-confirm" id="confirm-mark">${removing ? '이 눈금 지우기' : saved ? '새 눈금으로 바꾸기' : '이 기기에 눈금 저장'}</button>
-   <p role="status" id="r-save-status"></p></div>`;
-  q('#confirm-mark').onclick = () => {
-    try {
-      const current = readReceipt(localStorage.getItem(markKey), parks);
-      if (JSON.stringify(current) !== before) {
-        readSaved();
-        q('#r-save-status').textContent = '다른 창에서 눈금이 바뀌었어요. 닫고 다시 확인하세요.';
-        return;
-      }
-      const raw = removing ? null : JSON.stringify(receipt(row, rank));
-      if (removing) localStorage.removeItem(markKey);
-      else localStorage.setItem(markKey, raw);
-      if (localStorage.getItem(markKey) !== raw) throw Error('blocked');
-      readSaved();
-      prompt.close();
-      inform(
-        removing ? '저장한 눈금을 지웠어요.' : '저장했어요. 다음에 ‘지난 눈금 열기’를 눌러 비교하세요.',
-        true,
-      );
-    } catch {
-      q('#r-save-status').textContent =
-        '이 브라우저에 저장할 수 없어요. 종이 매표소를 인쇄하거나 파일로 보관하세요.';
-    }
-  };
-  prompt.showModal();
-}
-q('#r-keep').onclick = () => confirmMark(false);
-window.addEventListener('storage', (e) => {
-  if (!e.key || e.key === markKey) readSaved();
-});
-window.addEventListener('pageshow', readSaved);
+const memory = rememberMark(() => ({ rank, tape, mark, row, parks }), inform);
+const { updateSaved, confirmMark } = memory;
 
 let selection = null;
 function showRow(source, index, move = false) {
@@ -312,6 +241,7 @@ async function makeSheet() {
   }
 }
 main.addEventListener('click', (e) => {
+  if (e.composedPath().includes(q('#field-dialog')) || e.composedPath().includes(q('#cm-editor'))) return;
   const b = e.target.closest('button');
   if (!b) {
     if (e.target.closest('.go-trip')) {
@@ -331,6 +261,7 @@ main.addEventListener('click', (e) => {
   const d = b.dataset;
   if ('close' in d) return b.closest('dialog').close();
   if ('editFamily' in d) return edit();
+  const saved = memory.get();
   if ('restore' in d && saved) {
     change({ age: saved.age, height: saved.height, choices: saved.choices });
     if (saved.result?.week < rank.week) q('#r-change').scrollIntoView({ block: 'center' });
@@ -341,6 +272,14 @@ main.addEventListener('click', (e) => {
   if ('go' in d) return adjust(Number(d.go));
   if ('demo' in d) return change({ ...startingMark, height: Number(d.demo) });
   if ('pair' in d) return change({ ...mark, choices: d.pair.split('-') });
+  if ('sample' in d) return showRow(row, Number(d.sample));
+  if ('proof' in d) {
+    const stage = Number(d.proof);
+    for (const tab of q('#first-replay').querySelectorAll('[data-proof]'))
+      tab.setAttribute('aria-pressed', String(tab === b));
+    q('#first-result').innerHTML = proofStep(firstParkTest(row), rank, stage);
+    return;
+  }
   if ('row' in d) {
     setTab(b);
     return showRow(row, Number(d.row));
@@ -421,7 +360,6 @@ function fromHash() {
   updateSaved();
 }
 window.addEventListener('hashchange', fromHash);
-readSaved();
 fromHash();
 
 const retry = net.querySelector('button'),

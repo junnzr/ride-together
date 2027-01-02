@@ -165,7 +165,7 @@ export function installPocket(get, active) {
    <p class="day-response" role="status">${esc(msg)}</p>
    <p>${autosave ? '저장한 표에 도장과 마칠 시각을 자동으로 기록해요.' : '저장하지 않으면 새로고침할 때 사라져요. 저장하면 이 기기에만 키·만 나이·기구와 도장이 남아요.'} 접는 표에는 첫 계획과 두 운휴 상황이 담겨요.</p>
    </div>
-   <div class="pocket-source">이 공원이 받은 표 · ${metric(result.rank, Number(tally.toFixed(2)) + '표')}${attribution(result.rank)}</div>
+   <div class="pocket-source">${brand(brandOf(pick), parkLabel(pick))} · ${metric(result.rank, Number(tally.toFixed(2)) + '표')}${attribution(result.rank)}</div>
    </div>`;
     const scroll = dialog.scrollTop;
     dialog.innerHTML = html;

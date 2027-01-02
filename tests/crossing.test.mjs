@@ -257,7 +257,7 @@ test('all answers cite exact question, measured week, original position, and any
 test('every public document has its own title, metadata, canonical URL, social card and citation in static HTML', () => {
   const seen = Array.from({ length: 4 }, () => new Set());
   const pages = readdirSync('docs', { recursive: true }).filter((p) => p.endsWith('.html'));
-  assert.equal(pages.length, 15);
+  assert.equal(pages.length, 17);
   const inventory = JSON.parse(read('pages.json'));
   const art = [];
   assert.equal(inventory.length, pages.length);

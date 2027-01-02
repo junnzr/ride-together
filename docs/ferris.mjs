@@ -1,13 +1,12 @@
 // Original cut-paper artwork. The cars occupy real answer positions, clockwise
 // from noon. A change of height keeps each passenger in the same seat.
-import { icon, brand, esc, measurementRange } from './ui.mjs';
-import { metric, sourceLink } from './sources.mjs';
+import { brand, esc } from './ui.mjs';
+import { metric, resultSources } from './sources.mjs';
 import { brandOf, parkLabel } from './halves.mjs';
 
 export const countLabel = (n) => Number(n.toFixed(2));
 export const nameLink = (pick) => brand(brandOf(pick), parkLabel(pick));
-export const weekLine = (rank) =>
-  `<span class="ride-credit">${sourceLink(rank.source, '출처: GenRank.com', 'credit')} <time>${esc(measurementRange(rank))} 측정 주</time></span>`;
+export const weekLine = resultSources;
 
 export const rabbit = `<svg class="clerk" viewBox="0 0 132 94" aria-hidden="true" fill="#fffef5" stroke="#183e34" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M29 70Q17 52 40 38Q18 9 31 4Q42-1 56 30L72 29Q70 2 83 3Q97 3 88 36Q113 42 106 69L94 78H34Z"/>

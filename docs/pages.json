@@ -6,6 +6,12 @@
     "image": "https://junnzr.github.io/ride-together/assets/share-tickets.png"
   },
   {
+    "url": "https://junnzr.github.io/ride-together/tear/",
+    "title": "놀이공원 표 사기 전 한쪽씩 뜯어 보기 · 아이 키와 운휴 대안 | 같이타",
+    "description": "아이와 약속한 놀이기구 두 가지, 한 대가 쉬어도 다 탈 공원을 찾아요. 표 한쪽을 뜯어 대체 기구를 보고, 같은 GenRank 답변에서 키가 1cm 클 때 달라지는 예매 후보를 확인하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-tear.png"
+  },
+  {
     "url": "https://junnzr.github.io/ride-together/ruler/",
     "title": "아이 키 1cm에 따라 바뀌는 놀이공원 · 문틀에 붙이는 종이 매표소 | 같이타",
     "description": "예매 전, 아이와 고른 두 종류를 한 대가 쉬어도 탈 수 있는 공원을 찾아요. GenRank AI 답변마다 한 칸씩 움직이는 관람차를 보고, 키 눈금에 맞춰 미는 종이 매표소를 A4 한 장으로 만드세요.",
@@ -76,6 +82,12 @@
     "title": "키가 컸는데 왜 처음 공원으로 돌아올까? 문틀 매표소 사용법 | 같이타",
     "description": "120cm에서 121cm로 한 칸 옮기고, 관람차에 담긴 GenRank 답변 하나를 따라가 보세요. 놀이기구를 바꾸고 입장 후 남은 시간을 계산하는 법과 종이 매표소 조립법을 50초에 담았어요.",
     "image": "https://junnzr.github.io/ride-together/assets/share-ruler-film.png"
+  },
+  {
+    "url": "https://junnzr.github.io/ride-together/tear/demo/",
+    "title": "두 장을 포개면 별이 몇 개 남을까? 놀이공원 표 뜯기 50초 시연 | 같이타",
+    "description": "아이 키와 운휴 조건에 따라 같은 AI 답변을 다시 읽는 과정입니다. 한쪽을 뜯어 대안을 찾고, 두 장을 겹쳐 보고, 다음에 키를 잴 때 다시 쓰는 방법을 확인하세요.",
+    "image": "https://junnzr.github.io/ride-together/assets/share-tear-film.png"
   },
   {
     "url": "https://junnzr.github.io/ride-together/one-cm/demo/",

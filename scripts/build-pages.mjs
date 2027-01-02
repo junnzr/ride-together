@@ -1,3 +1,4 @@
+import { tearPage } from '../docs/tear.mjs';
 import { front as rulerPage } from '../docs/door.mjs';
 import { centimetre } from '../docs/centimetre.mjs';
 import { boxOffice } from '../docs/booking.mjs';
@@ -36,7 +37,8 @@ const parkLinks = (prefix) =>
 function page(path, title, description, body, cover = 'home') {
   const isPlanner = path === 'plan.html';
   const isCounter = path === '';
-  const isRuler = path === 'ruler/';
+  const isTear = path === 'tear/';
+  const isRuler = path === 'ruler/' || isTear;
   const isCm = path === 'one-cm/' || isRuler;
   const prefix = isPlanner ? '' : '../'.repeat(path.split('/').filter(Boolean).length);
   const planPrefix = isPlanner ? '' : prefix + 'plan.html';
@@ -46,7 +48,7 @@ function page(path, title, description, body, cover = 'home') {
   const image = site + 'assets/share-' + cover + '.png';
   pageInfo.push({ url, title: title + ' | 같이타', description, image });
   const movie =
-    { demo: 'ride-together.mp4', 'cm-film': 'one-cm.mp4', 'ruler-film': 'ruler.mp4' }[cover] || '';
+    { demo: 'ride-together.mp4', 'cm-film': 'one-cm.mp4', 'ruler-film': 'ruler.mp4', 'tear-film': 'tear.mp4' }[cover] || '';
   const structured = {
     '@context': 'https://schema.org',
     '@type': isCm || isCounter || isPlanner ? 'WebApplication' : movie ? 'VideoObject' : 'WebPage',
@@ -63,7 +65,7 @@ function page(path, title, description, body, cover = 'home') {
           thumbnailUrl: image,
           contentUrl: url + movie,
           duration: cover === 'demo' ? 'PT1M20S' : 'PT50S',
-          uploadDate: { demo: '2026-12-30', 'cm-film': '2026-12-31', 'ruler-film': '2027-01-01' }[cover],
+          uploadDate: { demo: '2026-12-30', 'cm-film': '2026-12-31', 'ruler-film': '2027-01-01', 'tear-film': '2027-01-03' }[cover],
         }
       : {}),
     isPartOf: { '@type': 'WebSite', name: '같이타', url: site },
@@ -113,7 +115,7 @@ window.addEventListener('hashchange',followPlannerLink);
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/jua.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}assets/GachiPark.woff2"><link rel="stylesheet" href="${prefix}${isCounter || isCm ? 'booth' : 'style'}.css">
 ${isCm ? '<link rel="stylesheet" href="../centimetre.css"><link rel="stylesheet" href="../pocket.css">' : ''}
-${isRuler ? '<link rel="modulepreload" href="../turn-wheel.mjs"><link rel="stylesheet" href="../ruler.css">' : ''}</head><body${isRuler ? ' class="cm-page ruler-page"' : isCm ? ' class="cm-page"' : ''}>
+${isTear ? '<link rel="modulepreload" href="../tear-booth.mjs"><link rel="stylesheet" href="../ruler.css"><link rel="stylesheet" href="../tear.css">' : isRuler ? '<link rel="modulepreload" href="../turn-wheel.mjs"><link rel="stylesheet" href="../ruler.css">' : ''}</head><body${isTear ? ' class="cm-page ruler-page tear-page"' : isRuler ? ' class="cm-page ruler-page"' : isCm ? ' class="cm-page"' : ''}>
 ${
   isCounter || isCm
     ? body
@@ -123,7 +125,7 @@ ${
 <a class="plain data-link" href="${planPrefix}#sources">${icon('info')} 자료 안내</a>
 </div></header>
 ${body}
-<footer><div class="wrap"><b>같이타</b><a href="${prefix}ruler/">종이 매표소</a><a href="${prefix || './'}">반쪽 티켓</a><a href="${prefix}one-cm/">1cm 비교</a><a href="${prefix}one-cm/demo/">1cm 시연</a><a href="${prefix}demo/">반쪽 티켓 시연</a><a href="${planPrefix}#family">가족 정보로 돌아가기 ↑</a></div></footer>`
+<footer><div class="wrap"><b>같이타</b><a href="${prefix}tear/">표 뜯기</a><a href="${prefix}ruler/">종이 매표소</a><a href="${prefix || './'}">반쪽 티켓</a><a href="${prefix}one-cm/">1cm 비교</a><a href="${prefix}one-cm/demo/">1cm 시연</a><a href="${prefix}demo/">반쪽 티켓 시연</a><a href="${planPrefix}#family">가족 정보로 돌아가기 ↑</a></div></footer>`
 }</body></html>\n`.replace(/[ \t]+$/gm, ''),
   );
 }
@@ -215,6 +217,41 @@ page(
   ticketCounter(rank, parks) + release + '<script type="module" src="booth.mjs"></script>',
   'tickets',
 );
+page(
+  'tear/',
+  '놀이공원 표 사기 전 한쪽씩 뜯어 보기 · 아이 키와 운휴 대안',
+  '아이와 약속한 놀이기구 두 가지, 한 대가 쉬어도 다 탈 공원을 찾아요. 표 한쪽을 뜯어 대체 기구를 보고, 같은 GenRank 답변에서 키가 1cm 클 때 달라지는 예매 후보를 확인하세요.',
+  tearPage(parks, rank, liveEndpoint) + release +
+  `<script>
+(() => {
+  const warning = document.querySelector('#r-module');
+  const say = msg => { warning.hidden = !msg; warning.querySelector('span').textContent=msg; };
+  warning.querySelector('button').onclick=()=>location.reload();
+  let first;
+  const wait = e => {
+    const button=e.target.closest('button');
+    if(!button || warning.contains(button)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if(!first && button.matches('[data-strip],[data-recommend],[data-cm],[data-edit-family],[data-fold],[data-pattern],[data-height]'))first=button;
+    say(first?'표를 준비한 뒤 누른 동작을 이어 갈게요.':'표를 준비하고 있어요. 잠시 후 다시 눌러 주세요.');
+  };
+  document.addEventListener('click',wait,true);
+  const slow=setTimeout(()=>{if(!first)say('표를 여는 중이에요. 120cm 예시와 공식 안내를 먼저 볼 수 있어요.');},2500);
+  const finish=()=>{clearTimeout(slow);document.removeEventListener('click',wait,true);};
+  import('../tear-booth.mjs').then(()=>{
+    finish();say('');
+    document.querySelector('#tear-box').dataset.ready='true';
+    if(first?.isConnected)first.click();
+  },()=>{
+    finish();say('표를 불러오지 못했어요. 120cm 예시를 보거나 새로고침하세요.');
+    const a=document.createElement('a');a.href='stars-20261227.pdf';a.textContent='접는 표 예시 PDF';warning.append(a);
+  });
+})();
+</script>`,
+  'tear',
+);
+
 page(
   'ruler/',
   '아이 키 1cm에 따라 바뀌는 놀이공원 · 문틀에 붙이는 종이 매표소',
@@ -394,7 +431,7 @@ page(
    <h2>하늘을 날고 자동차도 타고 싶어요</h2>
    <p>만 5세 아이와 보호자 한 명이 가요. 두 놀이기구 중 한 대가 쉬어도 같은 공원에서 그 기구만 다른 기구로 바꿀 수 있어야 해요. <a href="../#discovery">키를 109cm에서 121cm까지 바꿔 보면</a> 가장 많은 표를 받은 곳이 ${filmPark('seoulland', '서울랜드')} ${filmValue('18표')}에서 ${filmPark('gyeongju', '경주월드')} ${filmValue('16표')}로 바뀌었다가 121cm에서 다시 ${filmPark('seoulland', '서울랜드')} ${filmValue('18표')}로 돌아와요.</p>
    ${sourceLine(rank, verifiedBrands, demoPeriod)}
-   <h2>한 칸에 한 답변씩, 13개가 돌아온 이유</h2>
+   <h2>같은 답변에서 왜 처음 공원으로 돌아올까요?</h2>
    <p>‘${filmValue(rank.question)}’에 대한 한국어 전국 답변 ${filmValue('24개')}를 하나씩 따라갔어요. 관람차 한 칸을 누르면 비교한 다섯 공원의 원래 추천 순서를 볼 수 있어요. 답변마다 조건을 만족한 첫 공원에 한 표씩 줬어요.</p>
    <p>영상 속 답변에선 ${filmPark('gyeongju', '경주월드')}가 ${filmValue('4번째')}, ${filmPark('seoulland', '서울랜드')}가 ${filmValue('5번째')}예요. 경주월드에서 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/15" target="_blank" rel="noopener noreferrer">범퍼카</a>는 만 19세 이상 보호자와 110cm부터, 어린이 전용 <a href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/7" target="_blank" rel="noopener noreferrer">스파키의 매직카</a>는 120cm까지 탈 수 있어요. 자동차 둘을 서로 바꿔 탈 수 있는 동안에만 앞선 경주월드에 표를 줘요. 서울랜드에서 경주월드를 거쳐 서울랜드로 돌아온 답변은 ${filmValue('13개')}예요.</p>
    ${sourceLine(rank, verifiedBrands, demoPeriod)}
@@ -407,6 +444,40 @@ page(
   <p><a href="ruler.mp4">동영상 직접 열기</a> · <a href="ko.vtt" download>한국어 자막 받기</a> · <a href="../../one-cm/demo/">접는 일정표 시연</a> · <a href="../../questions/domestic-parks/">집계 방법과 출처</a></p>
   <a href="../" class="primary">우리 아이 키로 비교하기 ${icon('arrow')}</a></main>`,
   'ruler-film',
+);
+
+const lightScenes = [
+  '아이와 두 가지 약속', '비행이 쉰다면', '자동차가 쉰다면', '경주월드 표 뜯기', '같은 AI 답변 따라가기',
+  '두 장을 겹치면', '끝까지 읽어 보기', '1cm의 차이', '입장 후 쓸 표', '종이로 접어 보기',
+];
+page(
+  'tear/demo/',
+  '두 장을 포개면 별이 몇 개 남을까? 놀이공원 표 뜯기 50초 시연',
+  '아이 키와 운휴 조건에 따라 같은 AI 답변을 다시 읽는 과정입니다. 한쪽을 뜯어 대안을 찾고, 두 장을 겹쳐 보고, 다음에 키를 잴 때 다시 쓰는 방법을 확인하세요.',
+  `<main class="wrap detail film">
+  <h1>두 장을 포개면 별이 몇 개 남을까요?</h1>
+  <p>50초 · 한국어 자막 · 무음 · <a href="../">직접 뜯어 보기</a> · <a href="../stars-20261227.pdf">접는 표 PDF</a></p>
+  <video controls playsinline preload="metadata" poster="../../assets/share-tear-film.png" aria-label="두 종류의 놀이기구를 한 대씩 쉬게 하고 대안을 찾는 법" aria-describedby="scenes" width="1536" height="864" style="width:100%;height:auto;display:block;border-radius:16px;background:#103e32">
+    <source src="tear.mp4" type="video/mp4">
+    <track kind="captions" srclang="ko" label="한국어" src="ko.vtt">
+    <a href="tear.mp4">시연 영상 열기</a>
+  </video>
+  <nav class="film-steps" aria-label="시연 구간">${lightScenes.map((label, i) => `<a href="#t=${i*5}" data-sec="${i*5}">0:${String(i*5).padStart(2,'0')} ${label}</a>`).join('')}</nav>
+  <p id="movie-note" role="status"></p><script type="module" src="../../film.mjs"></script>
+  <section id="scenes">
+    <h2>비행도 하고 자동차도 타기로 했어요</h2>
+    <p>만 5세, 120cm 아이와 보호자 한 명이 갈 곳을 정해요. ‘${filmValue(rank.question)}’라는 질문의 답변 하나를 열어 봤어요. 첫 추천인 ${filmPark('everland','에버랜드')}에선 우주전투기 대신 나는코끼리를 탈 수 있어요. 범퍼카가 쉬면 수록한 기구에서 다른 자동차를 찾지 못했어요. 같은 답변의 ${filmValue('세 번째')} 추천인 ${filmPark('gyeongju','경주월드')}에선 어느 쪽이 쉬어도 대안이 있어요.</p>
+    ${sourceLine(rank, verifiedBrands, demoPeriod)}
+    <h2>한쪽씩 볼 때와 두 장을 겹칠 때</h2>
+    <p>같은 AI 답변 ${filmValue('24개')}를 첫 공원만 놓고 보면 하늘 비행 대안이 있는 답변 ${filmValue('22개')}와 자동차 대안이 있는 답변 ${filmValue('2개')}가 한 번도 겹치지 않아요. 마지막까지 보면 ${filmValue('21개')}의 답변에서 한 공원에 두 대안이 다 있어요. <a href="../#light">직접 포개기</a></p>
+    ${sourceLine(rank, verifiedBrands, demoPeriod)}
+    <h2>키가 커지면 답변을 더 읽어야 할 수도 있어요</h2>
+    <p>${filmPark('gyeongju','경주월드')}의 <a target="_blank" rel="noopener noreferrer" href="https://www.gjw.co.kr/Contents/contents.php?cmsNo=DB0200/view/7">스파키의 매직카</a>는 120cm까지예요. 처음 세 곳에 두 대안이 다 있는 답변은 120cm에서 ${filmValue('15개')}, 121cm에서 ${filmValue('5개')}예요. 그중 ${filmValue('8개')}는 더 뒤에서 찾고 ${filmValue('2개')}는 끝까지 찾지 못해요. 당일 운행과 실제 탑승은 공원 안내를 따르세요.</p>
+    ${sourceLine(rank, verifiedBrands, demoPeriod)}
+  </section>
+  <p><a href="tear.mp4">영상 열기</a> · <a href="ko.vtt" download>한국어 자막</a> · <a href="../../ruler/demo/">문틀 매표소 시연</a> · <a href="../../questions/domestic-parks/">원자료 읽는 법</a></p>
+  <a href="../" class="primary">표 뜯어 보기 ${icon('arrow')}</a></main>`,
+  'tear-film',
 );
 
 const comparisonScenes = [

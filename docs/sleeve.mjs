@@ -5,7 +5,7 @@ import { brandURL } from './ui.mjs';
 import { brandOf } from './halves.mjs';
 import { esc, icon, measurementRange } from './ui.mjs';
 import { wishFor, parkLabel } from './halves.mjs';
-import { attribution, categoryURL, metric } from './sources.mjs';
+import { resultSources, categoryURL, metric } from './sources.mjs';
 import { nameLink, countLabel, rabbit } from './ferris.mjs';
 
 const ink = '#123d32',
@@ -255,6 +255,7 @@ export function paperPreview(body, rows, rank, mark) {
   const dialog = body.closest('dialog');
   body.innerHTML = `<p><b>${mark.height}cm · ${esc(header(mark))}</b></p>
   <p>${rows[0].family.height}~${rows.at(-1).family.height}cm · 보호자 한 명 · ${here.pick ? nameLink(here.pick) : hint(here)}</p>
+  ${resultSources(rank)}
   <div class="r-tools">
   <a id="r-download" role="status" aria-disabled="true">PDF 준비 중</a>
   <button type="button" id="r-native">${icon('print')} 인쇄하기</button></div>
@@ -263,7 +264,7 @@ export function paperPreview(body, rows, rank, mark) {
   <div class="r-preview">${art.svg}</div>
   <details class="r-alt"><summary>21개 눈금을 글로 보기</summary>
   <ol>${rows.map((stop) => `<li>${stop.family.height}cm · ${stop.pick ? nameLink(stop.pick) : hint(stop)} · ${metric(rank, score(stop))}</li>`).join('')}</ol>
-  ${attribution(rank)}</details>
+  </details>
   <p class="fine-print">파일에는 선택한 나이와 키가 들어가요. QR은 모두 같은 공개 주소예요. 저장한 기기에서 열면 지난 눈금을 불러올 수 있어요.</p>
   <a href="booth-20261227.pdf" target="_blank" rel="noopener noreferrer">만 5세 예시 PDF 열기 ${icon('link')}</a>`;
   const link = body.querySelector('#r-download'),
